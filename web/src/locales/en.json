@@ -1,10 +1,21 @@
 {
-  "app": { "name": "360 Space" },
+  "app": {
+    "name": "360 Space"
+  },
   "admin": {
     "signOut": "Sign out",
-    "nav": { "main": "Menu", "today": "Today", "staff": "Staff and roles" },
-    "menu": { "changePassword": "Change password" },
-    "home": { "welcome": "Welcome, {{name}}" },
+    "nav": {
+      "main": "Menu",
+      "today": "Today",
+      "staff": "Staff and roles",
+      "spaces": "Spaces"
+    },
+    "menu": {
+      "changePassword": "Change password"
+    },
+    "home": {
+      "welcome": "Welcome, {{name}}"
+    },
     "roles": {
       "admin": "Admin",
       "coordinator": "Coordinator",
@@ -49,7 +60,9 @@
       "sent": "If this email belongs to a staff account, a reset link is on its way. Check your inbox.",
       "askAdmin": "No email or no link? Ask an admin to reset your password.",
       "back": "Back to sign in",
-      "error": { "rate": "Too many requests. Wait a few minutes and try again" }
+      "error": {
+        "rate": "Too many requests. Wait a few minutes and try again"
+      }
     },
     "reset": {
       "title": "Choose a new password",
@@ -109,6 +122,100 @@
         "load": "Could not load the 2-step login setup"
       }
     },
-    "dashboard": { "title": "Dashboard" }
+    "dashboard": {
+      "title": "Dashboard"
+    },
+    "spaces": {
+      "title": "Spaces",
+      "add": {
+        "org": "Add room",
+        "individual": "Add desk or seat"
+      },
+      "kind": "Type",
+      "kinds": {
+        "room": "Room",
+        "meeting_room": "Meeting room",
+        "desk": "Desk",
+        "seat": "Seat"
+      },
+      "name": "Name",
+      "nameBase": "Name (a number is added)",
+      "several": "Create several at once",
+      "count": "How many (2 to {{max}})",
+      "startAt": "Start numbering at",
+      "preview": "Will create",
+      "parent": "Inside which room",
+      "noParent": "Not inside a room",
+      "noRooms": "Add a room or meeting room first.",
+      "capacity": "Capacity",
+      "amenities": "What it has",
+      "amenity": {
+        "whiteboard": "Whiteboard",
+        "projector": "Projector",
+        "screen": "Screen",
+        "video_conf": "Video conferencing",
+        "wifi": "Wi-Fi",
+        "ac": "Air conditioning",
+        "power": "Power outlets",
+        "printer": "Printer"
+      },
+      "prices": "Prices",
+      "pricesHelp": "Leave empty for a period you do not offer.",
+      "per": {
+        "hour": "Per hour",
+        "day": "Per day",
+        "month": "Per month"
+      },
+      "perShort": {
+        "hour": "hr",
+        "day": "day",
+        "month": "mo"
+      },
+      "currency": "Amounts are in LYD.",
+      "activeLabel": "Active (can be booked)",
+      "status": "Active",
+      "save": "Save",
+      "edit": "Edit",
+      "inside": "{{count}} inside",
+      "empty": {
+        "org": "No rooms yet. Add your first room or meeting room.",
+        "individual": "No desks or seats yet. Add your first one, or several at once."
+      },
+      "offTitle": "Switch off {{name}}?",
+      "offHelp_one": "{{count}} booking that has not ended yet uses this space. Switching it off stops new bookings but keeps the existing one.",
+      "offHelp_other": "{{count}} bookings that have not ended yet use this space. Switching it off stops new bookings but keeps the existing ones.",
+      "offConfirm": "Switch off",
+      "error": {
+        "save": "Could not save. Check the fields and try again",
+        "load": "Could not load the spaces",
+        "imageType": "Only JPG, PNG or WebP pictures are allowed",
+        "imageSize": "Each picture must be 5 MB or smaller",
+        "imageMax": "You reached the maximum number of pictures"
+      },
+      "addTitle": {
+        "org": "Add a room",
+        "individual": "Add a desk or seat"
+      },
+      "editTitle": {
+        "org": "Edit room",
+        "individual": "Edit desk or seat"
+      },
+      "formHelp": {
+        "org": "Rooms and meeting rooms that organizations book for events, trainings and meetings.",
+        "individual": "Desks and seats that individual people book. They can sit inside a room."
+      },
+      "audience": {
+        "org": "For organizations",
+        "individual": "For individual people"
+      },
+      "tabs": {
+        "org": "Rooms (organizations)",
+        "individual": "Desks and seats (individuals)"
+      },
+      "images": "Pictures",
+      "imagesHelp": "Up to {{max}} pictures (JPG, PNG or WebP, 5 MB each). The first one is the cover.",
+      "cover": "Cover",
+      "removeImage": "Remove picture"
+    }
   }
 }
