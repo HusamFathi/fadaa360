@@ -128,8 +128,7 @@
     "spaces": {
       "title": "Spaces",
       "add": {
-        "org": "Add room",
-        "individual": "Add seat"
+        "org": "Add room"
       },
       "kind": "Type",
       "kinds": {
@@ -144,9 +143,6 @@
       "count": "How many (2 to {{max}})",
       "startAt": "Start numbering at",
       "preview": "Will create",
-      "parent": "Where is it (optional)",
-      "noParent": "General shared space",
-      "noRooms": "No rooms yet, so it goes in the general shared space.",
       "capacity": "Capacity",
       "amenities": "What it has and extras",
       "amenity": {
@@ -175,7 +171,7 @@
         "day": "day",
         "month": "mo"
       },
-      "currency": "Amounts are in LYD.",
+      "currency": "All prices are in Libyan dinars (LYD).",
       "activeLabel": "Active (can be booked)",
       "status": "Active",
       "save": "Save",
@@ -198,7 +194,7 @@
       },
       "addTitle": {
         "org": "Add a room",
-        "individual": "Add a seat"
+        "individual": "Add seats"
       },
       "editTitle": {
         "org": "Edit room",
@@ -206,18 +202,17 @@
       },
       "formHelp": {
         "org": "Rooms and meeting rooms that organizations book for events, trainings and meetings.",
-        "individual": "Seats that individual people book. A seat can be in a room or in the general shared space."
+        "individual": "Seats that individual people book. Each seat belongs to a shared space."
       },
       "audience": {
         "org": "For organizations",
         "individual": "For individual people"
       },
       "tabs": {
-        "org": "Rooms (organizations)",
-        "individual": "Seats (individuals)"
+        "org": "Rooms (organizations)"
       },
       "images": "Pictures",
-      "imagesHelp": "Up to {{max}} pictures (JPG, PNG or WebP, 5 MB each). The first one is the cover.",
+      "imagesHelp": "JPG, PNG or WebP, up to 5 MB each. You can pick several at once. The first one is the cover.",
       "cover": "Cover",
       "removeImage": "Remove picture",
       "hours": "Opening hours",
@@ -234,35 +229,66 @@
       "example": "{{days}} days, {{hours}} hours a day: {{total}} LYD",
       "exampleFull": "{{days}} days, the whole opening time ({{hours}} hours a day): {{total}} LYD",
       "minShort": "min {{hours}} h/day",
-      "seating": "Desks and chairs",
-      "seatingHelp": "The room holds as many people as these two numbers together.",
-      "deskCount": "Desks",
-      "deskCountHelp": "A desk with a chair, to work on a laptop",
-      "chairCount": "Chairs only",
-      "chairCountHelp": "A chair without a desk",
-      "desksShort": "{{count}} desks",
-      "chairsShort": "{{count}} chairs",
-      "shared": "General shared space",
+      "seating": "Seats by type",
+      "seatingHelp": "How many of each kind. The capacity is the total of all of them.",
       "amenitiesHelp": {
         "org": "Equipment in the room and extras included with the booking.",
         "individual": "Extras included for the person, like Wi-Fi or a coffee break."
       },
       "capacityTotal_one": "Capacity: {{count}} person",
       "capacityTotal_other": "Capacity: {{count}} people",
-      "seatingInvalid": "Enter whole numbers, with at least one desk or chair.",
-      "seatType": "Seat type",
+      "seatingInvalid": "Enter whole numbers, with at least one seat.",
       "seatTypes": {
         "desk": "Desk",
         "desktop": "Desktop",
-        "cozy": "Cozy seat",
-        "bean_bag": "Bean bag"
+        "cozy": "Cozy chair",
+        "outdoor": "Outdoor seat",
+        "chair": "Chair only"
       },
       "seatTypesHelp": {
         "desk": "A desk with a chair, to work on your own laptop",
         "desktop": "A desk with a computer ready to use",
-        "cozy": "A soft armchair or sofa seat",
-        "bean_bag": "A bean bag (air chair) for relaxed work"
+        "cozy": "A comfortable chair with no regular desk, just a small, low table beside it",
+        "outdoor": "A seat outside the building, in the open air",
+        "chair": "A normal chair without a desk (rooms only)"
+      },
+      "currencyShort": "LYD",
+      "withCurrency": "{{label}} (LYD)",
+      "dropTitle": "Drop pictures here or click to choose",
+      "imagesCount": "{{count}} of {{max}} pictures",
+      "imagesFull": "You added all {{max}} pictures. Remove one to add another.",
+      "floor": "Floor",
+      "floorHelp": "0 is the ground floor, minus numbers are basements",
+      "floorInvalid": "Enter a whole number from {{min}} to {{max}}.",
+      "floorName": {
+        "ground": "Ground floor",
+        "up": "Floor {{n}}",
+        "down": "Basement {{n}}"
       }
+    },
+    "shared": {
+      "tab": "Shared spaces (individuals)",
+      "add": "Add shared space",
+      "addTitle": "Add a shared space",
+      "editTitle": "Edit shared space",
+      "formHelp": "A named place with one type of seat that individual people book one by one, for example \"Open Space\". For another seat type, add another shared space.",
+      "name": "Name",
+      "activeLabel": "Active (its seats can be booked)",
+      "seatsCount_one": "{{count}} seat",
+      "seatsCount_other": "{{count}} seats",
+      "emptyTitle": "No shared spaces yet",
+      "emptyHelp": "Add a shared space, such as \"Open Space\" or \"Quiet Area\", with its seat type and number of seats.",
+      "error": {
+        "save": "Could not save. Check the fields and try again"
+      },
+      "pricesHelp": "One price for every seat in this shared space, whatever its type. Leave empty for a period you do not offer.",
+      "floorHelp": "Its seats are on this floor",
+      "seating": "Seats",
+      "seatingHelp": "One seat type for this shared space and how many seats of it there are.",
+      "seatType": "Seat type",
+      "seatCount": "Number of seats",
+      "seatCountInvalid": "Enter a whole number, at least 1.",
+      "hoursHelp": "People book seats within these hours."
     }
   }
 }

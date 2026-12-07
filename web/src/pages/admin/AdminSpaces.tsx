@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ImageOff, Users } from 'lucide-react'
-import { Fragment, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { SpaceSheet } from '@/components/admin/SpaceSheet'
+import { SharedSpaceDialog } from '@/components/admin/SharedSpaceDialog'
+import { SpaceDialog } from '@/components/admin/SpaceDialog'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import {
   AlertDialog,
@@ -16,77 +17,128 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardFooter } from '@/components/ui/card'
+import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { Switch } from '@/components/ui/switch'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { listSharedSpaces, setSharedSpaceActive, type SharedSpace } from '@/lib/sharedSpaces'
 import {
   countFutureBookings,
-  GROUP_KINDS,
+  countKey,
+  floorKey,
   type Group,
   imageUrl,
   listSpaces,
   PERIODS,
+  ROOM_SEATING,
   setSpaceActive,
   type Space,
 } from '@/lib/spaces'
 
-type SheetState = { group: Group; space: Space | null; key: number } | null
+type SpaceForm = { space: Space | null; key: number } | null
+type SharedForm = { sharedSpace: SharedSpace | null; key: number } | null
+// Something being switched off that people still have booked
+type ConfirmOff = { name: string; bookings: number; run: () => void } | null
 
 // Rooms and meeting rooms are for organizations (cards with pictures).
-// Desks and seats are for individual people (a compact list grouped by room).
+// Shared spaces are named groups of seats that individual people book.
 export default function AdminSpaces() {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
 
   const [tab, setTab] = useState<Group>('org')
-  const [sheet, setSheet] = useState<SheetState>(null)
-  const [confirmOff, setConfirmOff] = useState<{
-    space: Space
-    bookings: number
-  } | null>(null)
+  const [spaceForm, setSpaceForm] = useState<SpaceForm>(null)
+  const [sharedForm, setSharedForm] = useState<SharedForm>(null)
+  const [confirmOff, setConfirmOff] = useState<ConfirmOff>(null)
   const [error, setError] = useState<string | null>(null)
 
   const list = useQuery({ queryKey: ['spaces'], queryFn: listSpaces })
+  const sharedList = useQuery({ queryKey: ['shared_spaces'], queryFn: listSharedSpaces })
   const spaces = list.data ?? []
-  const rooms = spaces.filter((s) => GROUP_KINDS.org.includes(s.kind))
-  const seats = spaces.filter((s) => GROUP_KINDS.individual.includes(s.kind))
+  const sharedSpaces = sharedList.data ?? []
+  const rooms = spaces
+  const loadFailed = list.isError || sharedList.isError
 
-  const toggle = useMutation({
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: ['spaces'] })
+    void queryClient.invalidateQueries({ queryKey: ['shared_spaces'] })
+  }
+
+  const toggleSpace = useMutation({
     mutationFn: ({ id, active }: { id: string; active: boolean }) => setSpaceActive(id, active),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['spaces'] }),
+    onSuccess: refresh,
+    onError: () => setError('admin.spaces.error.save'),
+  })
+  const toggleShared = useMutation({
+    mutationFn: ({ id, active }: { id: string; active: boolean }) => setSharedSpaceActive(id, active),
+    onSuccess: refresh,
     onError: () => setError('admin.spaces.error.save'),
   })
 
-  // Switching a space off asks first when people still have it booked
+  // Switching something off asks first when people still have it booked
   const askBeforeOff = useMutation({
-    mutationFn: async (space: Space) => ({
-      space,
-      bookings: await countFutureBookings(space.id),
+    mutationFn: async (item: { name: string; spaceIds: string[]; run: () => void }) => ({
+      item,
+      bookings: await countFutureBookings(item.spaceIds),
     }),
-    onSuccess: ({ space, bookings }) => {
-      if (bookings === 0) toggle.mutate({ id: space.id, active: false })
-      else setConfirmOff({ space, bookings })
+    onSuccess: ({ item, bookings }) => {
+      if (bookings === 0) item.run()
+      else setConfirmOff({ name: item.name, bookings, run: item.run })
     },
     onError: () => setError('admin.spaces.error.save'),
   })
 
-  function onActiveChange(space: Space, active: boolean) {
+  const busy = toggleSpace.isPending || toggleShared.isPending || askBeforeOff.isPending
+
+  function onSpaceActive(space: Space, active: boolean) {
     setError(null)
-    if (active) toggle.mutate({ id: space.id, active: true })
-    else askBeforeOff.mutate(space)
+    const run = () => toggleSpace.mutate({ id: space.id, active })
+    if (active) run()
+    else askBeforeOff.mutate({ name: space.name, spaceIds: [space.id], run })
   }
 
-  function openSheet(group: Group, space: Space | null) {
+  function onSharedActive(shared: SharedSpace, active: boolean) {
     setError(null)
-    setSheet({ group, space, key: Date.now() })
+    const run = () => toggleShared.mutate({ id: shared.id, active })
+    if (active) run()
+    else
+      askBeforeOff.mutate({
+        name: shared.name,
+        spaceIds: [shared.id],
+        run,
+      })
+  }
+
+  function openSpaceForm(space: Space | null) {
+    setError(null)
+    setSpaceForm({ space, key: Date.now() })
+  }
+
+  function openSharedForm(sharedSpace: SharedSpace | null) {
+    setError(null)
+    setSharedForm({ sharedSpace, key: Date.now() })
+  }
+
+  function floorText(n: number) {
+    const f = floorKey(n)
+    return t(f.key, { n: f.n })
+  }
+
+  function sharedPriceText(shared: SharedSpace) {
+    const parts = PERIODS.flatMap((p) => {
+      const amount = shared.prices[p]
+      return amount === undefined
+        ? []
+        : [`${amount} ${t('admin.spaces.currencyShort')} / ${t(`admin.spaces.perShort.${p}`)}`]
+    })
+    return parts.length === 0 ? '—' : parts.join(' · ')
   }
 
   function priceText(space: Space) {
     if (space.prices.length === 0) return '—'
     return PERIODS.flatMap((p) => {
       const price = space.prices.find((x) => x.period === p)
-      return price ? [`${price.amount} / ${t(`admin.spaces.perShort.${p}`)}`] : []
+      return price ? [`${price.amount} ${t('admin.spaces.currencyShort')} / ${t(`admin.spaces.perShort.${p}`)}`] : []
     }).join(' · ')
   }
 
@@ -94,28 +146,24 @@ export default function AdminSpaces() {
     <Switch
       checked={space.active}
       aria-label={t('admin.spaces.activeLabel')}
-      disabled={toggle.isPending || askBeforeOff.isPending}
-      onCheckedChange={(v) => onActiveChange(space, v)}
+      disabled={busy}
+      onCheckedChange={(v) => onSpaceActive(space, v)}
     />
   )
-
-  // Seats grouped under their room; seats in no room come last
-  const seatGroups = [
-    ...rooms.map((room) => ({
-      room,
-      items: seats.filter((s) => s.parent_id === room.id),
-    })),
-    { room: null, items: seats.filter((s) => s.parent_id === null) },
-  ].filter((g) => g.items.length > 0)
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('admin.spaces.title')}</h1>
-        <Button onClick={() => openSheet(tab, null)}>{t(`admin.spaces.add.${tab}`)}</Button>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => openSpaceForm(null)}>{t('admin.spaces.add.org')}</Button>
+          <Button variant="outline" onClick={() => openSharedForm(null)}>
+            {t('admin.shared.add')}
+          </Button>
+        </div>
       </div>
 
-      {(error || list.isError) && (
+      {(error || loadFailed) && (
         <Alert variant="destructive">
           <AlertDescription>{t(error ?? 'admin.spaces.error.load')}</AlertDescription>
         </Alert>
@@ -127,7 +175,7 @@ export default function AdminSpaces() {
             {t('admin.spaces.tabs.org')} ({rooms.length})
           </TabsTrigger>
           <TabsTrigger value="individual">
-            {t('admin.spaces.tabs.individual')} ({seats.length})
+            {t('admin.shared.tab')} ({sharedSpaces.length})
           </TabsTrigger>
         </TabsList>
 
@@ -140,197 +188,166 @@ export default function AdminSpaces() {
             </p>
           )}
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {rooms.map((room) => {
-              const inside = seats.filter((s) => s.parent_id === room.id).length
-              return (
-                <Card key={room.id} className={`overflow-hidden pt-0 ${room.active ? '' : 'opacity-60'}`}>
-                  <div className="aspect-video bg-muted">
-                    {room.images[0] ? (
-                      <img src={imageUrl(room.images[0])} alt="" className="size-full object-cover" />
-                    ) : (
-                      <div className="flex size-full items-center justify-center text-muted-foreground">
-                        <ImageOff className="size-8" />
-                      </div>
+            {rooms.map((room) => (
+              <Card key={room.id} className={`overflow-hidden pt-0 ${room.active ? '' : 'opacity-60'}`}>
+                <div className="aspect-video bg-muted">
+                  {room.images[0] ? (
+                    <img src={imageUrl(room.images[0])} alt="" className="size-full object-cover" />
+                  ) : (
+                    <div className="flex size-full items-center justify-center text-muted-foreground">
+                      <ImageOff className="size-8" />
+                    </div>
+                  )}
+                </div>
+                <CardContent className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h2 className="font-semibold">{room.name}</h2>
+                      <p className="text-sm text-muted-foreground">
+                        {t(`admin.spaces.kinds.${room.kind}`)} · {floorText(room.floor)}
+                      </p>
+                    </div>
+                    <Badge variant="secondary" className="gap-1" dir="ltr">
+                      <Users className="size-3" />
+                      {room.capacity}
+                    </Badge>
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    {ROOM_SEATING.filter((k) => room[countKey(k)] > 0).map((k) => (
+                      <Badge key={k} variant="secondary">
+                        {t(`admin.spaces.seatTypes.${k}`)}: {room[countKey(k)]}
+                      </Badge>
+                    ))}
+                  </div>
+                  {room.amenities.length > 0 && (
+                    <div className="flex flex-wrap gap-1">
+                      {room.amenities.map((a) => (
+                        <Badge key={a} variant="outline">
+                          {t(`admin.spaces.amenity.${a}`, { defaultValue: a })}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                  <div className="flex flex-wrap items-center gap-x-3 text-start text-sm">
+                    {room.opens_at && room.closes_at && (
+                      <span dir="ltr" className="text-muted-foreground">
+                        {room.opens_at} – {room.closes_at}
+                      </span>
+                    )}
+                    <span className="font-medium">{priceText(room)}</span>
+                    {room.min_hours_per_day && (
+                      <span className="text-muted-foreground">
+                        {t('admin.spaces.minShort', { hours: room.min_hours_per_day })}
+                      </span>
                     )}
                   </div>
-                  <CardContent className="space-y-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <h2 className="font-semibold">{room.name}</h2>
-                        <p className="text-sm text-muted-foreground">
-                          {t(`admin.spaces.kinds.${room.kind}`)}
-                          {inside > 0 && ` · ${t('admin.spaces.inside', { count: inside })}`}
-                        </p>
-                      </div>
-                      <Badge variant="secondary" className="gap-1" dir="ltr">
-                        <Users className="size-3" />
-                        {room.capacity}
-                      </Badge>
-                    </div>
-                    {(room.desk_count > 0 || room.chair_count > 0) && (
-                      <div className="flex flex-wrap gap-1">
-                        {room.desk_count > 0 && (
-                          <Badge variant="outline">
-                            {t('admin.spaces.desksShort', {
-                              count: room.desk_count,
-                            })}
-                          </Badge>
-                        )}
-                        {room.chair_count > 0 && (
-                          <Badge variant="outline">
-                            {t('admin.spaces.chairsShort', {
-                              count: room.chair_count,
-                            })}
-                          </Badge>
-                        )}
-                      </div>
-                    )}
-                    {room.amenities.length > 0 && (
-                      <div className="flex flex-wrap gap-1">
-                        {room.amenities.map((a) => (
-                          <Badge key={a} variant="outline">
-                            {t(`admin.spaces.amenity.${a}`, {
-                              defaultValue: a,
-                            })}
-                          </Badge>
-                        ))}
-                      </div>
-                    )}
-                    <div dir="ltr" className="flex flex-wrap items-center gap-x-3 text-start text-sm">
-                      {room.opens_at && room.closes_at && (
-                        <span className="text-muted-foreground">
-                          {room.opens_at} – {room.closes_at}
-                        </span>
-                      )}
-                      <span className="font-medium">{priceText(room)}</span>
-                      {room.min_hours_per_day && (
-                        <span className="text-muted-foreground">
-                          {t('admin.spaces.minShort', {
-                            hours: room.min_hours_per_day,
-                          })}
-                        </span>
-                      )}
-                    </div>
-                  </CardContent>
-                  <CardFooter className="justify-between">
-                    {switchFor(room)}
-                    <Button variant="outline" size="sm" onClick={() => openSheet('org', room)}>
-                      {t('admin.spaces.edit')}
-                    </Button>
-                  </CardFooter>
-                </Card>
-              )
-            })}
+                </CardContent>
+                <CardFooter className="justify-between">
+                  {switchFor(room)}
+                  <Button variant="outline" size="sm" onClick={() => openSpaceForm(room)}>
+                    {t('admin.spaces.edit')}
+                  </Button>
+                </CardFooter>
+              </Card>
+            ))}
           </div>
         </TabsContent>
 
-        {/* Desks and seats: for individual people */}
-        <TabsContent value="individual" className="mt-4">
-          <div className="rounded-xl border bg-card">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-16" />
-                  <TableHead>{t('admin.spaces.name')}</TableHead>
-                  <TableHead>{t('admin.spaces.kind')}</TableHead>
-                  <TableHead>{t('admin.spaces.amenities')}</TableHead>
-                  <TableHead>{t('admin.spaces.prices')}</TableHead>
-                  <TableHead>{t('admin.spaces.status')}</TableHead>
-                  <TableHead />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {list.isLoading && (
-                  <TableRow>
-                    <TableCell colSpan={7} className="text-muted-foreground">
-                      {t('admin.mfa.loading')}
-                    </TableCell>
-                  </TableRow>
-                )}
-                {list.isSuccess && seats.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
-                      {t('admin.spaces.empty.individual')}
-                    </TableCell>
-                  </TableRow>
-                )}
-                {seatGroups.map(({ room, items }) => (
-                  <Fragment key={room?.id ?? 'none'}>
-                    <TableRow className="bg-muted/50 hover:bg-muted/50">
-                      <TableCell colSpan={7} className="text-sm font-semibold">
-                        {room ? room.name : t('admin.spaces.shared')}
-                        <span className="ms-2 font-normal text-muted-foreground">({items.length})</span>
-                      </TableCell>
-                    </TableRow>
-                    {items.map((seat) => (
-                      <TableRow key={seat.id} className={seat.active ? undefined : 'opacity-60'}>
-                        <TableCell>
-                          {seat.images[0] ? (
-                            <img src={imageUrl(seat.images[0])} alt="" className="size-10 rounded-md object-cover" />
-                          ) : (
-                            <div className="flex size-10 items-center justify-center rounded-md bg-muted text-muted-foreground">
-                              <ImageOff className="size-4" />
-                            </div>
-                          )}
-                        </TableCell>
-                        <TableCell className="font-medium">{seat.name}</TableCell>
-                        <TableCell>
-                          <Badge variant="secondary">{t(`admin.spaces.seatTypes.${seat.seat_type ?? 'desk'}`)}</Badge>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex max-w-64 flex-wrap gap-1">
-                            {seat.amenities.map((a) => (
-                              <Badge key={a} variant="outline">
-                                {t(`admin.spaces.amenity.${a}`, {
-                                  defaultValue: a,
-                                })}
-                              </Badge>
-                            ))}
-                          </div>
-                        </TableCell>
-                        <TableCell dir="ltr" className="text-start text-sm">
-                          {priceText(seat)}
-                        </TableCell>
-                        <TableCell>{switchFor(seat)}</TableCell>
-                        <TableCell className="text-end">
-                          <Button variant="outline" size="sm" onClick={() => openSheet('individual', seat)}>
-                            {t('admin.spaces.edit')}
-                          </Button>
-                        </TableCell>
-                      </TableRow>
+        {/* Shared spaces: named groups of seats for individual people */}
+        <TabsContent value="individual" className="mt-4 space-y-4">
+          {(list.isLoading || sharedList.isLoading) && (
+            <p className="text-muted-foreground">{t('admin.mfa.loading')}</p>
+          )}
+          {sharedList.isSuccess && sharedSpaces.length === 0 && (
+            <Empty className="border border-dashed">
+              <EmptyHeader>
+                <EmptyTitle>{t('admin.shared.emptyTitle')}</EmptyTitle>
+                <EmptyDescription>{t('admin.shared.emptyHelp')}</EmptyDescription>
+              </EmptyHeader>
+              <Button onClick={() => openSharedForm(null)}>{t('admin.shared.add')}</Button>
+            </Empty>
+          )}
+
+          {sharedSpaces.map((shared) => {
+            return (
+              <Card key={shared.id} className={shared.active ? undefined : 'opacity-60'}>
+                <CardHeader className="flex flex-row flex-wrap items-center gap-3">
+                  {shared.images[0] ? (
+                    <img src={imageUrl(shared.images[0])} alt="" className="size-14 rounded-md object-cover" />
+                  ) : (
+                    <div className="flex size-14 items-center justify-center rounded-md bg-muted text-muted-foreground">
+                      <ImageOff className="size-5" />
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <h2 className="font-semibold">{shared.name}</h2>
+                    <p className="text-sm text-muted-foreground">
+                      {floorText(shared.floor)} · {t('admin.shared.seatsCount', { count: shared.seat_count })}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Switch
+                      checked={shared.active}
+                      aria-label={t('admin.shared.activeLabel')}
+                      disabled={busy}
+                      onCheckedChange={(v) => onSharedActive(shared, v)}
+                    />
+                    <Button variant="outline" size="sm" onClick={() => openSharedForm(shared)}>
+                      {t('admin.spaces.edit')}
+                    </Button>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-2">
+                  <div className="flex flex-wrap gap-1">
+                    <Badge variant="secondary">
+                      {t(`admin.spaces.seatTypes.${shared.seat_type}`)}: {shared.seat_count}
+                    </Badge>
+                    {shared.amenities.map((a) => (
+                      <Badge key={a} variant="outline">
+                        {t(`admin.spaces.amenity.${a}`, { defaultValue: a })}
+                      </Badge>
                     ))}
-                  </Fragment>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    {shared.opens_at} – {shared.closes_at}
+                  </p>
+                  <p className="text-sm font-medium">{sharedPriceText(shared)}</p>
+                </CardContent>
+              </Card>
+            )
+          })}
         </TabsContent>
       </Tabs>
 
-      {sheet && (
-        <SpaceSheet
-          key={sheet.key}
+      {spaceForm && (
+        <SpaceDialog
+          key={spaceForm.key}
           open
-          onOpenChange={(open) => !open && setSheet(null)}
-          group={sheet.group}
-          space={sheet.space}
-          spaces={spaces}
+          onOpenChange={(open) => !open && setSpaceForm(null)}
+          space={spaceForm.space}
+        />
+      )}
+
+      {sharedForm && (
+        <SharedSpaceDialog
+          key={sharedForm.key}
+          open
+          onOpenChange={(open) => !open && setSharedForm(null)}
+          sharedSpace={sharedForm.sharedSpace}
         />
       )}
 
       <AlertDialog open={!!confirmOff} onOpenChange={(open) => !open && setConfirmOff(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{t('admin.spaces.offTitle', { name: confirmOff?.space.name })}</AlertDialogTitle>
+            <AlertDialogTitle>{t('admin.spaces.offTitle', { name: confirmOff?.name })}</AlertDialogTitle>
             <AlertDialogDescription>
               {t('admin.spaces.offHelp', { count: confirmOff?.bookings })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t('admin.staff.cancel')}</AlertDialogCancel>
-            <AlertDialogAction onClick={() => confirmOff && toggle.mutate({ id: confirmOff.space.id, active: false })}>
-              {t('admin.spaces.offConfirm')}
-            </AlertDialogAction>
+            <AlertDialogAction onClick={() => confirmOff?.run()}>{t('admin.spaces.offConfirm')}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

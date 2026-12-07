@@ -1,21 +1,32 @@
 import { supabase } from '@/lib/supabase'
 
-export const KINDS = ['room', 'meeting_room', 'desk', 'seat'] as const
+// Rooms and meeting rooms are rented by organizations
+export const KINDS = ['room', 'meeting_room'] as const
 export type SpaceKind = (typeof KINDS)[number]
 
 export type Rentable = 'org_only' | 'individual'
 
-// Rooms and meeting rooms are rented by organizations; desks and seats by individual people
+// The two tabs on the page: rooms (organizations) and shared spaces (individuals)
 export type Group = 'org' | 'individual'
-export const GROUP_KINDS: Record<Group, SpaceKind[]> = {
-  org: ['room', 'meeting_room'],
-  individual: ['seat', 'desk'],
-}
-export const groupOf = (kind: SpaceKind): Group => (GROUP_KINDS.org.includes(kind) ? 'org' : 'individual')
 
-// Individuals always book a seat; this says what kind of seat it is
-export const SEAT_TYPES = ['desk', 'desktop', 'cozy', 'bean_bag'] as const
+// Seat types. Rooms and shared spaces both count how many of each they have.
+// Rooms also have a plain chair; shared spaces do not.
+export const SEAT_TYPES = ['desk', 'desktop', 'cozy', 'outdoor'] as const
 export type SeatType = (typeof SEAT_TYPES)[number]
+export const ROOM_SEATING = [...SEAT_TYPES, 'chair'] as const
+export type RoomSeating = (typeof ROOM_SEATING)[number]
+export type CountKey<K extends string> = `${K}_count`
+export const countKey = <K extends string>(kind: K) => `${kind}_count` as CountKey<K>
+
+export const MIN_FLOOR = -5
+export const MAX_FLOOR = 100
+// Translation key and value for a floor number: ground, floor N or basement N
+export const floorKey = (floor: number) =>
+  floor === 0
+    ? { key: 'admin.spaces.floorName.ground', n: 0 }
+    : floor > 0
+      ? { key: 'admin.spaces.floorName.up', n: floor }
+      : { key: 'admin.spaces.floorName.down', n: -floor }
 
 export const IMAGES_BUCKET = 'space-images'
 export const MAX_IMAGES = 8
@@ -43,47 +54,45 @@ export const AMENITIES = [
   'locker',
 ] as const
 
-// Extras that make sense for one person at a desk or chair (no board, screen or other room equipment)
-export const INDIVIDUAL_AMENITIES: string[] = ['wifi', 'power', 'ac', 'printer', 'copy_machine', 'coffee_break', 'water', 'locker']
-
-// Only rooms hold other spaces; desks and seats can sit inside one
-export const CAN_HAVE_PARENT: SpaceKind[] = ['desk', 'seat']
-export const CAN_BE_PARENT: SpaceKind[] = ['room', 'meeting_room']
+// Extras every shared space has. They are set once for all shared spaces.
+export const SHARED_SPACE_AMENITIES: string[] = [
+  'wifi',
+  'ac',
+  'power',
+  'printer',
+  'copy_machine',
+  'coffee_break',
+  'water',
+  'locker',
+]
 
 export type SpacePrice = { id: string; period: Period; amount: number }
 
 export type Space = {
   id: string
-  parent_id: string | null
   kind: SpaceKind
   name: string
+  // Worked out by the database: all seats added together
   capacity: number
-  // Rooms only: desks (a desk with a chair, for a laptop) and chairs (chair only) individuals can use
-  desk_count: number
-  chair_count: number
-  // Seats only: what kind of seat
-  seat_type: SeatType | null
+  // 0 = ground floor, negative = basement
+  floor: number
   rentable_to: Rentable
   active: boolean
   amenities: string[]
   // File paths in the images bucket; the first one is the cover
   images: string[]
-  // Opening hours as HH:MM (rooms only)
+  // Opening hours as HH:MM
   opens_at: string | null
   closes_at: string | null
   min_hours_per_day: number | null
   // Current prices only (the ones with no end date)
   prices: SpacePrice[]
-}
+} & Record<CountKey<RoomSeating>, number>
 
 export type SpaceInput = {
   kind: SpaceKind
   name: string
-  parent_id: string | null
-  capacity: number
-  desk_count: number
-  chair_count: number
-  seat_type: SeatType | null
+  floor: number
   active: boolean
   amenities: string[]
   images: string[]
@@ -92,7 +101,7 @@ export type SpaceInput = {
   min_hours_per_day: number | null
   // Blank period = not offered
   prices: Partial<Record<Period, number>>
-}
+} & Record<CountKey<RoomSeating>, number>
 
 type SpaceRow = Omit<Space, 'prices'> & {
   space_prices: { id: string; period: Period; amount: number | string; valid_to: string | null }[]
@@ -102,7 +111,7 @@ export async function listSpaces(): Promise<Space[]> {
   const { data, error } = await supabase
     .from('spaces')
     .select(
-      'id, parent_id, kind, name, capacity, desk_count, chair_count, seat_type, rentable_to, active, amenities, images, opens_at, closes_at, min_hours_per_day, space_prices(id, period, amount, valid_to)',
+      'id, kind, name, capacity, desk_count, desktop_count, cozy_count, outdoor_count, chair_count, floor, rentable_to, active, amenities, images, opens_at, closes_at, min_hours_per_day, space_prices(id, period, amount, valid_to)',
     )
     .order('created_at')
   if (error) throw error
@@ -120,12 +129,13 @@ function spaceColumns(input: SpaceInput) {
   return {
     kind: input.kind,
     name: input.name.trim(),
-    parent_id: input.parent_id,
-    capacity: input.capacity,
     desk_count: input.desk_count,
+    desktop_count: input.desktop_count,
+    cozy_count: input.cozy_count,
+    outdoor_count: input.outdoor_count,
     chair_count: input.chair_count,
-    seat_type: input.seat_type,
-    rentable_to: groupOf(input.kind) === 'org' ? 'org_only' : 'individual',
+    floor: input.floor,
+    rentable_to: 'org_only',
     active: input.active,
     amenities: input.amenities,
     images: input.images,
@@ -176,12 +186,13 @@ export async function setSpaceActive(id: string, active: boolean) {
   if (error) throw error
 }
 
-// Bookings that have not ended and are still alive. Used to warn before switching a space off.
-export async function countFutureBookings(spaceId: string): Promise<number> {
+// Bookings that have not ended and are still alive. Used to warn before switching spaces off.
+export async function countFutureBookings(spaceIds: string[]): Promise<number> {
+  if (spaceIds.length === 0) return 0
   const { count, error } = await supabase
     .from('bookings')
     .select('id', { count: 'exact', head: true })
-    .eq('space_id', spaceId)
+    .in('space_id', spaceIds)
     .gt('ends_at', new Date().toISOString())
     .in('status', ['pending_payment', 'pending_approval', 'approved'])
   if (error) throw error
@@ -204,15 +215,16 @@ export async function uploadSpaceImages(files: File[]): Promise<string[]> {
   return paths
 }
 
-// Deletes pictures from storage, but only those no space uses any more (several spaces can share one)
+// Deletes pictures from storage, but only those no space or shared space uses any more
 export async function removeUnusedImages(paths: string[]) {
   const unused: string[] = []
   for (const path of paths) {
-    const { count, error } = await supabase
-      .from('spaces')
-      .select('id', { count: 'exact', head: true })
-      .contains('images', [path])
-    if (!error && count === 0) unused.push(path)
+    const used = await Promise.all(
+      (['spaces', 'shared_spaces'] as const).map((table) =>
+        supabase.from(table).select('id', { count: 'exact', head: true }).contains('images', [path]),
+      ),
+    )
+    if (used.every((r) => !r.error && r.count === 0)) unused.push(path)
   }
   if (unused.length > 0) await supabase.storage.from(IMAGES_BUCKET).remove(unused)
 }

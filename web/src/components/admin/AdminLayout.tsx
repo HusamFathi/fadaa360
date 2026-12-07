@@ -23,7 +23,11 @@ export type RouteHandle = { crumbs?: Crumb[] }
 export function AdminLayout() {
   const { t } = useTranslation()
   const matches = useMatches()
-  const crumbs = [...matches].reverse().map((m) => (m.handle as RouteHandle | undefined)?.crumbs).find(Boolean) ?? []
+  const crumbs =
+    [...matches]
+      .reverse()
+      .map((m) => (m.handle as RouteHandle | undefined)?.crumbs)
+      .find(Boolean) ?? []
 
   return (
     <SidebarProvider>
@@ -31,7 +35,10 @@ export function AdminLayout() {
       <SidebarInset>
         <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
           <SidebarTrigger className="-ms-1 rtl:rotate-180" />
-          <Separator orientation="vertical" className="me-2 data-[orientation=vertical]:h-4 data-[orientation=vertical]:self-center" />
+          <Separator
+            orientation="vertical"
+            className="me-2 data-[orientation=vertical]:h-4 data-[orientation=vertical]:self-center"
+          />
           <Breadcrumb className="min-w-0 flex-1">
             <BreadcrumbList>
               {crumbs.map((crumb, index) => {
