@@ -2,6 +2,9 @@
   "app": { "name": "فضاء 360" },
   "admin": {
     "signOut": "تسجيل الخروج",
+    "nav": { "main": "القائمة", "today": "اليوم", "staff": "الموظفون والأدوار" },
+    "menu": { "changePassword": "تغيير كلمة المرور" },
+    "home": { "welcome": "مرحبًا، {{name}}" },
     "roles": {
       "admin": "مدير",
       "coordinator": "منسق",

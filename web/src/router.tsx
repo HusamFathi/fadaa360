@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate } from 'react-router'
+import { AdminLayout, type RouteHandle } from '@/components/admin/AdminLayout'
 import { RequireStaff } from '@/components/RequireStaff'
 import AdminHome from '@/pages/admin/AdminHome'
 import AdminLogin from '@/pages/admin/AdminLogin'
@@ -7,6 +8,11 @@ import AdminStaff from '@/pages/admin/AdminStaff'
 import ChangePassword from '@/pages/admin/ChangePassword'
 import ForgotPassword from '@/pages/admin/ForgotPassword'
 import ResetPassword from '@/pages/admin/ResetPassword'
+
+const homeHandle: RouteHandle = { crumbs: [{ key: 'admin.nav.today' }] }
+const staffHandle: RouteHandle = {
+  crumbs: [{ key: 'admin.nav.today', to: '/admin' }, { key: 'admin.nav.staff' }],
+}
 
 export const router = createBrowserRouter([
   { path: '/', element: <Navigate to="/admin/login" replace /> },
@@ -24,11 +30,19 @@ export const router = createBrowserRouter([
     children: [{ path: '/admin/change-password', Component: ChangePassword }],
   },
   {
+    // Everything inside the admin frame
     element: <RequireStaff />,
-    children: [{ path: '/admin', Component: AdminHome }],
-  },
-  {
-    element: <RequireStaff roles={['admin']} />,
-    children: [{ path: '/admin/staff', Component: AdminStaff }],
+    children: [
+      {
+        Component: AdminLayout,
+        children: [
+          { path: '/admin', Component: AdminHome, handle: homeHandle },
+          {
+            element: <RequireStaff roles={['admin']} />,
+            children: [{ path: '/admin/staff', Component: AdminStaff, handle: staffHandle }],
+          },
+        ],
+      },
+    ],
   },
 ])

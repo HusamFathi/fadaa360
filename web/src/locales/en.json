@@ -2,6 +2,9 @@
   "app": { "name": "360 Space" },
   "admin": {
     "signOut": "Sign out",
+    "nav": { "main": "Menu", "today": "Today", "staff": "Staff and roles" },
+    "menu": { "changePassword": "Change password" },
+    "home": { "welcome": "Welcome, {{name}}" },
     "roles": {
       "admin": "Admin",
       "coordinator": "Coordinator",

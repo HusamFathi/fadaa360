@@ -1,0 +1,18 @@
+import { LayoutDashboard, type LucideIcon, Users } from 'lucide-react'
+import type { TeamRole } from '@/lib/auth'
+
+export type NavItem = {
+  to: string
+  labelKey: string
+  icon: LucideIcon
+  // Roles that see this item. Leave out for everyone.
+  roles?: TeamRole[]
+  // Highlight the item only on this exact address
+  end?: boolean
+}
+
+// Only pages that exist. New pages are added here as we build them.
+export const NAV_ITEMS: NavItem[] = [
+  { to: '/admin', labelKey: 'admin.nav.today', icon: LayoutDashboard, end: true },
+  { to: '/admin/staff', labelKey: 'admin.nav.staff', icon: Users, roles: ['admin'] },
+]

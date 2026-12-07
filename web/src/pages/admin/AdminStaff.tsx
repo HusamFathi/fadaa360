@@ -1,8 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
-import { LangToggle } from '@/components/LangToggle'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
@@ -98,18 +96,10 @@ export default function AdminStaff() {
   const canSubmit = email.trim() !== '' && fullName.trim() !== '' && !add.isPending
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 p-6">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <Button asChild variant="link" className="h-auto p-0">
-            <Link to="/admin">{t('admin.staff.back')}</Link>
-          </Button>
-          <h1 className="text-2xl font-semibold">{t('admin.staff.title')}</h1>
-        </div>
-        <div className="flex items-center gap-2">
-          <LangToggle />
-          <Button onClick={openAdd}>{t('admin.staff.add')}</Button>
-        </div>
+        <h1 className="text-2xl font-bold">{t('admin.staff.title')}</h1>
+        <Button onClick={openAdd}>{t('admin.staff.add')}</Button>
       </div>
 
       {error && !addOpen && (
@@ -277,6 +267,6 @@ export default function AdminStaff() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </main>
+    </div>
   )
 }
