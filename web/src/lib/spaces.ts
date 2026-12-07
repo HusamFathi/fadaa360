@@ -47,11 +47,18 @@ export type Space = {
   kind: SpaceKind
   name: string
   capacity: number
+  // Rooms only: desks (a desk with a chair, for a laptop) and chairs (chair only) individuals can use
+  desk_count: number
+  chair_count: number
   rentable_to: Rentable
   active: boolean
   amenities: string[]
   // File paths in the images bucket; the first one is the cover
   images: string[]
+  // Opening hours as HH:MM (rooms only)
+  opens_at: string | null
+  closes_at: string | null
+  min_hours_per_day: number | null
   // Current prices only (the ones with no end date)
   prices: SpacePrice[]
 }
@@ -61,9 +68,14 @@ export type SpaceInput = {
   name: string
   parent_id: string | null
   capacity: number
+  desk_count: number
+  chair_count: number
   active: boolean
   amenities: string[]
   images: string[]
+  opens_at: string | null
+  closes_at: string | null
+  min_hours_per_day: number | null
   // Blank period = not offered
   prices: Partial<Record<Period, number>>
 }
@@ -76,12 +88,14 @@ export async function listSpaces(): Promise<Space[]> {
   const { data, error } = await supabase
     .from('spaces')
     .select(
-      'id, parent_id, kind, name, capacity, rentable_to, active, amenities, images, space_prices(id, period, amount, valid_to)',
+      'id, parent_id, kind, name, capacity, desk_count, chair_count, rentable_to, active, amenities, images, opens_at, closes_at, min_hours_per_day, space_prices(id, period, amount, valid_to)',
     )
     .order('created_at')
   if (error) throw error
   return (data as unknown as SpaceRow[]).map(({ space_prices, ...space }) => ({
     ...space,
+    opens_at: space.opens_at?.slice(0, 5) ?? null,
+    closes_at: space.closes_at?.slice(0, 5) ?? null,
     prices: space_prices
       .filter((p) => p.valid_to === null)
       .map((p) => ({ id: p.id, period: p.period, amount: Number(p.amount) })),
@@ -94,10 +108,15 @@ function spaceColumns(input: SpaceInput) {
     name: input.name.trim(),
     parent_id: input.parent_id,
     capacity: input.capacity,
+    desk_count: input.desk_count,
+    chair_count: input.chair_count,
     rentable_to: groupOf(input.kind) === 'org' ? 'org_only' : 'individual',
     active: input.active,
     amenities: input.amenities,
     images: input.images,
+    opens_at: input.opens_at,
+    closes_at: input.closes_at,
+    min_hours_per_day: input.min_hours_per_day,
   }
 }
 

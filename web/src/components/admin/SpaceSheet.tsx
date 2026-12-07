@@ -60,6 +60,8 @@ export function SpaceSheet({ open, onOpenChange, group, space, spaces }: Props) 
   const [name, setName] = useState(space?.name ?? '')
   const [parentId, setParentId] = useState<string | null>(space?.parent_id ?? null)
   const [capacity, setCapacity] = useState(String(space?.capacity ?? (forOrgs ? '' : 1)))
+  const [deskCount, setDeskCount] = useState(String(space?.desk_count ?? 0))
+  const [chairCount, setChairCount] = useState(String(space?.chair_count ?? 0))
   const [active, setActive] = useState(space?.active ?? true)
   const [amenities, setAmenities] = useState<string[]>(space?.amenities ?? [])
   const [keptImages, setKeptImages] = useState<string[]>(space?.images ?? [])
@@ -69,6 +71,9 @@ export function SpaceSheet({ open, onOpenChange, group, space, spaces }: Props) 
     day: String(space?.prices.find((p) => p.period === 'day')?.amount ?? ''),
     month: String(space?.prices.find((p) => p.period === 'month')?.amount ?? ''),
   })
+  const [opensAt, setOpensAt] = useState(space?.opens_at ?? '09:00')
+  const [closesAt, setClosesAt] = useState(space?.closes_at ?? '17:00')
+  const [minHours, setMinHours] = useState(String(space?.min_hours_per_day ?? ''))
   const [several, setSeveral] = useState(false)
   const [count, setCount] = useState('10')
   const [start, setStart] = useState('1')
@@ -77,12 +82,16 @@ export function SpaceSheet({ open, onOpenChange, group, space, spaces }: Props) 
   const rooms = spaces.filter((s) => GROUP_KINDS.org.includes(s.kind) && s.id !== space?.id)
 
   const capacityNumber = forOrgs ? Number(capacity) : 1
+  const deskCountNumber = forOrgs ? Number(deskCount) : 0
+  const chairCountNumber = forOrgs ? Number(chairCount) : 0
   const countNumber = Number(count)
   const startNumber = Number(start)
+  // Rooms are booked by the day; desks and seats can be booked by hour, day or month
+  const periods: readonly Period[] = forOrgs ? ['hour', 'day'] : PERIODS
   const priceNumbers = Object.fromEntries(
-    PERIODS.map((p) => [p, prices[p].trim() === '' ? undefined : Number(prices[p])]),
+    periods.map((p) => [p, prices[p].trim() === '' ? undefined : Number(prices[p])]),
   ) as SpaceInput['prices']
-  const pricesValid = PERIODS.every((p) => {
+  const pricesValid = periods.every((p) => {
     const v = priceNumbers[p]
     return v === undefined || (Number.isFinite(v) && v >= 0)
   })
@@ -93,8 +102,32 @@ export function SpaceSheet({ open, onOpenChange, group, space, spaces }: Props) 
       countNumber <= MAX_SEVERAL &&
       Number.isInteger(startNumber) &&
       startNumber >= 0)
+  const hoursValid = !forOrgs || (opensAt !== '' && closesAt !== '' && opensAt < closesAt)
+  const toMinutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5))
+  const openSpan = forOrgs && hoursValid ? (toMinutes(closesAt) - toMinutes(opensAt)) / 60 : 0
+  const minHoursNumber = minHours.trim() === '' ? null : Number(minHours)
+  const minHoursValid =
+    !forOrgs || minHoursNumber === null || (Number.isInteger(minHoursNumber) && minHoursNumber >= 1 && minHoursNumber <= openSpan)
+  // A room must have an hourly price; the full-day price is optional and can never be below one hour
+  const roomPriceValid =
+    !forOrgs || (priceNumbers.hour !== undefined && (priceNumbers.day === undefined || priceNumbers.day >= priceNumbers.hour))
+  // What one day costs for a number of hours: hours x hourly price, never more than the full-day price
+  const dayCost = (hours: number) => Math.min(hours * (priceNumbers.hour ?? 0), priceNumbers.day ?? Infinity)
+  const exampleHours = Math.max(Math.min(4, openSpan), minHoursNumber ?? 0)
+  const showExample = forOrgs && hoursValid && pricesValid && priceNumbers.hour !== undefined && roomPriceValid
   const valid =
-    name.trim() !== '' && Number.isInteger(capacityNumber) && capacityNumber >= 1 && pricesValid && severalValid
+    name.trim() !== '' &&
+    Number.isInteger(capacityNumber) &&
+    capacityNumber >= 1 &&
+    Number.isInteger(deskCountNumber) &&
+    deskCountNumber >= 0 &&
+    Number.isInteger(chairCountNumber) &&
+    chairCountNumber >= 0 &&
+    pricesValid &&
+    severalValid &&
+    hoursValid &&
+    minHoursValid &&
+    roomPriceValid
 
   const names = several
     ? Array.from({ length: countNumber }, (_, i) => `${name.trim()} ${startNumber + i}`)
@@ -108,9 +141,14 @@ export function SpaceSheet({ open, onOpenChange, group, space, spaces }: Props) 
         name: name.trim(),
         parent_id: forOrgs ? null : parentId,
         capacity: capacityNumber,
+        desk_count: deskCountNumber,
+        chair_count: chairCountNumber,
         active,
         amenities: forOrgs ? amenities : [],
         images: [...keptImages, ...uploaded],
+        opens_at: forOrgs ? opensAt : null,
+        closes_at: forOrgs ? closesAt : null,
+        min_hours_per_day: forOrgs ? minHoursNumber : null,
         prices: priceNumbers,
       }
       try {
@@ -265,6 +303,40 @@ export function SpaceSheet({ open, onOpenChange, group, space, spaces }: Props) 
               </Field>
             )}
 
+            {/* Rooms: desks and seats individuals can use, fixed by the admin for each room */}
+            {forOrgs && (
+              <FieldSet>
+                <FieldLegend variant="label">{t('admin.spaces.seating')}</FieldLegend>
+                <FieldDescription>{t('admin.spaces.seatingHelp')}</FieldDescription>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field>
+                    <FieldLabel htmlFor="space-desks">{t('admin.spaces.deskCount')}</FieldLabel>
+                    <Input
+                      id="space-desks"
+                      type="number"
+                      min={0}
+                      dir="ltr"
+                      value={deskCount}
+                      onChange={(e) => setDeskCount(e.target.value)}
+                    />
+                    <FieldDescription>{t('admin.spaces.deskCountHelp')}</FieldDescription>
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="space-chairs">{t('admin.spaces.chairCount')}</FieldLabel>
+                    <Input
+                      id="space-chairs"
+                      type="number"
+                      min={0}
+                      dir="ltr"
+                      value={chairCount}
+                      onChange={(e) => setChairCount(e.target.value)}
+                    />
+                    <FieldDescription>{t('admin.spaces.chairCountHelp')}</FieldDescription>
+                  </Field>
+                </div>
+              </FieldSet>
+            )}
+
             <SpaceImages
               kept={keptImages}
               files={newFiles}
@@ -295,13 +367,46 @@ export function SpaceSheet({ open, onOpenChange, group, space, spaces }: Props) 
               </FieldSet>
             )}
 
+            {/* Rooms: open from hour to hour */}
+            {forOrgs && (
+              <FieldSet>
+                <FieldLegend variant="label">{t('admin.spaces.hours')}</FieldLegend>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field>
+                    <FieldLabel htmlFor="space-opens">{t('admin.spaces.opensAt')}</FieldLabel>
+                    <Input id="space-opens" type="time" dir="ltr" value={opensAt} onChange={(e) => setOpensAt(e.target.value)} />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="space-closes">{t('admin.spaces.closesAt')}</FieldLabel>
+                    <Input id="space-closes" type="time" dir="ltr" value={closesAt} onChange={(e) => setClosesAt(e.target.value)} />
+                  </Field>
+                </div>
+                {!hoursValid && <FieldDescription className="text-destructive">{t('admin.spaces.hoursOrder')}</FieldDescription>}
+                <FieldDescription>{t('admin.spaces.hoursHelp')}</FieldDescription>
+                <Field>
+                  <FieldLabel htmlFor="space-minhours">{t('admin.spaces.minHours')}</FieldLabel>
+                  <Input
+                    id="space-minhours"
+                    type="number"
+                    min={1}
+                    dir="ltr"
+                    value={minHours}
+                    onChange={(e) => setMinHours(e.target.value)}
+                  />
+                  {!minHoursValid && (
+                    <FieldDescription className="text-destructive">{t('admin.spaces.minHoursInvalid')}</FieldDescription>
+                  )}
+                </Field>
+              </FieldSet>
+            )}
+
             <FieldSet>
               <FieldLegend variant="label">{t('admin.spaces.prices')}</FieldLegend>
-              <FieldDescription>{t('admin.spaces.pricesHelp')}</FieldDescription>
-              <div className="grid grid-cols-3 gap-3">
-                {PERIODS.map((p) => (
+              <FieldDescription>{t(forOrgs ? 'admin.spaces.pricesHelpOrg' : 'admin.spaces.pricesHelp')}</FieldDescription>
+              <div className={forOrgs ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-3 gap-3'}>
+                {periods.map((p) => (
                   <Field key={p}>
-                    <FieldLabel htmlFor={`price-${p}`}>{t(`admin.spaces.per.${p}`)}</FieldLabel>
+                    <FieldLabel htmlFor={`price-${p}`}>{t(forOrgs && p === 'day' ? 'admin.spaces.dayCap' : `admin.spaces.per.${p}`)}</FieldLabel>
                     <Input
                       id={`price-${p}`}
                       type="number"
@@ -314,7 +419,17 @@ export function SpaceSheet({ open, onOpenChange, group, space, spaces }: Props) 
                   </Field>
                 ))}
               </div>
+              {forOrgs && !roomPriceValid && (
+                <FieldDescription className="text-destructive">{t('admin.spaces.roomPriceInvalid')}</FieldDescription>
+              )}
               <FieldDescription>{t('admin.spaces.currency')}</FieldDescription>
+              {showExample && (
+                <div className="space-y-1 rounded-lg border bg-muted/40 p-3 text-sm">
+                  <p className="font-medium">{t('admin.spaces.exampleTitle')}</p>
+                  <p>{t('admin.spaces.example', { days: 5, hours: exampleHours, total: 5 * dayCost(exampleHours) })}</p>
+                  <p>{t('admin.spaces.exampleFull', { days: 5, hours: openSpan, total: 5 * dayCost(openSpan) })}</p>
+                </div>
+              )}
             </FieldSet>
 
             <Field orientation="horizontal">

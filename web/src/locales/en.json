@@ -215,7 +215,29 @@
       "images": "Pictures",
       "imagesHelp": "Up to {{max}} pictures (JPG, PNG or WebP, 5 MB each). The first one is the cover.",
       "cover": "Cover",
-      "removeImage": "Remove picture"
+      "removeImage": "Remove picture",
+      "hours": "Opening hours",
+      "opensAt": "Opens at",
+      "closesAt": "Closes at",
+      "hoursOrder": "The closing time must be after the opening time.",
+      "hoursHelp": "Organizations book the room for a number of days, within these hours.",
+      "pricesHelpOrg": "Organizations book a number of days and choose the hours each day. The price is hours × the hourly price.",
+      "dayCap": "Full-day price (optional)",
+      "minHours": "Fewest hours per day (optional)",
+      "minHoursInvalid": "Use a whole number from 1 up to the opening hours.",
+      "roomPriceInvalid": "Enter the hourly price. The full-day price cannot be lower than it.",
+      "exampleTitle": "What an organization pays",
+      "example": "{{days}} days, {{hours}} hours a day: {{total}} LYD",
+      "exampleFull": "{{days}} days, the whole opening time ({{hours}} hours a day): {{total}} LYD",
+      "minShort": "min {{hours}} h/day",
+      "seating": "Seating for individuals",
+      "seatingHelp": "Fixed numbers for this room that individual people can use. Enter 0 for a kind this room does not have.",
+      "deskCount": "Desks",
+      "deskCountHelp": "A desk with a chair, to work on a laptop",
+      "chairCount": "Chairs only",
+      "chairCountHelp": "A chair without a desk",
+      "desksShort": "{{count}} desks",
+      "chairsShort": "{{count}} chairs"
     }
   }
 }

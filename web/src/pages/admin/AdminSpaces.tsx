@@ -158,6 +158,16 @@ export default function AdminSpaces() {
                         {room.capacity}
                       </Badge>
                     </div>
+                    {(room.desk_count > 0 || room.chair_count > 0) && (
+                      <div className="flex flex-wrap gap-1">
+                        {room.desk_count > 0 && (
+                          <Badge variant="outline">{t('admin.spaces.desksShort', { count: room.desk_count })}</Badge>
+                        )}
+                        {room.chair_count > 0 && (
+                          <Badge variant="outline">{t('admin.spaces.chairsShort', { count: room.chair_count })}</Badge>
+                        )}
+                      </div>
+                    )}
                     {room.amenities.length > 0 && (
                       <div className="flex flex-wrap gap-1">
                         {room.amenities.map((a) => (
@@ -167,9 +177,19 @@ export default function AdminSpaces() {
                         ))}
                       </div>
                     )}
-                    <p dir="ltr" className="text-start text-sm font-medium">
-                      {priceText(room)}
-                    </p>
+                    <div dir="ltr" className="flex flex-wrap items-center gap-x-3 text-start text-sm">
+                      {room.opens_at && room.closes_at && (
+                        <span className="text-muted-foreground">
+                          {room.opens_at} – {room.closes_at}
+                        </span>
+                      )}
+                      <span className="font-medium">{priceText(room)}</span>
+                      {room.min_hours_per_day && (
+                        <span className="text-muted-foreground">
+                          {t('admin.spaces.minShort', { hours: room.min_hours_per_day })}
+                        </span>
+                      )}
+                    </div>
                   </CardContent>
                   <CardFooter className="justify-between">
                     {switchFor(room)}
