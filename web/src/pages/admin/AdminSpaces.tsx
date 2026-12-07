@@ -41,7 +41,10 @@ export default function AdminSpaces() {
 
   const [tab, setTab] = useState<Group>('org')
   const [sheet, setSheet] = useState<SheetState>(null)
-  const [confirmOff, setConfirmOff] = useState<{ space: Space; bookings: number } | null>(null)
+  const [confirmOff, setConfirmOff] = useState<{
+    space: Space
+    bookings: number
+  } | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const list = useQuery({ queryKey: ['spaces'], queryFn: listSpaces })
@@ -57,7 +60,10 @@ export default function AdminSpaces() {
 
   // Switching a space off asks first when people still have it booked
   const askBeforeOff = useMutation({
-    mutationFn: async (space: Space) => ({ space, bookings: await countFutureBookings(space.id) }),
+    mutationFn: async (space: Space) => ({
+      space,
+      bookings: await countFutureBookings(space.id),
+    }),
     onSuccess: ({ space, bookings }) => {
       if (bookings === 0) toggle.mutate({ id: space.id, active: false })
       else setConfirmOff({ space, bookings })
@@ -95,7 +101,10 @@ export default function AdminSpaces() {
 
   // Seats grouped under their room; seats in no room come last
   const seatGroups = [
-    ...rooms.map((room) => ({ room, items: seats.filter((s) => s.parent_id === room.id) })),
+    ...rooms.map((room) => ({
+      room,
+      items: seats.filter((s) => s.parent_id === room.id),
+    })),
     { room: null, items: seats.filter((s) => s.parent_id === null) },
   ].filter((g) => g.items.length > 0)
 
@@ -161,10 +170,18 @@ export default function AdminSpaces() {
                     {(room.desk_count > 0 || room.chair_count > 0) && (
                       <div className="flex flex-wrap gap-1">
                         {room.desk_count > 0 && (
-                          <Badge variant="outline">{t('admin.spaces.desksShort', { count: room.desk_count })}</Badge>
+                          <Badge variant="outline">
+                            {t('admin.spaces.desksShort', {
+                              count: room.desk_count,
+                            })}
+                          </Badge>
                         )}
                         {room.chair_count > 0 && (
-                          <Badge variant="outline">{t('admin.spaces.chairsShort', { count: room.chair_count })}</Badge>
+                          <Badge variant="outline">
+                            {t('admin.spaces.chairsShort', {
+                              count: room.chair_count,
+                            })}
+                          </Badge>
                         )}
                       </div>
                     )}
@@ -172,7 +189,9 @@ export default function AdminSpaces() {
                       <div className="flex flex-wrap gap-1">
                         {room.amenities.map((a) => (
                           <Badge key={a} variant="outline">
-                            {t(`admin.spaces.amenity.${a}`, { defaultValue: a })}
+                            {t(`admin.spaces.amenity.${a}`, {
+                              defaultValue: a,
+                            })}
                           </Badge>
                         ))}
                       </div>
@@ -186,7 +205,9 @@ export default function AdminSpaces() {
                       <span className="font-medium">{priceText(room)}</span>
                       {room.min_hours_per_day && (
                         <span className="text-muted-foreground">
-                          {t('admin.spaces.minShort', { hours: room.min_hours_per_day })}
+                          {t('admin.spaces.minShort', {
+                            hours: room.min_hours_per_day,
+                          })}
                         </span>
                       )}
                     </div>
@@ -212,6 +233,7 @@ export default function AdminSpaces() {
                   <TableHead className="w-16" />
                   <TableHead>{t('admin.spaces.name')}</TableHead>
                   <TableHead>{t('admin.spaces.kind')}</TableHead>
+                  <TableHead>{t('admin.spaces.amenities')}</TableHead>
                   <TableHead>{t('admin.spaces.prices')}</TableHead>
                   <TableHead>{t('admin.spaces.status')}</TableHead>
                   <TableHead />
@@ -220,14 +242,14 @@ export default function AdminSpaces() {
               <TableBody>
                 {list.isLoading && (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-muted-foreground">
+                    <TableCell colSpan={7} className="text-muted-foreground">
                       {t('admin.mfa.loading')}
                     </TableCell>
                   </TableRow>
                 )}
                 {list.isSuccess && seats.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={6} className="py-10 text-center text-muted-foreground">
+                    <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
                       {t('admin.spaces.empty.individual')}
                     </TableCell>
                   </TableRow>
@@ -235,8 +257,8 @@ export default function AdminSpaces() {
                 {seatGroups.map(({ room, items }) => (
                   <Fragment key={room?.id ?? 'none'}>
                     <TableRow className="bg-muted/50 hover:bg-muted/50">
-                      <TableCell colSpan={6} className="text-sm font-semibold">
-                        {room ? room.name : t('admin.spaces.noParent')}
+                      <TableCell colSpan={7} className="text-sm font-semibold">
+                        {room ? room.name : t('admin.spaces.shared')}
                         <span className="ms-2 font-normal text-muted-foreground">({items.length})</span>
                       </TableCell>
                     </TableRow>
@@ -254,6 +276,17 @@ export default function AdminSpaces() {
                         <TableCell className="font-medium">{seat.name}</TableCell>
                         <TableCell>
                           <Badge variant="secondary">{t(`admin.spaces.kinds.${seat.kind}`)}</Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex max-w-64 flex-wrap gap-1">
+                            {seat.amenities.map((a) => (
+                              <Badge key={a} variant="outline">
+                                {t(`admin.spaces.amenity.${a}`, {
+                                  defaultValue: a,
+                                })}
+                              </Badge>
+                            ))}
+                          </div>
                         </TableCell>
                         <TableCell dir="ltr" className="text-start text-sm">
                           {priceText(seat)}
@@ -289,7 +322,9 @@ export default function AdminSpaces() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t('admin.spaces.offTitle', { name: confirmOff?.space.name })}</AlertDialogTitle>
-            <AlertDialogDescription>{t('admin.spaces.offHelp', { count: confirmOff?.bookings })}</AlertDialogDescription>
+            <AlertDialogDescription>
+              {t('admin.spaces.offHelp', { count: confirmOff?.bookings })}
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t('admin.staff.cancel')}</AlertDialogCancel>

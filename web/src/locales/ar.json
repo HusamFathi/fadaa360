@@ -144,11 +144,11 @@
       "count": "العدد (من 2 إلى {{max}})",
       "startAt": "بداية الترقيم",
       "preview": "سيتم إنشاء",
-      "parent": "داخل أي قاعة",
-      "noParent": "ليست داخل قاعة",
-      "noRooms": "أضف قاعة أو قاعة اجتماعات أولاً.",
+      "parent": "مكانه (اختياري)",
+      "noParent": "المساحة المشتركة العامة",
+      "noRooms": "لا توجد قاعات بعد، لذلك سيكون في المساحة المشتركة العامة.",
       "capacity": "السعة",
-      "amenities": "المرافق",
+      "amenities": "المرافق والإضافات",
       "amenity": {
         "whiteboard": "سبورة",
         "projector": "جهاز عرض",
@@ -157,7 +157,11 @@
         "wifi": "واي فاي",
         "ac": "تكييف",
         "power": "مقابس كهرباء",
-        "printer": "طابعة"
+        "printer": "طابعة",
+        "copy_machine": "آلة تصوير",
+        "coffee_break": "استراحة قهوة",
+        "water": "مياه شرب",
+        "locker": "خزانة"
       },
       "prices": "الأسعار",
       "pricesHelp": "اترك الخانة فارغة للفترة غير المتاحة.",
@@ -233,14 +237,26 @@
       "example": "{{days}} أيام، {{hours}} ساعات يومياً: {{total}} د.ل",
       "exampleFull": "{{days}} أيام، كامل ساعات العمل ({{hours}} ساعة يومياً): {{total}} د.ل",
       "minShort": "الحد الأدنى {{hours}} س/يوم",
-      "seating": "الجلوس للأفراد",
-      "seatingHelp": "أعداد ثابتة لهذه القاعة يستخدمها الأفراد. أدخل 0 للنوع غير المتوفر في هذه القاعة.",
+      "seating": "المكاتب والكراسي",
+      "seatingHelp": "تتسع القاعة لعدد الأشخاص الناتج عن جمع هذين الرقمين.",
       "deskCount": "المكاتب",
       "deskCountHelp": "مكتب مع كرسي، للعمل على الحاسوب المحمول",
       "chairCount": "كراسي فقط",
       "chairCountHelp": "كرسي بدون مكتب",
       "desksShort": "{{count}} مكتب",
-      "chairsShort": "{{count}} كرسي"
+      "chairsShort": "{{count}} كرسي",
+      "shared": "المساحة المشتركة العامة",
+      "amenitiesHelp": {
+        "org": "معدات القاعة والإضافات المشمولة مع الحجز.",
+        "individual": "إضافات مشمولة للشخص، مثل الواي فاي أو استراحة القهوة."
+      },
+      "capacityTotal_zero": "السعة: {{count}} شخص",
+      "capacityTotal_one": "السعة: شخص واحد",
+      "capacityTotal_two": "السعة: شخصان",
+      "capacityTotal_few": "السعة: {{count}} أشخاص",
+      "capacityTotal_many": "السعة: {{count}} شخصاً",
+      "capacityTotal_other": "السعة: {{count}} شخص",
+      "seatingInvalid": "أدخل أعداداً صحيحة، مع مكتب أو كرسي واحد على الأقل."
     }
   }
 }

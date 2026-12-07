@@ -144,11 +144,11 @@
       "count": "How many (2 to {{max}})",
       "startAt": "Start numbering at",
       "preview": "Will create",
-      "parent": "Inside which room",
-      "noParent": "Not inside a room",
-      "noRooms": "Add a room or meeting room first.",
+      "parent": "Where is it (optional)",
+      "noParent": "General shared space",
+      "noRooms": "No rooms yet, so it goes in the general shared space.",
       "capacity": "Capacity",
-      "amenities": "What it has",
+      "amenities": "What it has and extras",
       "amenity": {
         "whiteboard": "Whiteboard",
         "projector": "Projector",
@@ -157,7 +157,11 @@
         "wifi": "Wi-Fi",
         "ac": "Air conditioning",
         "power": "Power outlets",
-        "printer": "Printer"
+        "printer": "Printer",
+        "copy_machine": "Copy machine",
+        "coffee_break": "Coffee break",
+        "water": "Drinking water",
+        "locker": "Locker"
       },
       "prices": "Prices",
       "pricesHelp": "Leave empty for a period you do not offer.",
@@ -230,14 +234,22 @@
       "example": "{{days}} days, {{hours}} hours a day: {{total}} LYD",
       "exampleFull": "{{days}} days, the whole opening time ({{hours}} hours a day): {{total}} LYD",
       "minShort": "min {{hours}} h/day",
-      "seating": "Seating for individuals",
-      "seatingHelp": "Fixed numbers for this room that individual people can use. Enter 0 for a kind this room does not have.",
+      "seating": "Desks and chairs",
+      "seatingHelp": "The room holds as many people as these two numbers together.",
       "deskCount": "Desks",
       "deskCountHelp": "A desk with a chair, to work on a laptop",
       "chairCount": "Chairs only",
       "chairCountHelp": "A chair without a desk",
       "desksShort": "{{count}} desks",
-      "chairsShort": "{{count}} chairs"
+      "chairsShort": "{{count}} chairs",
+      "shared": "General shared space",
+      "amenitiesHelp": {
+        "org": "Equipment in the room and extras included with the booking.",
+        "individual": "Extras included for the person, like Wi-Fi or a coffee break."
+      },
+      "capacityTotal_one": "Capacity: {{count}} person",
+      "capacityTotal_other": "Capacity: {{count}} people",
+      "seatingInvalid": "Enter whole numbers, with at least one desk or chair."
     }
   }
 }

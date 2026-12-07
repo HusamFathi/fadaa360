@@ -33,7 +33,14 @@ export const AMENITIES = [
   'ac',
   'power',
   'printer',
+  'copy_machine',
+  'coffee_break',
+  'water',
+  'locker',
 ] as const
+
+// Extras that make sense for one person at a desk or chair (no board, screen or other room equipment)
+export const INDIVIDUAL_AMENITIES: string[] = ['wifi', 'power', 'ac', 'printer', 'copy_machine', 'coffee_break', 'water', 'locker']
 
 // Only rooms hold other spaces; desks and seats can sit inside one
 export const CAN_HAVE_PARENT: SpaceKind[] = ['desk', 'seat']
