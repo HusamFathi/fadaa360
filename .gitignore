@@ -3,3 +3,5 @@ supabase/.temp/
 .env
 .env.*
 .playwright-mcp/
+.firebase/
+firebase-debug.log
