@@ -10,7 +10,9 @@
     },
     "errors": {
       "email": "Enter a valid email address",
-      "required": "This field is required"
+      "required": "This field is required",
+      "passwordShort": "Use at least 10 characters",
+      "passwordMismatch": "The two passwords do not match"
     },
     "login": {
       "title": "Staff login",
@@ -19,10 +21,74 @@
       "password": "Password",
       "submit": "Sign in",
       "submitting": "Signing in…",
+      "forgot": "Forgot your password?",
+      "passwordResetDone": "Your password was changed. Sign in with the new one.",
       "error": {
         "invalid": "Wrong email or password",
         "not_staff": "This account is not allowed into the staff area",
         "error": "Could not sign in. Try again"
+      }
+    },
+    "password": {
+      "new": "New password",
+      "confirm": "Confirm new password",
+      "rule": "At least 10 characters.",
+      "error": {
+        "same": "The new password must be different from the old one",
+        "generic": "Could not change the password. Try again"
+      }
+    },
+    "forgot": {
+      "title": "Forgot your password?",
+      "subtitle": "Enter your email and we will send you a link to choose a new one",
+      "submit": "Send reset link",
+      "submitting": "Sending…",
+      "sent": "If this email belongs to a staff account, a reset link is on its way. Check your inbox.",
+      "askAdmin": "No email or no link? Ask an admin to reset your password.",
+      "back": "Back to sign in",
+      "error": { "rate": "Too many requests. Wait a few minutes and try again" }
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "subtitle": "Enter your new password twice",
+      "submit": "Change password",
+      "invalid": "This link is not valid or has expired. Ask for a new one.",
+      "askAgain": "Send a new link"
+    },
+    "change": {
+      "title": "Set your own password",
+      "subtitle": "You signed in with a temporary password. Choose a new one to continue.",
+      "submit": "Save and continue"
+    },
+    "staff": {
+      "title": "Staff and roles",
+      "back": "← Back",
+      "add": "Add staff",
+      "addHelp": "A temporary password is created. Give it to the person; they must change it at first sign-in.",
+      "name": "Full name",
+      "role": "Role",
+      "tempPassword": "temporary password",
+      "tempPasswordLabel": "Temporary password",
+      "reset": "Reset password",
+      "resetConfirm": "Create a new temporary password for {{name}}? Their current password stops working.",
+      "cancel": "Cancel",
+      "create": "Create",
+      "creating": "Please wait…",
+      "credentialsTitle": "Temporary password",
+      "credentialsHelp": "Give these to {{name}}. The password is shown only now, so copy it before closing.",
+      "copy": "Copy password",
+      "copied": "Copied",
+      "done": "Done",
+      "error": {
+        "invalid_input": "Check the name, email and role",
+        "email_exists": "An account with this email already exists",
+        "create_failed": "Could not create the account. Try again",
+        "not_found": "Staff member not found",
+        "cannot_reset_self": "Change your own password from your account, not here",
+        "reset_failed": "Could not reset the password. Try again",
+        "forbidden": "Only admins can do this",
+        "mfa_required": "Finish the 2-step login first",
+        "unknown": "Something went wrong. Try again"
       }
     },
     "mfa": {

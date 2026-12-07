@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { Navigate, useNavigate } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { z } from 'zod'
 import { AuthLayout } from '@/components/AuthLayout'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -22,6 +22,7 @@ export default function AdminLogin() {
   const { t } = useTranslation()
   const { loading, staff, signIn } = useAuth()
   const navigate = useNavigate()
+  const notice = (useLocation().state as { notice?: string } | null)?.notice
   const [formError, setFormError] = useState<string | null>(null)
   const {
     register,
@@ -51,6 +52,11 @@ export default function AdminLogin() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+            {notice === 'passwordReset' && !formError && (
+              <Alert>
+                <AlertDescription>{t('admin.login.passwordResetDone')}</AlertDescription>
+              </Alert>
+            )}
             {formError && (
               <Alert variant="destructive">
                 <AlertDescription>{t(formError)}</AlertDescription>
@@ -83,6 +89,11 @@ export default function AdminLogin() {
             <Button type="submit" className="w-full" disabled={isSubmitting}>
               {isSubmitting ? t('admin.login.submitting') : t('admin.login.submit')}
             </Button>
+            <div className="text-center">
+              <Link to="/admin/forgot-password" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
+                {t('admin.login.forgot')}
+              </Link>
+            </div>
           </form>
         </CardContent>
       </Card>

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { LangToggle } from '@/components/LangToggle'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/lib/auth'
@@ -22,6 +23,11 @@ export default function AdminHome() {
         <p className="text-muted-foreground">
           {staff.full_name} · {t(`admin.roles.${staff.team_role}`)}
         </p>
+      )}
+      {staff?.team_role === 'admin' && (
+        <Button asChild variant="outline">
+          <Link to="/admin/staff">{t('admin.staff.title')}</Link>
+        </Button>
       )}
     </main>
   )

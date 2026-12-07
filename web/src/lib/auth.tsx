@@ -3,7 +3,7 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 import { supabase } from '@/lib/supabase'
 
 export type TeamRole = 'admin' | 'coordinator' | 'receptionist' | 'me'
-export type Staff = { id: string; full_name: string; team_role: TeamRole }
+export type Staff = { id: string; full_name: string; team_role: TeamRole; must_change_password: boolean }
 type Aal = 'aal1' | 'aal2' | null
 export type SignInResult = 'ok' | 'invalid' | 'not_staff' | 'error'
 
@@ -23,11 +23,16 @@ const AuthContext = createContext<AuthState | null>(null)
 async function loadStaff(userId: string): Promise<Staff | null> {
   const { data } = await supabase
     .from('profiles')
-    .select('id, full_name, team_role, is_team_member')
+    .select('id, full_name, team_role, is_team_member, must_change_password')
     .eq('auth_user_id', userId)
     .maybeSingle()
   if (!data || !data.is_team_member || !data.team_role) return null
-  return { id: data.id, full_name: data.full_name, team_role: data.team_role }
+  return {
+    id: data.id,
+    full_name: data.full_name,
+    team_role: data.team_role,
+    must_change_password: data.must_change_password,
+  }
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
