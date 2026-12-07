@@ -5,3 +5,5 @@ supabase/.temp/
 .playwright-mcp/
 .firebase/
 firebase-debug.log
+.agents/
+.claude/skills/
