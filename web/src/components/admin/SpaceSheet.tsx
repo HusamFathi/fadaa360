@@ -17,6 +17,8 @@ import {
   INDIVIDUAL_AMENITIES,
   createSpaces,
   GROUP_KINDS,
+  SEAT_TYPES,
+  type SeatType,
   type Group,
   PERIODS,
   removeUnusedImages,
@@ -50,7 +52,9 @@ export function SpaceSheet({ open, onOpenChange, group, space, spaces }: Props) 
   const editing = space !== null
   const forOrgs = group === 'org'
 
-  const [kind, setKind] = useState<SpaceKind>(space?.kind ?? GROUP_KINDS[group][0])
+  // Individuals always get a seat; rooms pick room or meeting room
+  const [kind, setKind] = useState<SpaceKind>(forOrgs ? (space?.kind ?? 'room') : 'seat')
+  const [seatType, setSeatType] = useState<SeatType>(space?.seat_type ?? 'desk')
   const [name, setName] = useState(space?.name ?? '')
   const [parentId, setParentId] = useState<string | null>(space?.parent_id ?? null)
   const [deskCount, setDeskCount] = useState(String(space?.desk_count ?? 0))
@@ -138,6 +142,7 @@ export function SpaceSheet({ open, onOpenChange, group, space, spaces }: Props) 
       const uploaded = await uploadSpaceImages(newFiles)
       const input: SpaceInput = {
         kind,
+        seat_type: forOrgs ? null : seatType,
         name: name.trim(),
         parent_id: forOrgs ? null : parentId,
         capacity: capacityNumber,
@@ -201,21 +206,40 @@ export function SpaceSheet({ open, onOpenChange, group, space, spaces }: Props) 
               </Alert>
             )}
 
-            <Field>
-              <FieldLabel>{t('admin.spaces.kind')}</FieldLabel>
-              <Select value={kind} onValueChange={(v) => setKind(v as SpaceKind)}>
-                <SelectTrigger className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {GROUP_KINDS[group].map((k) => (
-                    <SelectItem key={k} value={k}>
-                      {t(`admin.spaces.kinds.${k}`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
+            {forOrgs ? (
+              <Field>
+                <FieldLabel>{t('admin.spaces.kind')}</FieldLabel>
+                <Select value={kind} onValueChange={(v) => setKind(v as SpaceKind)}>
+                  <SelectTrigger className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {GROUP_KINDS.org.map((k) => (
+                      <SelectItem key={k} value={k}>
+                        {t(`admin.spaces.kinds.${k}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
+            ) : (
+              <Field>
+                <FieldLabel>{t('admin.spaces.seatType')}</FieldLabel>
+                <Select value={seatType} onValueChange={(v) => setSeatType(v as SeatType)}>
+                  <SelectTrigger className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {SEAT_TYPES.map((st) => (
+                      <SelectItem key={st} value={st}>
+                        {t(`admin.spaces.seatTypes.${st}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FieldDescription>{t(`admin.spaces.seatTypesHelp.${seatType}`)}</FieldDescription>
+              </Field>
+            )}
 
             <Field>
               <FieldLabel htmlFor="space-name">{t(several ? 'admin.spaces.nameBase' : 'admin.spaces.name')}</FieldLabel>

@@ -19,7 +19,8 @@ import { type TeamRole, useAuth } from '@/lib/auth'
 import { createStaff, resetStaffPassword } from '@/lib/staffAdmin'
 import { supabase } from '@/lib/supabase'
 
-const ROLES: TeamRole[] = ['admin', 'coordinator', 'receptionist', 'me']
+// Coordinator is no longer offered: coordinators have no rights beyond a normal user
+const ROLES: TeamRole[] = ['admin', 'receptionist', 'me']
 
 type StaffRow = {
   id: string

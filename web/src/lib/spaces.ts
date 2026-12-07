@@ -9,9 +9,13 @@ export type Rentable = 'org_only' | 'individual'
 export type Group = 'org' | 'individual'
 export const GROUP_KINDS: Record<Group, SpaceKind[]> = {
   org: ['room', 'meeting_room'],
-  individual: ['desk', 'seat'],
+  individual: ['seat', 'desk'],
 }
 export const groupOf = (kind: SpaceKind): Group => (GROUP_KINDS.org.includes(kind) ? 'org' : 'individual')
+
+// Individuals always book a seat; this says what kind of seat it is
+export const SEAT_TYPES = ['desk', 'desktop', 'cozy', 'bean_bag'] as const
+export type SeatType = (typeof SEAT_TYPES)[number]
 
 export const IMAGES_BUCKET = 'space-images'
 export const MAX_IMAGES = 8
@@ -57,6 +61,8 @@ export type Space = {
   // Rooms only: desks (a desk with a chair, for a laptop) and chairs (chair only) individuals can use
   desk_count: number
   chair_count: number
+  // Seats only: what kind of seat
+  seat_type: SeatType | null
   rentable_to: Rentable
   active: boolean
   amenities: string[]
@@ -77,6 +83,7 @@ export type SpaceInput = {
   capacity: number
   desk_count: number
   chair_count: number
+  seat_type: SeatType | null
   active: boolean
   amenities: string[]
   images: string[]
@@ -95,7 +102,7 @@ export async function listSpaces(): Promise<Space[]> {
   const { data, error } = await supabase
     .from('spaces')
     .select(
-      'id, parent_id, kind, name, capacity, desk_count, chair_count, rentable_to, active, amenities, images, opens_at, closes_at, min_hours_per_day, space_prices(id, period, amount, valid_to)',
+      'id, parent_id, kind, name, capacity, desk_count, chair_count, seat_type, rentable_to, active, amenities, images, opens_at, closes_at, min_hours_per_day, space_prices(id, period, amount, valid_to)',
     )
     .order('created_at')
   if (error) throw error
@@ -117,6 +124,7 @@ function spaceColumns(input: SpaceInput) {
     capacity: input.capacity,
     desk_count: input.desk_count,
     chair_count: input.chair_count,
+    seat_type: input.seat_type,
     rentable_to: groupOf(input.kind) === 'org' ? 'org_only' : 'individual',
     active: input.active,
     amenities: input.amenities,

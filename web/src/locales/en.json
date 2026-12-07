@@ -129,7 +129,7 @@
       "title": "Spaces",
       "add": {
         "org": "Add room",
-        "individual": "Add desk or seat"
+        "individual": "Add seat"
       },
       "kind": "Type",
       "kinds": {
@@ -183,7 +183,7 @@
       "inside": "{{count}} inside",
       "empty": {
         "org": "No rooms yet. Add your first room or meeting room.",
-        "individual": "No desks or seats yet. Add your first one, or several at once."
+        "individual": "No seats yet. Add your first one, or several at once."
       },
       "offTitle": "Switch off {{name}}?",
       "offHelp_one": "{{count}} booking that has not ended yet uses this space. Switching it off stops new bookings but keeps the existing one.",
@@ -198,15 +198,15 @@
       },
       "addTitle": {
         "org": "Add a room",
-        "individual": "Add a desk or seat"
+        "individual": "Add a seat"
       },
       "editTitle": {
         "org": "Edit room",
-        "individual": "Edit desk or seat"
+        "individual": "Edit seat"
       },
       "formHelp": {
         "org": "Rooms and meeting rooms that organizations book for events, trainings and meetings.",
-        "individual": "Desks and seats that individual people book. They can sit inside a room."
+        "individual": "Seats that individual people book. A seat can be in a room or in the general shared space."
       },
       "audience": {
         "org": "For organizations",
@@ -214,7 +214,7 @@
       },
       "tabs": {
         "org": "Rooms (organizations)",
-        "individual": "Desks and seats (individuals)"
+        "individual": "Seats (individuals)"
       },
       "images": "Pictures",
       "imagesHelp": "Up to {{max}} pictures (JPG, PNG or WebP, 5 MB each). The first one is the cover.",
@@ -249,7 +249,20 @@
       },
       "capacityTotal_one": "Capacity: {{count}} person",
       "capacityTotal_other": "Capacity: {{count}} people",
-      "seatingInvalid": "Enter whole numbers, with at least one desk or chair."
+      "seatingInvalid": "Enter whole numbers, with at least one desk or chair.",
+      "seatType": "Seat type",
+      "seatTypes": {
+        "desk": "Desk",
+        "desktop": "Desktop",
+        "cozy": "Cozy seat",
+        "bean_bag": "Bean bag"
+      },
+      "seatTypesHelp": {
+        "desk": "A desk with a chair, to work on your own laptop",
+        "desktop": "A desk with a computer ready to use",
+        "cozy": "A soft armchair or sofa seat",
+        "bean_bag": "A bean bag (air chair) for relaxed work"
+      }
     }
   }
 }

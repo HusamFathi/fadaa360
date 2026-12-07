@@ -275,7 +275,7 @@ export default function AdminSpaces() {
                         </TableCell>
                         <TableCell className="font-medium">{seat.name}</TableCell>
                         <TableCell>
-                          <Badge variant="secondary">{t(`admin.spaces.kinds.${seat.kind}`)}</Badge>
+                          <Badge variant="secondary">{t(`admin.spaces.seatTypes.${seat.seat_type ?? 'desk'}`)}</Badge>
                         </TableCell>
                         <TableCell>
                           <div className="flex max-w-64 flex-wrap gap-1">
