@@ -2,6 +2,21 @@
   "app": {
     "name": "360 Space"
   },
+  "landing": {
+    "badge": "Benghazi, Libya · Since 2018",
+    "title": "A space where Libya’s youth learn, build and grow",
+    "body": "Tanmia 360 is a Libyan non-profit organization founded in Benghazi in 2018. 360 Space in Al-Rahba hosts our training programs, workshops and community events.",
+    "gallery": "Moments from our programs",
+    "captions": {
+      "workshop": "Hands-on workshops",
+      "community": "Learning together",
+      "skills": "Digital skills",
+      "discussion": "Open discussion"
+    },
+    "footer": "© {{year}} Tanmia 360. 360 Space, Al-Rahba, Benghazi.",
+    "createAccount": "Create free account",
+    "signIn": "Sign in"
+  },
   "admin": {
     "signOut": "Sign out",
     "nav": {
@@ -505,5 +520,98 @@
         }
       }
     }
+  },
+  "auth": {
+    "or": "or",
+    "errors": {
+      "passwordShort": "Use at least 8 characters",
+      "phone": "Enter a Libyan mobile number like 09XXXXXXXX",
+      "consent": "You need to agree to continue"
+    },
+    "google": {
+      "button": "Continue with Google",
+      "error": "Google sign-in is not available right now. Use your email instead"
+    },
+    "signup": {
+      "title": "Create your free account",
+      "subtitle": "Register for programs and get your pass. It takes about a minute",
+      "passwordRule": "At least 8 characters.",
+      "submit": "Create free account",
+      "submitting": "Creating…",
+      "haveAccount": "Already have an account?",
+      "checkEmail": "We sent a confirmation link to {{email}}. Open it to finish creating your account.",
+      "error": {
+        "exists": "This email already has an account. Sign in instead",
+        "rate": "Too many tries. Wait a few minutes and try again",
+        "error": "Could not create the account. Try again"
+      }
+    },
+    "login": {
+      "title": "Sign in",
+      "subtitle": "Welcome back",
+      "noAccount": "New here?",
+      "error": {
+        "invalid": "Wrong email or password",
+        "unconfirmed": "Confirm your email first: open the link we sent you",
+        "error": "Could not sign in. Try again"
+      },
+      "staff": "Staff? Sign in here"
+    },
+    "profile": {
+      "title": "One last step",
+      "subtitle": "Tell us who you are so the front desk can find your registration",
+      "name": "Full name",
+      "phone": "Mobile number",
+      "phoneHelp": "Libyan mobile, like 09XXXXXXXX. We do not send a code.",
+      "consent": "I agree that Tanmia 360 keeps my name, mobile number and email to run its programs and check me in.",
+      "submit": "Finish",
+      "saving": "Saving…",
+      "error": {
+        "duplicate": "Someone is already registered with this name and mobile number. Ask the front desk for help",
+        "invalid": "The mobile number or email was not accepted",
+        "error": "Could not save. Try again"
+      }
+    },
+    "account": {
+      "welcome": "Welcome, {{name}}",
+      "ready": "Your account is ready.",
+      "error": "Could not load your account. Refresh and try again"
+    },
+    "totp": {
+      "title": "2-step login",
+      "help": "Optional. Ask for a code from an authenticator app each time you sign in.",
+      "on": "On",
+      "off": "Off",
+      "turnOn": "Turn on 2-step login",
+      "turnOff": "Turn off",
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "error": {
+        "start": "Could not start the setup. Try again",
+        "stop": "Could not turn it off. Try again"
+      }
+    },
+    "backHome": "Back to home",
+    "tabs": {
+      "password": "Password",
+      "magic": "Magic link",
+      "phone": "Phone"
+    },
+    "magic": {
+      "help": "No password needed. We email you a link that signs you in.",
+      "submit": "Email me a link",
+      "sending": "Sending…",
+      "sent": "We sent a link to {{email}}. Open it on this device to continue. It can take a minute to arrive.",
+      "error": "Could not send the link. Try again"
+    },
+    "phone": {
+      "help": "Libyan mobile, like 09XXXXXXXX. No SMS code is sent.",
+      "error": {
+        "invalid": "Wrong mobile number or password",
+        "exists": "This mobile number already has an account. Sign in instead",
+        "unavailable": "Sign-in with a mobile number is not available right now. Use your email instead"
+      }
+    },
+    "footer": "Tanmia 360 · 360 Space, Al-Rahba, Benghazi"
   }
 }

@@ -1,6 +1,10 @@
-import { createBrowserRouter, Navigate } from 'react-router'
+import { createBrowserRouter } from 'react-router'
 import { AdminLayout, type RouteHandle } from '@/components/admin/AdminLayout'
 import { RequireStaff } from '@/components/RequireStaff'
+import Account from '@/pages/Account'
+import Landing from '@/pages/Landing'
+import Login from '@/pages/Login'
+import Signup from '@/pages/Signup'
 import AdminHome from '@/pages/admin/AdminHome'
 import AdminLogin from '@/pages/admin/AdminLogin'
 import AdminMfa from '@/pages/admin/AdminMfa'
@@ -23,7 +27,10 @@ const staffHandle: RouteHandle = {
 }
 
 export const router = createBrowserRouter([
-  { path: '/', element: <Navigate to="/admin/login" replace /> },
+  { path: '/', Component: Landing },
+  { path: '/signup', Component: Signup },
+  { path: '/login', Component: Login },
+  { path: '/account', Component: Account },
   { path: '/admin/login', Component: AdminLogin },
   { path: '/admin/forgot-password', Component: ForgotPassword },
   { path: '/admin/reset-password', Component: ResetPassword },

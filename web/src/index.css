@@ -147,3 +147,48 @@
     @apply font-sans;
     }
 }
+
+/* Sign-in screens (components/ui/pro-sign-in-animation.tsx, components/AuthLayout.tsx) */
+@keyframes floo-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* Illustrated sign-in background (components/ui/ghibli-scene-background.tsx). Duration and delay are set per element. */
+@keyframes ghibli-drift {
+  from {
+    transform: translateX(-50px);
+  }
+  to {
+    transform: translateX(70px);
+  }
+}
+
+@keyframes ghibli-firefly {
+  0%,
+  100% {
+    transform: translate(0, 0);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translate(14px, -22px);
+    opacity: 1;
+  }
+}
+
+.ghibli-drift {
+  animation: ghibli-drift 50s ease-in-out infinite alternate;
+}
+
+.ghibli-firefly {
+  animation: ghibli-firefly 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ghibli-drift,
+  .ghibli-firefly {
+    animation: none;
+  }
+}
