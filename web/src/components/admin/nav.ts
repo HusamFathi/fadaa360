@@ -1,4 +1,4 @@
-import { DoorOpen, LayoutDashboard, type LucideIcon, Users } from 'lucide-react'
+import { DoorOpen, LayoutDashboard, type LucideIcon, UserCog, Users } from 'lucide-react'
 import type { TeamRole } from '@/lib/auth'
 
 export type NavItem = {
@@ -13,7 +13,8 @@ export type NavItem = {
 
 // Only pages that exist. New pages are added here as we build them.
 export const NAV_ITEMS: NavItem[] = [
-  { to: '/admin', labelKey: 'admin.nav.today', icon: LayoutDashboard, end: true },
+  { to: '/admin', labelKey: 'admin.nav.overview', icon: LayoutDashboard, end: true },
   { to: '/admin/spaces', labelKey: 'admin.nav.spaces', icon: DoorOpen, roles: ['admin'] },
-  { to: '/admin/staff', labelKey: 'admin.nav.staff', icon: Users, roles: ['admin'] },
+  { to: '/admin/users', labelKey: 'admin.nav.users', icon: Users, roles: ['admin'] },
+  { to: '/admin/staff', labelKey: 'admin.nav.staff', icon: UserCog, roles: ['admin'] },
 ]

@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DirectionProvider } from '@/components/ui/direction'
+import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { AuthProvider } from '@/lib/auth'
 
@@ -15,6 +16,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
       <DirectionProvider dir={i18n.language === 'ar' ? 'rtl' : 'ltr'}>
         <TooltipProvider>
           <AuthProvider>{children}</AuthProvider>
+          <Toaster position="top-center" dir={i18n.language === 'ar' ? 'rtl' : 'ltr'} />
         </TooltipProvider>
       </DirectionProvider>
     </QueryClientProvider>

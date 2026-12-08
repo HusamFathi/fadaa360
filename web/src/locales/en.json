@@ -8,7 +8,9 @@
       "main": "Menu",
       "today": "Today",
       "staff": "Staff and roles",
-      "spaces": "Spaces"
+      "spaces": "Spaces",
+      "overview": "Overview",
+      "users": "Users"
     },
     "menu": {
       "changePassword": "Change password"
@@ -289,6 +291,219 @@
       "seatCount": "Number of seats",
       "seatCountInvalid": "Enter a whole number, at least 1.",
       "hoursHelp": "People book seats within these hours."
+    },
+    "overview": {
+      "error": "Could not load the overview",
+      "retry": "Try again",
+      "attention": "Needs attention",
+      "allClear": "Nothing needs your attention right now",
+      "open": "Open",
+      "attentionItem": {
+        "orgs": "{{count}} organization(s) waiting for approval",
+        "bookings": "{{count}} booking(s) waiting for approval",
+        "registrations": "{{count}} registration(s) waiting for approval",
+        "spaces": "{{count}} switched-off space(s) still have bookings",
+        "suspended": "{{count}} suspended user(s)"
+      },
+      "users": "Users",
+      "usersHint": "{{new}} new this week · {{account}} with an account",
+      "orgs": "Organizations",
+      "orgsHint": "{{pending}} pending · {{verified}} verified",
+      "spaces": "Spaces",
+      "spacesHint": "{{rooms}} rooms · {{shared}} shared",
+      "seats": "Seats",
+      "seatsHint": "{{rooms}} in rooms · {{shared}} shared",
+      "bookings": "Bookings",
+      "bookingsHint": "{{count}} not yet confirmed",
+      "revenue": "Revenue this month",
+      "revenueHint": "{{total}} LYD in total",
+      "staff": "Staff",
+      "staffHint": "{{admins}} admin(s)",
+      "sessions": "Upcoming sessions",
+      "sessionsHint": "{{count}} check-ins today",
+      "signups": "New users per week",
+      "signupsHelp": "The last 8 weeks",
+      "signupsEmpty": "No new users in the last 8 weeks",
+      "newUsers": "New users",
+      "bookingsByStatus": "Bookings by status",
+      "noBookings": "No bookings yet",
+      "bookingStatus": {
+        "pending_payment": "Waiting for payment",
+        "pending_approval": "Waiting for approval",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "cancelled": "Cancelled"
+      },
+      "byGender": "Users by gender",
+      "byAge": "Users by age group",
+      "byCity": "Users by city",
+      "noUsers": "No users yet",
+      "activity": "Latest activity",
+      "activityHelp": "The last 10 changes, from the audit log",
+      "activityEmpty": "Nothing has happened yet",
+      "system": "The system",
+      "did": {
+        "insert": "added {{entity}}",
+        "update": "changed {{entity}}",
+        "delete": "deleted {{entity}}",
+        "user_password_reset": "reset a password",
+        "user_suspended": "suspended the user",
+        "user_reactivated": "reactivated the user",
+        "user_anonymized": "removed the user's personal data"
+      },
+      "entities": {
+        "spaces": "a room",
+        "shared_spaces": "a shared space",
+        "space_prices": "a price",
+        "profiles": "a person",
+        "organizations": "an organization",
+        "bookings": "a booking",
+        "payments": "a payment",
+        "registrations": "a registration",
+        "sessions": "a session",
+        "programs": "a program",
+        "check_ins": "a check-in",
+        "passes": "a pass",
+        "photos": "a photo",
+        "consents": "a consent"
+      }
+    },
+    "users": {
+      "title": "Users",
+      "subtitle": "Everyone who is not on the team: attendees, subscribers, organization members and walk-ins. Staff are on their own page.",
+      "export": "Export CSV",
+      "tabs": {
+        "all": "All",
+        "account": "With account",
+        "noAccount": "No account",
+        "suspended": "Suspended"
+      },
+      "search": "Search",
+      "searchPlaceholder": "Name, phone or email",
+      "genderLabel": "Gender",
+      "gender": {
+        "male": "Male",
+        "female": "Female",
+        "unknown": "Not given"
+      },
+      "unknown": "Not given",
+      "any": "Any",
+      "clear": "Clear filters",
+      "city": "City",
+      "phone": "Phone",
+      "ageGroup": "Age group",
+      "orgs": "Organizations",
+      "orgRole": {
+        "owner": "Owner",
+        "member": "Member"
+      },
+      "activity": "Activity",
+      "activityValue": "{{regs}} registrations · {{books}} bookings",
+      "joinedShort": "Joined",
+      "joined": "Joined {{date}}",
+      "statusLabel": "Status",
+      "status": {
+        "active": "Active",
+        "suspended": "Suspended",
+        "anonymized": "Data removed"
+      },
+      "account": "Account",
+      "hasAccount": "Has an account",
+      "noAccount": "No account",
+      "noOrgs": "Not in any organization",
+      "registrations": "Registrations",
+      "noRegistrations": "No registrations",
+      "regStatus": {
+        "invited": "Invited",
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "cancelled": "Cancelled"
+      },
+      "checkedIn": "Checked in",
+      "bookings": "Bookings",
+      "noBookings": "No bookings",
+      "consent": "Consent",
+      "noConsent": "No consent recorded",
+      "consentVersion": "Text version {{version}}",
+      "history": "What admins did to this record",
+      "noHistory": "Nothing yet",
+      "detailError": "Could not load this person's details",
+      "emptyTitle": "No users yet",
+      "emptyHelp": "People appear here when they register or when a walk-in or an import adds them.",
+      "noMatch": "No one matches",
+      "noMatchHelp": "Try another word or clear the filters.",
+      "count": "{{formatted}} users",
+      "prev": "Previous",
+      "next": "Next",
+      "pageOf": "{{page}} of {{pages}}",
+      "actions": {
+        "menu": "Actions for {{name}}",
+        "edit": "Edit details",
+        "reset": "Reset password",
+        "suspend": "Suspend",
+        "reactivate": "Reactivate",
+        "staff": "Make staff",
+        "anonymize": "Remove personal data"
+      },
+      "confirm": {
+        "reset": {
+          "title": "Reset the password of {{name}}?",
+          "help": "A new temporary password is created and shown once. Their current password stops working.",
+          "button": "Reset password"
+        },
+        "suspend": {
+          "title": "Suspend {{name}}?",
+          "help": "They cannot sign in until you reactivate them. Their registrations and bookings are kept.",
+          "button": "Suspend"
+        },
+        "reactivate": {
+          "title": "Reactivate {{name}}?",
+          "help": "They can sign in again.",
+          "button": "Reactivate"
+        },
+        "staff": {
+          "title": "Make {{name}} a staff member?",
+          "help": "They will move from this list to the Staff page and can open the admin with their current password. Admins also set up the 2-step code at first sign-in.",
+          "button": "Make staff"
+        },
+        "anonymize": {
+          "title": "Remove the personal data of {{name}}?",
+          "help": "The name, phone, email, details, photos, organization links and login are erased for good. Their registrations and bookings stay in the records without a name. This cannot be undone.",
+          "button": "Remove data"
+        }
+      },
+      "done": {
+        "reactivate": "{{name}} was reactivated",
+        "suspend": "{{name}} was suspended",
+        "anonymize": "Personal data was removed",
+        "staff": "{{name}} is now a staff member"
+      },
+      "error": {
+        "load": "Could not load the users",
+        "export": "Could not export the list",
+        "not_found": "This person was not found",
+        "is_staff": "Staff are managed on the Staff page",
+        "already_anonymized": "This person's data was already removed",
+        "no_account": "This person has no account, so there is no password to reset",
+        "reset_failed": "Could not reset the password. Try again",
+        "update_failed": "Could not save the change. Try again",
+        "forbidden": "Only admins can do this",
+        "mfa_required": "Finish the 2-step login first",
+        "unknown": "Something went wrong. Try again"
+      },
+      "edit": {
+        "title": "Edit details",
+        "help": "Fix a typo in the name, phone or email. Changes are recorded in the audit log.",
+        "saved": "Details saved",
+        "error": {
+          "phone": "Enter a Libyan mobile number like 09XXXXXXXX",
+          "email": "Enter a valid email address",
+          "name": "The name cannot be empty",
+          "duplicate": "Another person already has this phone with this name, or this email",
+          "error": "Could not save. Try again"
+        }
+      }
     }
   }
 }

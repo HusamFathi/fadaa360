@@ -24,3 +24,12 @@ export const createStaff = (input: { email: string; full_name: string; team_role
 
 export const resetStaffPassword = (profileId: string) =>
   call<{ id: string; temp_password: string }>({ action: 'reset_password', profile_id: profileId })
+
+// Actions on ordinary users (not staff), from the Users page
+export const resetUserPassword = (profileId: string) =>
+  call<{ id: string; temp_password: string }>({ action: 'reset_user_password', profile_id: profileId })
+
+export const setUserActive = (profileId: string, active: boolean) =>
+  call<{ id: string; is_active: boolean }>({ action: 'set_active', profile_id: profileId, active })
+
+export const anonymizeUser = (profileId: string) => call<{ id: string }>({ action: 'anonymize', profile_id: profileId })

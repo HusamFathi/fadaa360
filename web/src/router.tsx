@@ -6,16 +6,20 @@ import AdminLogin from '@/pages/admin/AdminLogin'
 import AdminMfa from '@/pages/admin/AdminMfa'
 import AdminSpaces from '@/pages/admin/AdminSpaces'
 import AdminStaff from '@/pages/admin/AdminStaff'
+import AdminUsers from '@/pages/admin/AdminUsers'
 import ChangePassword from '@/pages/admin/ChangePassword'
 import ForgotPassword from '@/pages/admin/ForgotPassword'
 import ResetPassword from '@/pages/admin/ResetPassword'
 
-const homeHandle: RouteHandle = { crumbs: [{ key: 'admin.nav.today' }] }
+const homeHandle: RouteHandle = { crumbs: [{ key: 'admin.nav.overview' }] }
 const spacesHandle: RouteHandle = {
-  crumbs: [{ key: 'admin.nav.today', to: '/admin' }, { key: 'admin.nav.spaces' }],
+  crumbs: [{ key: 'admin.nav.overview', to: '/admin' }, { key: 'admin.nav.spaces' }],
+}
+const usersHandle: RouteHandle = {
+  crumbs: [{ key: 'admin.nav.overview', to: '/admin' }, { key: 'admin.nav.users' }],
 }
 const staffHandle: RouteHandle = {
-  crumbs: [{ key: 'admin.nav.today', to: '/admin' }, { key: 'admin.nav.staff' }],
+  crumbs: [{ key: 'admin.nav.overview', to: '/admin' }, { key: 'admin.nav.staff' }],
 }
 
 export const router = createBrowserRouter([
@@ -45,6 +49,7 @@ export const router = createBrowserRouter([
             element: <RequireStaff roles={['admin']} />,
             children: [
               { path: '/admin/spaces', Component: AdminSpaces, handle: spacesHandle },
+              { path: '/admin/users', Component: AdminUsers, handle: usersHandle },
               { path: '/admin/staff', Component: AdminStaff, handle: staffHandle },
             ],
           },

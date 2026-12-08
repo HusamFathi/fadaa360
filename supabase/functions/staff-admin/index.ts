@@ -108,5 +108,71 @@ Deno.serve(async (req) => {
     return json({ id: target.id, temp_password: password })
   }
 
+  // ---- Actions on ordinary users (not staff) from the Users page ----
+
+  const USER_ACTIONS = ['reset_user_password', 'set_active', 'anonymize']
+  if (USER_ACTIONS.includes(String(body.action))) {
+    const { data: target } = await admin
+      .from('profiles')
+      .select('id, auth_user_id, is_team_member, anonymized_at')
+      .eq('id', String(body.profile_id ?? ''))
+      .maybeSingle()
+    if (!target) return json({ error: 'not_found' }, 404)
+    // Staff are managed on the Staff page; a person whose data was removed cannot be changed
+    if (target.is_team_member) return json({ error: 'is_staff' }, 400)
+    if (target.anonymized_at) return json({ error: 'already_anonymized' }, 400)
+
+    // The change itself is logged by a trigger without the admin; this adds who did it (no personal data)
+    const audit = (action: string) =>
+      admin.from('audit_log').insert({ actor_id: caller.id, action, entity: 'profiles', entity_id: target.id })
+
+    if (body.action === 'reset_user_password') {
+      if (!target.auth_user_id) return json({ error: 'no_account' }, 400)
+      const password = tempPassword()
+      const updated = await admin.auth.admin.updateUserById(target.auth_user_id, { password })
+      if (updated.error) return json({ error: 'reset_failed' }, 400)
+      await admin.from('profiles').update({ must_change_password: true }).eq('id', target.id)
+      await audit('user_password_reset')
+      return json({ id: target.id, temp_password: password })
+    }
+
+    if (body.action === 'set_active') {
+      const active = body.active === true
+      if (target.auth_user_id) {
+        // Ban stops new sign-ins and token refreshes; 'none' lifts it
+        const banned = await admin.auth.admin.updateUserById(target.auth_user_id, {
+          ban_duration: active ? 'none' : '876000h',
+        })
+        if (banned.error) return json({ error: 'update_failed' }, 400)
+      }
+      const { error: updateError } = await admin.from('profiles').update({ is_active: active }).eq('id', target.id)
+      if (updateError) return json({ error: 'update_failed' }, 400)
+      await audit(active ? 'user_reactivated' : 'user_suspended')
+      return json({ id: target.id, is_active: active })
+    }
+
+    // anonymize: remove the personal data and the login, keep the rows that bookings and attendance point to
+    await admin.from('photos').delete().eq('profile_id', target.id)
+    await admin.from('org_members').delete().eq('profile_id', target.id)
+    const { error: wipeError } = await admin
+      .from('profiles')
+      .update({
+        full_name: 'Deleted user',
+        phone: null,
+        email: null,
+        gender: null,
+        age_group: null,
+        city: null,
+        auth_user_id: null,
+        is_active: false,
+        anonymized_at: new Date().toISOString(),
+      })
+      .eq('id', target.id)
+    if (wipeError) return json({ error: 'update_failed' }, 400)
+    if (target.auth_user_id) await admin.auth.admin.deleteUser(target.auth_user_id)
+    await audit('user_anonymized')
+    return json({ id: target.id })
+  }
+
   return json({ error: 'unknown_action' }, 400)
 })

@@ -1,5 +1,9 @@
 # fadaa360
 
+## Deploy & Push Rule
+- NEVER deploy or push until the user explicitly asks for it. This covers `git push`, `firebase deploy`, deploying Supabase edge functions, and applying migrations or running data-changing SQL against the remote Supabase project.
+- Build and test locally (dev server, build, lint) only. Commit only when asked. Write migrations and function code to files in the repo, and wait for the user to say when to apply or deploy them.
+
 ## UI & Component Rules
 - ALWAYS use existing shadcn/ui components from `@/components/ui` before writing custom HTML/Tailwind elements.
 - Never build custom modals, dropdowns, buttons, inputs, tables, or cards from scratch when a shadcn/ui equivalent exists.
