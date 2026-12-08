@@ -1,10 +1,94 @@
 # Admin side: redesign proposal (temporary, for discussion)
 
-Nothing here is built yet. This file is only so we can talk it through. Items marked **❓** need your decision. When we agree, I will turn the result into the real README and start building.
+This file is for talking things through. Section 0 says what we have **done so far**. The sections after it are the original proposal, kept for reference; where they differ from section 0, **section 0 wins**. Items marked **❓** need your decision. When we agree, I will turn the result into the real README.
 
-> **We are going step by step.** One step per conversation, nothing built until you say "go". The steps are listed in section 6. **Step 1 (the frame) is built. Current step: 2, the login screens.** Everything below is the full picture for reference; you only need to read the part for the current step.
+> **We are going step by step.** One step per conversation, nothing built until you say "go". The steps are listed in section 6. **Step 1 (the frame), step 3 (Spaces) and the new admin Overview home with the Users tab (see 0.3b) are built and live. Next: step 2, the login screens** (still waiting for your answers, see 0.6).
 
-**How to read it:** section 1 is the big picture, section 2 is page by page, section 3 is the visual rules, section 4 is the list of decisions. Skip to section 4 if you are short on time.
+**How to read it:** section 0 is what exists now, section 1 is the big picture, section 2 is page by page, section 3 is the visual rules, section 4 is the shopping list, section 5 is the decisions. Skip to section 0 if you are short on time.
+
+---
+
+## 0. What we have done so far
+
+### 0.1 Stack and hosting
+
+- **Backend:** Supabase (project `guyzttmwjxqbqnjtnfhs`), Postgres with row-level security on every table.
+- **Web app (`web/`):** React 19, Vite, TypeScript, Tailwind v4, shadcn/ui. Arabic (right to left) is the default, English is the other language. Forms use plain state, text comes from `src/locales/ar.json` and `en.json`, data from TanStack Query.
+- **Repo:** private GitHub `HusamFathi/fadaa360`, branch `main`. Latest commit: `b21c91c` (Overview and Users).
+- **Live site:** https://space360-8d911.web.app (Firebase Hosting, project `space360-8d911`). Deploy with `cd web && npm run build`, then `firebase deploy --only hosting` from the repo root.
+- **Rule:** nothing is deployed or pushed until you ask for it (written in `CLAUDE.md`). This covers `git push`, the Firebase deploy, Supabase edge functions and migrations on the live project.
+
+### 0.2 Step 1: the admin frame (built)
+
+Sidebar, header, breadcrumbs, role-based menu, Arabic/English switch. Commit `f811777`.
+
+### 0.3 Step 3: Spaces (built, was done before the login screens)
+
+The Spaces page (admin only, `/admin/spaces`) has two tabs and two "Add" buttons. We changed the design several times while building it; this is where it ended.
+
+**Rooms and meeting rooms** (for organizations):
+- Added and edited in a centered dialog, with an option to create several at once ("Room 1", "Room 2"...).
+- Fields: name, floor (basement −5 up to 100), seat counts, up to 8 pictures (drop area, first one is the cover), extras (whiteboard, projector, screen, video conference, Wi-Fi, A/C, power, printer, copy machine, coffee break, water, locker), opening and closing time, minimum hours per day, active switch.
+- **Seats are plain numbers, not records.** Each room has a count per seat type: desk (desk and chair for your own laptop), desktop (desk with a computer), cozy chair (comfortable chair, small low table), outdoor seat (outside the building), and chair only. **Capacity is the total** and the database works it out, so it cannot disagree.
+- **Booked by the day** within opening hours: an hourly price (required) and an optional full-day price that caps the cost. The dialog shows a live example ("5 days, 4 hours a day = ...").
+
+**Shared spaces** (for individuals, new table `shared_spaces`):
+- A named place such as "Open Space". People book **one seat at a time**.
+- **Exactly one seat type and one seat count** per shared space. For another type, add another shared space. No plain chairs here.
+- Its **own extras** (Wi-Fi, A/C, power, printer, copy machine, coffee break, water, locker), its own opening and closing time, floor, pictures, active switch.
+- **One price for every seat**, per hour, per day and per month (leave a period empty if it is not offered).
+- The earlier idea of one global extras list for all shared spaces was dropped.
+
+**Everywhere:** prices are in **LYD**. Turning a space off while people have future bookings asks first and shows how many.
+
+### 0.3b Overview home and Users tab (built, 8 December)
+
+**Overview** (`/admin`, the admin landing page, replaces "Today"; other roles still see only a welcome line until their pages exist). Everything loads in one request from a new database function, `admin_overview()`, which refuses anyone who is not an admin.
+- **Needs attention:** organizations, bookings and registrations waiting for approval, switched-off spaces that still have bookings, suspended users. Shows "nothing needs attention" when empty.
+- **Eight number cards:** users (new this week, with an account), organizations (pending, verified), spaces (rooms, shared), seats, bookings (not yet confirmed), revenue this month in LYD, staff, upcoming sessions (check-ins today). Users, Spaces and Staff cards link to their pages.
+- **Charts and lists:** new users per week (last 8 weeks), bookings by status, users by gender, age group and city, and the latest 10 changes from the audit log.
+- Every part has loading, empty and error states. It refreshes by itself every minute.
+- Most numbers read 0 today because there is almost no data yet (2 staff, 0 users, 0 organizations, 0 spaces, 0 bookings).
+
+**Users** (`/admin/users`, admin only). It lists every profile that is **not** a team member: attendees, subscribers, organization members, walk-ins. It is a different list from **Staff**, which stays on its own page. Organization membership is shown inside a user's detail.
+- **List:** tabs (All, With account, No account, Suspended), search by name, phone or email, gender and city filters, 20 per page, status badge with icon and word, organizations, registration and booking counts. Full phone numbers are shown (admin only).
+- **Detail panel** (opens from the row): details, organizations, registrations with check-in, bookings, consent record, and what admins did to this record.
+- **Admin actions:** edit details (phone accepts `09XXXXXXXX` or `+2189XXXXXXXX`), reset password (temporary password shown once), suspend and reactivate (also blocks login in Auth), make staff (admin, receptionist or M&E), **remove personal data** (anonymize), export CSV of the current filter.
+- **Remove personal data** erases the name, phone, email, gender, age group, city, photos, organization links and the login, for good. The row stays so registrations and bookings keep their records, without a name. This replaces a hard delete.
+- Every action asks first where it matters and is recorded in the audit log with who did it (no personal data in the log).
+
+**Behind it:**
+- Migration `24_admin_overview_and_user_status`: new `profiles.is_active` and `profiles.anonymized_at`, only an admin can change them (a suspended person cannot switch themselves back on), and the `admin_overview()` function. Saved in the repo at `supabase/migrations/`.
+- The `staff-admin` function (now version 2) has three new actions: reset a user's password, set active, anonymize.
+- New shadcn pieces: `chart`, `pagination`, `progress`, `sonner` (toasts).
+- The sidebar is now: Overview, Spaces, Users, Staff.
+
+### 0.4 Security rules we put in the database
+
+- **All admin data can only be changed by an admin, and only after the 2-step code** (the database checks the session is `aal2`). This covers spaces, prices, staff and bookings.
+- **Audit trigger** records changes on the space tables, and on people, organizations, bookings, payments, registrations, check-ins and the rest (personal fields are never copied into the log).
+- **User status:** only an admin can change `is_active` and `anonymized_at` (see 0.3b).
+- **Coordinator role:** it still exists but **grants nothing special**; coordinators are treated as normal users and it is not offered when adding staff. This replaces the coordinator row in section 1.1.
+- **Pictures** live in the public storage bucket `space-images` (5 MB, JPEG, PNG or WebP); only admins can upload or delete.
+- The security check shows one warning, "leaked password protection is off", which is a dashboard setting (see 0.6).
+
+### 0.5 Hosting problem we fixed
+
+The deploy showed Firebase's "Hosting Setup Complete" page because `firebase.json` had `"public": " web/dist"` with a **leading space**, so it published a stray folder instead of the build. Fixed to `web/dist`, the stray folder deleted, redeployed, and the real app now loads.
+
+Repo housekeeping: `firebase.json` and `.firebaserc` are tracked; `.firebase/`, `firebase-debug.log`, `.agents/` and `.claude/skills/` are git-ignored (installed agent skills, restorable from the tracked `skills-lock.json`); `dist` was already ignored.
+
+### 0.6 Still to do (not done yet)
+
+- **Supabase dashboard (only you can do it):** add `https://space360-8d911.web.app/**` to the Auth redirect URLs (and set the Site URL), minimum password length 10, turn on leaked-password protection. Until the redirect is added, login and reset links go to `localhost`.
+- **Step 2, login screens:** red panel plus form, 6-box code input that submits by itself. Waiting for your answers (decisions ❓4 and ❓5 below).
+- **Save the database migrations in the repo.** Migrations 07–23 were applied straight to Supabase and are not saved as files (the Supabase CLI is not installed here). Migration 24 is saved in `supabase/migrations/`.
+- **Demo data (applied on 8 December, on the live project):** `supabase/seed-demo.sql` filled every table with fake data, and `supabase/seed-demo-remove.sql` removes all of it again. Names carry "(demo)" and the rest is linked to them. It holds 60 users (3 suspended, none with a login), 8 organizations (5 verified, 2 pending, 1 rejected) with 32 members, 6 rooms (one switched off but booked) with prices, 5 shared spaces, 40 bookings in every status, 23 payments, 4 programs, 16 sessions (one live now), 432 registrations with passes, 178 check-ins, 68 self check-in tries, 18 placeholder photos and 60 consents. It was inserted with the audit triggers off, so the audit log was not touched. Delete it before the real pilot.
+- **Overview gaps:** space occupancy needs shared-space bookings linked (see the next item); "last login" needs a small view over Auth; revenue stays 0 until the booking screens exist. A suspended person's open session can last up to an hour, because tokens already issued stay valid until they expire.
+- **Organizations page:** the Overview shows organizations waiting for approval but there is no page to accept them yet (step 4), so that line has no link.
+- **Individual bookings of shared spaces:** bookings currently link to rooms only; a booking of a shared space (space + seat type + number of seats) needs its own link.
+- **Later:** Organizations review (step 4), Programs and sessions, Registrations, Today / People inside, Reports, Audit log, Door QR, Staff polish, scheduled jobs, the email sender, update the real README.
+- **Not checked by me:** I cannot sign in as admin, so I have not seen the Spaces, Overview or Users screens, or the live site after login. The code typechecks, lints and builds. Please click through them in Arabic and English and tell me what looks wrong.
 
 ---
 
@@ -14,15 +98,17 @@ Nothing here is built yet. This file is only so we can talk it through. Items ma
 
 | Role | Lands on | Can open | Cannot open |
 |---|---|---|---|
-| Admin | Today | Everything | none |
-| Coordinator | Today | Today, Programs, Registrations, Organizations, People inside, Reports | Staff, Spaces, Audit log |
+| Admin | Overview (was "Today", see 0.3b) | Everything | none |
+| Coordinator (*no special rights now, see 0.4*) | Today | Today, Programs, Registrations, Organizations, People inside, Reports | Staff, Spaces, Audit log |
 | M&E officer | Reports | Reports, Audit log (read only, phone numbers masked) | everything else |
 | Receptionist | The check-in desk (not the admin) | Desk and walk-in form only | the whole admin |
 
 ### 1.2 The menu (sidebar)
 
 ```
-Today                 ← what is happening now
+Overview              ← built: platform totals, needs attention, latest activity (admin)
+Users                 ← built: all non-staff people with admin actions (admin only)
+Today                 ← what is happening now (sessions, later; coordinators)
 People inside         ← who is in the place right now
 Programs & sessions   ← create and set up sessions
 Registrations  (3)    ← people waiting for approval, as a number badge
@@ -185,6 +271,8 @@ Reports   Program [Edrak 360 ▾]  Session [All ▾]  Dates [Dec 1–8]   [Excel
 - Components: `Card` (centered), `Badge`. Opened in its own window from the live view.
 
 ### 2.10 Spaces: add rooms, desks and seats (new)
+
+> **Built differently from this sketch, see 0.3.** There are no seat or desk records and no nesting: rooms have seat counts, and individuals book **shared spaces**. The mock-up below is the original idea only.
 
 **For:** the admin setting up what 360 Space can offer. Everything is a "space": a room, a meeting room, a desk or a seat. A seat or desk can sit inside a room.
 
