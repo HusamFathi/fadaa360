@@ -1,0 +1,98 @@
+import { LogOut } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { Link, Outlet } from 'react-router'
+import logo from '@/assets/tanmia360-logo.jpg'
+import { LangToggle } from '@/components/LangToggle'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { BottomNav, NavRail } from '@/components/user/UserNav'
+import { useUser } from '@/components/user/RequireUser'
+import { useAuth } from '@/lib/auth'
+import { initials } from '@/lib/format'
+
+function AccountMenu({ side }: { side: 'top' | 'bottom' }) {
+  const { t } = useTranslation()
+  const { profile, user } = useUser()
+  const { signOut } = useAuth()
+  const name = profile?.full_name ?? ''
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon" className="rounded-full" aria-label={name}>
+          <Avatar className="size-8">
+            <AvatarFallback>{initials(name)}</AvatarFallback>
+          </Avatar>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" side={side} className="min-w-52">
+        <DropdownMenuLabel className="font-normal">
+          <p className="text-sm font-medium">{name}</p>
+          <p className="text-xs text-muted-foreground" dir="ltr">
+            {profile?.email || user.email || profile?.phone}
+          </p>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={() => void signOut()}>
+          <LogOut />
+          {t('admin.signOut')}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+// The frame of the main screen: a plain page (no illustrated background).
+// Phone: slim top bar + bottom navigation. Large screens: a navigation rail at the side.
+export function UserLayout() {
+  const { t } = useTranslation()
+  const ctx = useUser()
+
+  return (
+    <div className="min-h-svh bg-muted/40 md:flex">
+      <NavRail
+        top={
+          <Link to="/app" aria-label={t('app.name')}>
+            <img src={logo} alt="" className="size-11 rounded-xl" />
+          </Link>
+        }
+        bottom={
+          <>
+            <LangToggle />
+            <AccountMenu side="top" />
+          </>
+        }
+      />
+
+      <div className="flex min-h-svh min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-10 border-b bg-background/90 backdrop-blur md:hidden">
+          <div className="flex h-14 items-center justify-between gap-4 px-4">
+            <Link to="/app" className="flex items-center gap-2.5">
+              <img src={logo} alt="" className="size-8 rounded-lg" />
+              <span className="font-bold tracking-tight">{t('app.name')}</span>
+            </Link>
+            <div className="flex items-center gap-1">
+              <LangToggle />
+              <AccountMenu side="bottom" />
+            </div>
+          </div>
+        </header>
+
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 pb-28 md:px-8 md:py-8 md:pb-8">
+          <Outlet context={ctx} />
+        </main>
+
+        <footer className="hidden py-6 text-center text-xs text-muted-foreground md:block">{t('auth.footer')}</footer>
+      </div>
+
+      <BottomNav />
+    </div>
+  )
+}

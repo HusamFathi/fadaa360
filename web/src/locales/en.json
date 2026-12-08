@@ -613,5 +613,165 @@
       }
     },
     "footer": "Tanmia 360 · 360 Space, Al-Rahba, Benghazi"
+  },
+  "user": {
+    "setup": {
+      "step": "Step 2 of 2",
+      "title": "Set up your profile",
+      "subtitle": "Tell us a little about yourself. It takes one minute.",
+      "whyName": "Your name and mobile number let the front desk find your registration.",
+      "whyOptional": "Gender, age group and city are optional. We only use them for anonymous program statistics.",
+      "whyEdit": "You can change any of this later from your profile.",
+      "signedInAs": "Signed in as",
+      "submit": "Save and continue"
+    },
+    "profile": {
+      "gender": "Gender",
+      "genders": {
+        "male": "Male",
+        "female": "Female"
+      },
+      "ageGroup": "Age group",
+      "city": "City",
+      "otherCity": "Another city",
+      "cityName": "City name",
+      "choose": "Choose",
+      "optional": "optional",
+      "edit": "Edit profile",
+      "editTitle": "Edit your profile",
+      "editHelp": "Update your details. Your consent stays as it is.",
+      "saved": "Profile saved",
+      "pageHelp": "Your details and how you sign in."
+    },
+    "cities": {
+      "Benghazi": "Benghazi",
+      "Tripoli": "Tripoli",
+      "Misrata": "Misrata",
+      "Tobruk": "Tobruk",
+      "Derna": "Derna",
+      "Al Bayda": "Al Bayda",
+      "Ajdabiya": "Ajdabiya",
+      "Sirte": "Sirte",
+      "Sabha": "Sabha",
+      "Zawiya": "Zawiya"
+    },
+    "home": {
+      "subtitle": "Your programs, sessions and details in one place.",
+      "upcoming": "Upcoming sessions",
+      "upcomingHelp": "What is coming up at 360 Space.",
+      "noSessions": "No sessions scheduled yet",
+      "noSessionsHelp": "New sessions will show up here as soon as they are announced.",
+      "session": "Session",
+      "needsApproval": "Needs approval",
+      "mine": "My registrations",
+      "mineHelp": "Sessions you registered for.",
+      "noRegistrations": "You have not registered for any session yet.",
+      "status": {
+        "invited": "Invited",
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "cancelled": "Cancelled"
+      },
+      "profile": "My details",
+      "profileHelp": "What the front desk sees about you.",
+      "memberSince": "Member since",
+      "loadError": "Could not load this. Refresh and try again"
+    },
+    "nav": {
+      "label": "Main navigation",
+      "home": "Home",
+      "profile": "Profile"
+    },
+    "org": {
+      "title": "My organizations",
+      "subtitle": "Organizations you run or belong to.",
+      "profileHelp": "Register your organization to rent rooms.",
+      "tileTitle": "My organizations",
+      "tileNone": "No organization yet. Add yours to book rooms.",
+      "tileCount_one": "{{count}} organization",
+      "tileCount_other": "{{count}} organizations",
+      "add": "Add organization",
+      "addTitle": "Add your organization",
+      "addHelp": "Tell us about your organization. The 360 team verifies it before you can book rooms.",
+      "name": "Organization name",
+      "cancel": "Cancel",
+      "added": "Organization added. We will verify it soon.",
+      "emptyTitle": "Add your organization",
+      "emptyHelp": "Register your organization to rent rooms and meeting rooms at 360 Space.",
+      "step1": "Add the name of your organization",
+      "step2": "The 360 team verifies it",
+      "step3": "Book rooms for your events",
+      "pendingHelp": "Waiting for the 360 team to verify it. You can book rooms once it is verified.",
+      "role": {
+        "owner": "Owner",
+        "member": "Member"
+      },
+      "status": {
+        "pending": "Waiting for verification",
+        "verified": "Verified",
+        "rejected": "Not approved"
+      },
+      "errors": {
+        "name": "Enter the organization name (at least 2 letters)",
+        "type": "Choose the organization type",
+        "industry": "Choose the industry",
+        "city": "Choose the city",
+        "address": "The address is too long",
+        "website": "Enter a website like example.ly",
+        "docRequired": "Attach this document",
+        "docType": "Use a PDF or a picture (JPG, PNG, WebP)",
+        "docSize": "The file is larger than 5 MB",
+        "create": "Could not add the organization. Try again",
+        "upload": "The organization was saved but a file did not upload. Check your connection and press the button again"
+      },
+      "type": "Organization type",
+      "types": {
+        "non_profit": "Non-profit",
+        "for_profit": "Profit-making"
+      },
+      "typeHelp": {
+        "non_profit": "Associations, charities, initiatives",
+        "for_profit": "Companies and businesses"
+      },
+      "industry": "Industry",
+      "industries": {
+        "education": "Education and training",
+        "technology": "Technology",
+        "health": "Health",
+        "arts_culture": "Arts and culture",
+        "media": "Media",
+        "business": "Business and trade",
+        "community": "Community services",
+        "environment": "Environment",
+        "humanitarian": "Relief and humanitarian work",
+        "youth": "Youth and sports",
+        "other": "Other"
+      },
+      "address": "Address",
+      "phone": "Contact mobile number",
+      "website": "Website",
+      "required": "required",
+      "removeFile": "Remove file",
+      "submit": "Add organization",
+      "sections": {
+        "basics": "About the organization",
+        "location": "Location",
+        "contact": "Contact",
+        "contactHelp": "How the 360 team can reach your organization.",
+        "documents": "Documents"
+      },
+      "docs": {
+        "license": "License",
+        "commercial_license": "Commercial license",
+        "chamber_registration": "Chamber of commerce registration"
+      },
+      "docsHelp": {
+        "none": "Choose the organization type to see which papers are needed.",
+        "non_profit": "A non-profit needs its license. The other papers are optional.",
+        "for_profit": "A business needs its commercial license and its chamber registration. The license is optional."
+      },
+      "docsLimit": "PDF or picture, up to 5 MB each."
+    }
   }
 }

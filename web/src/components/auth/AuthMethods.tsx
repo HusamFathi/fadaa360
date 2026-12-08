@@ -16,7 +16,7 @@ export type Sent = { key: string; email: string }
 export type FormProps = { mode: AuthMode; onError: (key: string | null) => void; onSent: (sent: Sent) => void }
 
 const MIN_LENGTH = 8
-const redirectTo = () => `${window.location.origin}/account`
+const redirectTo = () => `${window.location.origin}/app`
 
 function emailPasswordSchema(mode: AuthMode) {
   const base = {
@@ -67,7 +67,7 @@ function EmailPasswordForm({ mode, onError, onSent }: FormProps) {
     onError(null)
     if (mode === 'login') {
       const { error } = await supabase.auth.signInWithPassword({ email: values.email, password: values.password })
-      if (!error) return navigate('/account', { replace: true })
+      if (!error) return navigate('/app', { replace: true })
       return onError(
         error.code === 'invalid_credentials'
           ? 'auth.login.error.invalid'
@@ -94,7 +94,7 @@ function EmailPasswordForm({ mode, onError, onSent }: FormProps) {
     }
     // "Confirm email" on: no session yet, the person must open the link first
     if (!data.session) return onSent({ key: 'auth.signup.checkEmail', email: values.email })
-    navigate('/account', { replace: true })
+    navigate('/app', { replace: true })
   }
 
   return (
@@ -191,7 +191,7 @@ function PhoneForm({ mode, onError }: FormProps) {
     }
     // No session after sign-up means the project still asks for an SMS code, which we do not use
     if (!data.session) return onError('auth.phone.error.unavailable')
-    navigate('/account', { replace: true })
+    navigate('/app', { replace: true })
   }
 
   return (

@@ -26,7 +26,7 @@ function GoogleMark() {
   )
 }
 
-// Starts the Google sign-in. Supabase sends the person back to /account when it is done.
+// Starts the Google sign-in. Supabase sends the person back to /app when it is done.
 export function GoogleButton({ onError }: { onError: (messageKey: string) => void }) {
   const { t } = useTranslation()
   const [busy, setBusy] = useState(false)
@@ -35,7 +35,7 @@ export function GoogleButton({ onError }: { onError: (messageKey: string) => voi
     setBusy(true)
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${window.location.origin}/account` },
+      options: { redirectTo: `${window.location.origin}/app` },
     })
     if (error) {
       setBusy(false)

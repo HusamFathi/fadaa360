@@ -4,12 +4,12 @@ import { AuthLayout } from '@/components/AuthLayout'
 import { AuthCard } from '@/components/auth/AuthCard'
 import { useAuth } from '@/lib/auth'
 
-// Sign-in for attendees. Staff use /admin/login. A person with 2-step login is asked for the code on /account.
+// Sign-in for attendees. Staff use /admin/login. A person with 2-step login is asked for the code on /app (the gate).
 export default function Login() {
   const { t } = useTranslation()
   const { loading, session } = useAuth()
 
-  if (!loading && session) return <Navigate to="/account" replace />
+  if (!loading && session) return <Navigate to="/app" replace />
 
   return (
     <AuthLayout wide>
