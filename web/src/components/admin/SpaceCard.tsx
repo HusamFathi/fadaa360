@@ -23,18 +23,14 @@ type Props = {
   onEdit: () => void
 }
 
-const MAX_CHIPS = 6
-
-// One space as a card. Every card has the same height, so rooms and shared spaces line up in the grid:
-// anything that does not fit is shortened ("+3") instead of making the card taller.
+// One space as a card. The card grows with its content; the grid (auto-rows-fr) makes every card as tall
+// as the tallest one, so rooms and shared spaces line up.
 export function SpaceCard({ image, name, subtitle, count, chips, meta, active, busy, switchLabel, onToggle, onEdit }: Props) {
   const { t } = useTranslation()
-  const shown = chips.slice(0, MAX_CHIPS)
-  const hidden = chips.length - shown.length
-  const metaText = meta.filter(Boolean).join(' · ')
+  const metaLines = meta.filter(Boolean)
 
   return (
-    <Card className={`h-[26rem] gap-0 pt-0 ${active ? '' : 'opacity-60'}`}>
+    <Card className={`h-full gap-0 pt-0 ${active ? '' : 'opacity-60'}`}>
       <div className="h-44 shrink-0 bg-muted">
         {image ? (
           <img src={image} alt="" loading="lazy" className="size-full object-cover" />
@@ -45,7 +41,7 @@ export function SpaceCard({ image, name, subtitle, count, chips, meta, active, b
         )}
       </div>
 
-      <CardContent className="flex min-h-0 flex-1 flex-col gap-2 pt-3">
+      <CardContent className="flex flex-1 flex-col gap-2 pt-3">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <h2 className="truncate font-semibold" title={name}>
@@ -61,19 +57,22 @@ export function SpaceCard({ image, name, subtitle, count, chips, meta, active, b
           </Badge>
         </div>
 
-        {/* Room for two rows of chips, no more */}
-        <div className="flex h-[3.25rem] flex-wrap content-start gap-1 overflow-hidden">
-          {shown.map((chip) => (
+        <div className="flex flex-wrap content-start gap-1">
+          {chips.map((chip) => (
             <Badge key={chip.label} variant={chip.variant}>
               {chip.label}
             </Badge>
           ))}
-          {hidden > 0 && <Badge variant="outline">+{hidden}</Badge>}
         </div>
 
-        <p className="mt-auto truncate text-sm font-medium" title={metaText}>
-          {metaText || '—'}
-        </p>
+        <ul className="mt-auto space-y-1 text-sm font-medium">
+          {metaLines.length === 0 && <li>—</li>}
+          {metaLines.map((line) => (
+            <li key={line} className="truncate" title={line}>
+              {line}
+            </li>
+          ))}
+        </ul>
       </CardContent>
 
       <CardFooter className="shrink-0 justify-between">
