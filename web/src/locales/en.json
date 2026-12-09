@@ -576,8 +576,8 @@
       "checkedIn": "Checked in",
       "method": "How",
       "methods": {
-        "self_scan": "Scanned the QR",
-        "scan": "Scanned at the desk",
+        "self_scan": "Self check-in (door QR)",
+        "scan": "Desk check-in (staff scanned the pass)",
         "manual": "Added by staff"
       },
       "emptyTitle": "No check-ins yet",
