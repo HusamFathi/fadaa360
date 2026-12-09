@@ -904,6 +904,8 @@
     "inactive": "This room is not active.",
     "noSession": "No session right now",
     "next": "Next: {{name}} · {{time}}",
-    "deskOnly": "The session running now uses check-in at the desk, not self check-in."
+    "deskOnly": "The session running now uses check-in at the desk, not self check-in.",
+    "spaceLabel": "Space:",
+    "sessionLabel": "Session:"
   }
 }

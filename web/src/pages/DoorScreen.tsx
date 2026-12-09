@@ -106,11 +106,17 @@ export default function DoorScreen() {
           <Skeleton className="h-8 w-56" />
         ) : (
           <>
-            <h1 className="text-2xl font-bold tracking-tight md:text-3xl lg:text-5xl">{info.space.name}</h1>
+            <h1 className="text-2xl font-bold tracking-tight md:text-3xl lg:text-5xl">
+              <span className="font-normal text-muted-foreground">{t('door.spaceLabel')} </span>
+              {info.space.name}
+            </h1>
             {floor && <p className="text-sm text-muted-foreground lg:text-lg">{t(floor.key, { n: floor.n })}</p>}
             {current ? (
               <div className="space-y-0.5">
-                <p className="text-lg font-medium lg:text-2xl">{current.title || t('admin.door.session')}</p>
+                <p className="text-lg font-medium lg:text-2xl">
+                  <span className="font-normal text-muted-foreground">{t('door.sessionLabel')} </span>
+                  {current.title || t('admin.door.session')}
+                </p>
                 <p className="text-muted-foreground lg:text-lg">{formatDateTime(current.starts_at, i18n.language)}</p>
               </div>
             ) : (
