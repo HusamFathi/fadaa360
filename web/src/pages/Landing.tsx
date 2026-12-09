@@ -6,7 +6,6 @@ import community from '@/assets/landing/community.jpg'
 import discussion from '@/assets/landing/discussion.jpg'
 import skills from '@/assets/landing/skills.jpg'
 import workshop from '@/assets/landing/workshop.jpg'
-import { ChatSupport } from '@/components/ChatSupport'
 import { LangToggle } from '@/components/LangToggle'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -71,11 +70,9 @@ export default function Landing() {
         </section>
       </main>
 
-      <footer className="container mx-auto px-4 pb-24 pt-6 text-center text-sm text-muted-foreground md:pb-6">
+      <footer className="container mx-auto px-4 py-6 text-center text-sm text-muted-foreground">
         {t('landing.footer', { year: YEAR })}
       </footer>
-
-      <ChatSupport />
     </div>
   )
 }

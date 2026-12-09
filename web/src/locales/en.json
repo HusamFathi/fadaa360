@@ -15,28 +15,7 @@
     },
     "footer": "© {{year}} Tanmia 360. 360 Space, Al-Rahba, Benghazi.",
     "bookNow": "Book a space now",
-    "signIn": "Sign in",
-    "chat": {
-      "open": "Chat with us",
-      "title": "Help chat",
-      "subtitle": "Ask about 360 Space, booking and check-in",
-      "welcome": "Hello! I am the Tanmia 360 assistant. Ask me about 360 Space, booking a space, registering for sessions or checking in.",
-      "suggestions": {
-        "book": "How do I book a space?",
-        "checkin": "How does check-in work?",
-        "where": "Where is 360 Space?"
-      },
-      "placeholder": "Type your question",
-      "send": "Send",
-      "thinking": "Writing an answer",
-      "disclaimer": "An AI assistant answers, so it can make mistakes. Never share passwords or ID numbers here.",
-      "errors": {
-        "refused": "I can’t help with that. Please ask something about 360 Space."
-      },
-      "close": "Close chat",
-      "disclaimerFaq": "These are quick answers, not a live assistant. Never share passwords or ID numbers here.",
-      "cta": "Create a free account to start booking"
-    }
+    "signIn": "Sign in"
   },
   "admin": {
     "signOut": "Sign out",
