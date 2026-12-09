@@ -23,6 +23,26 @@ export const INDUSTRIES = [
 ] as const
 export type Industry = (typeof INDUSTRIES)[number]
 
+// Organizations are in Benghazi only. The address is one of its areas (labels: user.org.areas.*).
+export const ORG_CITY = 'Benghazi'
+export const BENGHAZI_AREAS = [
+  'downtown',
+  'al_salmani',
+  'al_fuwayhat',
+  'al_sabri',
+  'al_berka',
+  'al_hawari',
+  'al_laithi',
+  'al_kish',
+  'bu_atni',
+  'al_majouri',
+  'al_sawani',
+  'ras_obeida',
+  'benina',
+  'qaryounis',
+] as const
+export type BenghaziArea = (typeof BENGHAZI_AREAS)[number]
+
 // The three papers: الترخيص, رخصة تجارية, قيد غرفة. The value is the column that holds the file path.
 export const DOC_SLOTS = ['license', 'commercial_license', 'chamber_registration'] as const
 export type DocSlot = (typeof DOC_SLOTS)[number]

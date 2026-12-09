@@ -17,21 +17,21 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { DocumentField } from '@/components/user/DocumentField'
 import { useUser } from '@/components/user/RequireUser'
 import { normalizePhone } from '@/lib/phone'
-import { CITIES } from '@/lib/profile'
 import {
+  BENGHAZI_AREAS,
   createOrg,
   DOC_SLOTS,
   DOC_TYPES,
   type DocSlot,
   INDUSTRIES,
   MAX_DOC_BYTES,
+  ORG_CITY,
   ORG_TYPES,
   type OrgProgress,
   type OrgType,
   REQUIRED_DOCS,
 } from '@/lib/orgs'
 
-const OTHER = 'other'
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 
 // A website typed without http(s) gets https:// in front. Returns null when it is not a web address.
@@ -53,9 +53,8 @@ const schema = z
     name: z.string().trim().min(2, 'user.org.errors.name').max(120, 'user.org.errors.name'),
     org_type: z.string().refine((v) => (ORG_TYPES as readonly string[]).includes(v), 'user.org.errors.type'),
     industry: z.string().min(1, 'user.org.errors.industry'),
-    city_choice: z.string().min(1, 'user.org.errors.city'),
-    city_other: z.string(),
-    address: z.string().trim().max(200, 'user.org.errors.address'),
+    // The address is the area inside Benghazi (optional)
+    address: z.string().refine((v) => v === '' || (BENGHAZI_AREAS as readonly string[]).includes(v), 'user.org.errors.address'),
     contact_phone: z.string().refine((v) => normalizePhone(v) !== null, 'auth.errors.phone'),
     contact_email: z.string().trim().refine((v) => v === '' || EMAIL.test(v), 'admin.errors.email'),
     website: z.string().refine((v) => cleanWebsite(v) !== null, 'user.org.errors.website'),
@@ -64,9 +63,6 @@ const schema = z
     chamber_registration: file,
   })
   .superRefine((v, ctx) => {
-    if (v.city_choice === OTHER && v.city_other.trim() === '') {
-      ctx.addIssue({ code: 'custom', path: ['city_other'], message: 'admin.errors.required' })
-    }
     const required = (ORG_TYPES as readonly string[]).includes(v.org_type) ? REQUIRED_DOCS[v.org_type as OrgType] : []
     for (const slot of DOC_SLOTS) {
       const f = v[slot]
@@ -103,8 +99,6 @@ export default function UserOrgNew() {
       name: '',
       org_type: '',
       industry: '',
-      city_choice: '',
-      city_other: '',
       address: '',
       contact_phone: '',
       contact_email: '',
@@ -115,7 +109,6 @@ export default function UserOrgNew() {
     },
   })
   const orgType = watch('org_type')
-  const cityChoice = watch('city_choice')
   const required = (ORG_TYPES as readonly string[]).includes(orgType) ? REQUIRED_DOCS[orgType as OrgType] : []
 
   async function onSubmit(v: Values) {
@@ -128,8 +121,8 @@ export default function UserOrgNew() {
         name: v.name,
         orgType: v.org_type as OrgType,
         industry: v.industry,
-        city: v.city_choice === OTHER ? v.city_other.trim() : v.city_choice,
-        address: v.address.trim() || null,
+        city: ORG_CITY,
+        address: v.address || null,
         contactPhone: normalizePhone(v.contact_phone) ?? v.contact_phone,
         contactEmail: v.contact_email.trim() || null,
         website: cleanWebsite(v.website) || null,
@@ -239,39 +232,31 @@ export default function UserOrgNew() {
           <CardContent className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="org_city">{t('user.profile.city')}</Label>
+              {/* Only Benghazi, so there is nothing to choose */}
+              <Input id="org_city" value={t(`user.cities.${ORG_CITY}`)} readOnly disabled />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="org_address">
+                {t('user.org.area')} <span className="font-normal text-muted-foreground">({t('user.profile.optional')})</span>
+              </Label>
               <Controller
                 control={control}
-                name="city_choice"
+                name="address"
                 render={({ field }) => (
                   <Select value={field.value || undefined} onValueChange={field.onChange}>
-                    <SelectTrigger id="org_city" className="w-full" aria-invalid={!!errors.city_choice}>
+                    <SelectTrigger id="org_address" className="w-full" aria-invalid={!!errors.address}>
                       <SelectValue placeholder={t('user.profile.choose')} />
                     </SelectTrigger>
                     <SelectContent>
-                      {CITIES.map((c) => (
-                        <SelectItem key={c} value={c}>
-                          {t(`user.cities.${c}`)}
+                      {BENGHAZI_AREAS.map((a) => (
+                        <SelectItem key={a} value={a}>
+                          {t(`user.org.areas.${a}`)}
                         </SelectItem>
                       ))}
-                      <SelectItem value={OTHER}>{t('user.profile.otherCity')}</SelectItem>
                     </SelectContent>
                   </Select>
                 )}
               />
-              {err('city_choice')}
-            </div>
-            {cityChoice === OTHER && (
-              <div className="space-y-2">
-                <Label htmlFor="org_city_other">{t('user.profile.cityName')}</Label>
-                <Input id="org_city_other" aria-invalid={!!errors.city_other} {...register('city_other')} />
-                {err('city_other')}
-              </div>
-            )}
-            <div className={`space-y-2 ${cityChoice === OTHER ? 'sm:col-span-2' : ''}`}>
-              <Label htmlFor="org_address">
-                {t('user.org.address')} <span className="font-normal text-muted-foreground">({t('user.profile.optional')})</span>
-              </Label>
-              <Input id="org_address" autoComplete="street-address" aria-invalid={!!errors.address} {...register('address')} />
               {err('address')}
             </div>
           </CardContent>
