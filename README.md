@@ -27,8 +27,9 @@ Status: `DB ready` = tables, constraints and RLS exist · `TODO` = not written y
 | F8 | `import_list` | DB function | Coordinator | TODO |
 | E1 | `send-pass-email` | Edge Function | After approval | TODO |
 | E2 | `payment-webhook` | Edge Function | Payment gateway | TODO |
-| E3 | `door-code` | Edge Function | Door screen | Per-room version written, not deployed |
-| E4 | `door-check-in` | Edge Function | Attendee | Per-room + location version written, not deployed |
+| E3 | `door-code` | Edge Function | Door screen | Deployed (per room) |
+| E4 | `door-check-in` | Edge Function | Attendee | Deployed (per room + location) |
+| E5 | `chat-support` | Edge Function | Landing page visitor | Written, not deployed |
 | J1 | `release_expired_holds` | Cron job | pg_cron, every 5 min | Function ready, not scheduled |
 | J2 | `purge_expired_photos` | Cron job | pg_cron, nightly | Function ready, not scheduled |
 
@@ -159,7 +160,17 @@ Each runs in one transaction, so the rules cannot be broken by two people acting
 - **Admin → Door QR** (`/admin/door`, admin only): one card per active room with its upcoming sessions, a self check-in switch per session and a button that opens the room's door screen in a new tab. Sessions without a room are listed on top with a room picker.
 - **Door screen** (`/door/:spaceId`, admin and receptionist, no menu): the room name and floor, the session in it now (or "No session right now" and the next one), the QR, a countdown to the next code, how many are checked in, "Copy link". If the connection drops it keeps the last code and says so.
 - **Attendee app:** a floating **Scan** button above the bottom bar on phones, and a button at the top of the navigation rail on larger screens. It opens the camera, reads the QR, asks for the phone's location, calls `door-check-in` and shows a green or red result with an icon, the room and a sentence. Opening the same link with the phone camera does the same on `/app/check-in`; if the person is signed out, the link is kept through sign-in. Location needs HTTPS and the person's permission.
-- **Not applied or deployed yet** (see `CLAUDE.md`): apply the migration first, then `supabase functions deploy door-code door-check-in`, then deploy the web app. The earlier per-session version of E3/E4 is what is live now.
+### E5. `chat-support`  (`supabase/functions/chat-support`)
+The help chat on the landing page (button in the corner; a side panel on the page, English and Arabic). Visitors have no account.
+
+- **Call:** `supabase.functions.invoke('chat-support', { body: { messages: [{ role, content }...], lang } })`. The messages are the latest part of the conversation: at most 12, 600 characters each, 4,000 in total, starting and ending with the visitor.
+- **Answer:** `{ reply }`, or `{ error }` with an HTTP status: `bad_request` 400, `forbidden` 403 (the call did not come from the app's own address), `visitor_limit` / `daily_limit` 429, `refused` 422, `busy` 503, `not_configured` 503 (no key, or the key was refused), `unavailable` 502/503.
+- **Model:** Claude Sonnet 5.5 (`claude-sonnet-5-5`) through the Anthropic API (`@anthropic-ai/sdk`), low effort, answers up to 700 tokens. The server-side refusal fallback is on. The system prompt holds facts about the organization, how booking and check-in work, and the list of active spaces from the database (kept for 5 minutes). It tells the assistant not to invent prices, hours or contacts.
+- **Why not the Claude Agent SDK or `CLAUDE_CODE_OAUTH_TOKEN`:** the Agent SDK starts the Claude Code program as a separate process (its Linux binary is 428 MB unpacked); an Edge Function cannot start processes and is limited to 20 MB. The OAuth token is a personal Claude subscription login, and Anthropic does not allow products to offer subscription logins or rate limits to their users. The function uses an API key from the Claude Console instead.
+- **Protection (it is public, so `verify_jwt` is off):** only the app's own addresses may call it (plus `localhost` for development; more with the `CHAT_ALLOWED_ORIGINS` secret); the size limits above; and a counter per visitor and one for the whole site, per day in Benghazi time. The defaults are 30 messages per visitor and 1,500 per site; change them with the secrets `CHAT_VISITOR_DAILY_LIMIT` and `CHAT_SITE_DAILY_LIMIT`. The visitor is a hash of the IP address; the address itself is never stored.
+- **Database:** migration `20261209130000_28_chat_usage.sql` adds the table `chat_usage` and the function `chat_hit` (service role only).
+- **Secret:** `ANTHROPIC_API_KEY` (create it in the Claude Console, then add it as a Supabase Edge Function secret).
+- **Not applied or deployed yet** (see `CLAUDE.md`): apply migration 28, add the `ANTHROPIC_API_KEY` secret, deploy with `verify_jwt = false` (`supabase functions deploy chat-support --no-verify-jwt`), then deploy the web app.
 
 ---
 
@@ -186,6 +197,6 @@ select cron.schedule('purge-expired-photos', '0 3 * * *', 'select private.purge_
 2. F3 `register` → F4 `approve_registration` → E1 `send-pass-email`
 3. F5 `check_in` → F6 `search_attendees` → F7 `add_walk_in`
 4. F8 `import_list`
-5. E3 `door-code` → E4 `door-check-in` (written, waiting to deploy)
+5. E3 `door-code` → E4 `door-check-in` (deployed) → E5 `chat-support` (written, waiting for the API key and deploy)
 6. F1 / F2 / E2 (bookings and payments)
 7. J1 / J2 and A2

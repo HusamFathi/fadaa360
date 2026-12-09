@@ -15,7 +15,32 @@
     },
     "footer": "© {{year}} Tanmia 360. 360 Space, Al-Rahba, Benghazi.",
     "bookNow": "Book a space now",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "chat": {
+      "open": "Chat with us",
+      "title": "Help chat",
+      "subtitle": "Ask about 360 Space, booking and check-in",
+      "welcome": "Hello! I am the Tanmia 360 assistant. Ask me about 360 Space, booking a space, registering for sessions or checking in.",
+      "suggestions": {
+        "book": "How do I book a space?",
+        "checkin": "How does check-in work?",
+        "where": "Where is 360 Space?"
+      },
+      "placeholder": "Type your question",
+      "send": "Send",
+      "thinking": "Writing an answer",
+      "disclaimer": "An AI assistant answers, so it can make mistakes. Never share passwords or ID numbers here.",
+      "errors": {
+        "visitor_limit": "You have reached today’s limit of messages. Please come back tomorrow.",
+        "daily_limit": "The chat has reached its limit for today. Please try again tomorrow.",
+        "busy": "The chat is busy right now. Please try again in a minute.",
+        "refused": "I can’t help with that. Please ask something about 360 Space.",
+        "not_configured": "The chat is not available right now. Please try again later.",
+        "unavailable": "Something went wrong and the answer did not arrive. Please try again.",
+        "network": "No connection. Check your internet and try again."
+      },
+      "close": "Close chat"
+    }
   },
   "admin": {
     "signOut": "Sign out",
