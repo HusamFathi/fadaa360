@@ -26,7 +26,8 @@
       "spaces": "Spaces",
       "overview": "Overview",
       "users": "Users",
-      "door": "Door QR"
+      "door": "Door QR",
+      "attendance": "Attendance"
     },
     "menu": {
       "changePassword": "Change password"
@@ -548,6 +549,42 @@
     },
     "viewAs": {
       "button": "Attendee view"
+    },
+    "attendance": {
+      "title": "Attendance",
+      "subtitle": "Everyone who checked in, with the space they came to and the session they attended.",
+      "export": "Export CSV",
+      "exportError": "Could not export. Try again",
+      "loadError": "Could not load the attendance. Refresh and try again",
+      "bySpace": "Check-ins by space",
+      "allSpaces": "All spaces",
+      "noRoom": "No room",
+      "search": "Search",
+      "searchPlaceholder": "Name or phone number",
+      "period": "Period",
+      "periods": {
+        "all": "All time",
+        "today": "Today",
+        "7d": "Last 7 days",
+        "30d": "Last 30 days"
+      },
+      "space": "Space",
+      "session": "Session",
+      "allSessions": "All sessions",
+      "clear": "Clear filters",
+      "person": "Person",
+      "checkedIn": "Checked in",
+      "method": "How",
+      "methods": {
+        "self_scan": "Scanned the QR",
+        "scan": "Scanned at the desk",
+        "manual": "Added by staff"
+      },
+      "emptyTitle": "No check-ins yet",
+      "emptyHelp": "People who check in at a door or at the desk appear here.",
+      "noMatch": "No check-ins match",
+      "noMatchHelp": "Try a different space, session or period.",
+      "count": "{{formatted}} check-ins"
     }
   },
   "auth": {

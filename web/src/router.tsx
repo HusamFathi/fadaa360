@@ -13,6 +13,7 @@ import UserHome from '@/pages/UserHome'
 import UserOrgNew from '@/pages/UserOrgNew'
 import UserOrgs from '@/pages/UserOrgs'
 import UserProfile from '@/pages/UserProfile'
+import AdminAttendance from '@/pages/admin/AdminAttendance'
 import AdminDoor from '@/pages/admin/AdminDoor'
 import AdminHome from '@/pages/admin/AdminHome'
 import AdminLogin from '@/pages/admin/AdminLogin'
@@ -33,6 +34,9 @@ const usersHandle: RouteHandle = {
 }
 const doorHandle: RouteHandle = {
   crumbs: [{ key: 'admin.nav.overview', to: '/admin' }, { key: 'admin.nav.door' }],
+}
+const attendanceHandle: RouteHandle = {
+  crumbs: [{ key: 'admin.nav.overview', to: '/admin' }, { key: 'admin.nav.attendance' }],
 }
 const staffHandle: RouteHandle = {
   crumbs: [{ key: 'admin.nav.overview', to: '/admin' }, { key: 'admin.nav.staff' }],
@@ -98,6 +102,7 @@ export const router = createBrowserRouter([
             children: [
               { path: '/admin/spaces', Component: AdminSpaces, handle: spacesHandle },
               { path: '/admin/door', Component: AdminDoor, handle: doorHandle },
+              { path: '/admin/attendance', Component: AdminAttendance, handle: attendanceHandle },
               { path: '/admin/users', Component: AdminUsers, handle: usersHandle },
               { path: '/admin/staff', Component: AdminStaff, handle: staffHandle },
             ],
