@@ -141,8 +141,8 @@ export function QrScanner({ onText }: { onText: (text: string) => boolean }) {
   }
 
   return (
-    // Tall on phones so the QR can be big on screen; the whole picture is read, not only the frame
-    <div className="relative h-[min(72svh,36rem)] w-full overflow-hidden rounded-xl bg-black">
+    // Square, and as wide as the dialog allows (never taller than the screen); the whole picture is read, not only the frame
+    <div className="relative mx-auto aspect-square w-full max-w-[min(100%,72svh)] overflow-hidden rounded-xl bg-black">
       <video ref={videoRef} muted playsInline className="size-full object-cover" aria-label={t('user.scan.title')} />
       {/* Frame that shows where to aim */}
       <div className="pointer-events-none absolute inset-[6%] rounded-2xl border-2 border-white/80 shadow-[0_0_0_999px_rgb(0_0_0/0.3)]" />
