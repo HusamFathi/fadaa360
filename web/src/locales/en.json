@@ -852,11 +852,16 @@
       "flashOn": "Turn the flash on",
       "flashOff": "Turn the flash off",
       "zoom": "Zoom",
-      "flashUnavailable": "This phone or browser does not allow the flash."
+      "flashUnavailable": "This phone or browser does not allow the flash.",
+      "loadingEngine": "Loading the scanner…",
+      "looking": "Looking for a QR code. Hold the phone steady.",
+      "tryCloser": "No code found yet. Move closer, hold steady, and turn on the flash if it is dark.",
+      "engine": "The scanner could not start. Check your connection and try again.",
+      "scanError": "The scanner stopped working on this phone. Try again, or scan the QR with your phone camera app instead."
     },
     "checkin": {
       "title": "Check-in",
-      "checking": "Checking your location and registration…",
+      "checking": "Checking your registration…",
       "accepted": "You can enter",
       "acceptedAt": "Checked in at {{time}}",
       "rejected": "Not checked in",
@@ -879,7 +884,9 @@
         "too_far": "Check-in works only within 50 m of 360 Space. Come to the entrance and scan again.",
         "location_unavailable": "Allow location access for this site in your browser settings, make sure GPS is on, then scan again."
       },
-      "nextHere": "Next session here: {{name}} at {{time}}"
+      "nextHere": "Next session here: {{name}} at {{time}}",
+      "locating": "Getting your location…",
+      "locatingHelp": "If your browser asks to use your location, tap Allow."
     },
     "viewAs": {
       "banner": "You are viewing the app as an attendee.",

@@ -7,7 +7,7 @@ import { locale } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 export type CheckInState =
-  | { status: 'checking' }
+  | { status: 'checking'; step?: 'location' | 'server' }
   | { status: 'invalid' }
   | { status: 'error' }
   | { status: 'answer'; answer: CheckInAnswer }
@@ -35,7 +35,8 @@ export function CheckInResult({
       <Card>
         <CardContent className="flex flex-col items-center gap-3 py-10 text-center" role="status">
           <Loader2 className="size-8 animate-spin text-muted-foreground" aria-hidden />
-          <p className="text-muted-foreground">{t('user.checkin.checking')}</p>
+          <p className="font-medium">{t(state.step === 'location' ? 'user.checkin.locating' : 'user.checkin.checking')}</p>
+          {state.step === 'location' && <p className="text-sm text-muted-foreground">{t('user.checkin.locatingHelp')}</p>}
         </CardContent>
       </Card>
     )

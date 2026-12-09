@@ -34,6 +34,7 @@ export function ScanFab({ variant }: { variant: 'fab' | 'rail' }) {
       return false
     }
     setNotDoor(false)
+    navigator.vibrate?.(60)
     void run(link.spaceId, link.code)
     return true
   }

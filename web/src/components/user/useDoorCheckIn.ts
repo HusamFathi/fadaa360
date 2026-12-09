@@ -9,8 +9,9 @@ export function useDoorCheckIn() {
   const [state, setState] = useState<CheckInState | null>(null)
 
   const run = useCallback(async (spaceId: string, code: string) => {
-    setState({ status: 'checking' })
+    setState({ status: 'checking', step: 'location' })
     const position = await getPosition()
+    setState({ status: 'checking', step: 'server' })
     const res = await doorCheckIn(spaceId, code, position)
     if (res.data) {
       setState({ status: 'answer', answer: res.data })

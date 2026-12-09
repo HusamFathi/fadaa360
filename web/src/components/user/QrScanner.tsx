@@ -2,10 +2,11 @@ import { CameraOff, Flashlight, FlashlightOff, Loader2, ZoomIn, ZoomOut } from '
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BarcodeDetector as DetectorType } from 'barcode-detector/ponyfill'
+import zxingWasmUrl from 'zxing-wasm/reader/zxing_reader.wasm?url'
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
 
-type Problem = 'denied' | 'noCamera' | 'unsupported'
+type Problem = 'denied' | 'noCamera' | 'unsupported' | 'engine' | 'scanError'
 type DetectorClass = typeof DetectorType
 
 // Camera features that browsers have but TypeScript's DOM types do not list yet
@@ -23,8 +24,20 @@ async function loadDetector(): Promise<DetectorClass> {
       /* fall through to the ponyfill */
     }
   }
-  return (await import('barcode-detector/ponyfill')).BarcodeDetector
+  // The decoder engine (WebAssembly) is served from this site. By default the library downloads it from a
+  // public CDN, and when that download failed the scanner looked at the camera forever without a word.
+  const ponyfill = await import('barcode-detector/ponyfill')
+  await ponyfill.prepareZXingModule({
+    overrides: { locateFile: (path: string, prefix: string) => (path.endsWith('.wasm') ? zxingWasmUrl : prefix + path) },
+    fireImmediately: true,
+  })
+  return ponyfill.BarcodeDetector
 }
+
+// After this long without reading anything, tell the person what to try
+const HELP_AFTER_MS = 7000
+// This many failed frames in a row means the scanner itself is broken, not that there is no QR code
+const MAX_FAILED_FRAMES = 20
 
 // Shows the camera and passes each QR code it reads to onText. Return true when the text was
 // accepted: the scanner then stops. Return false to keep looking.
@@ -34,6 +47,8 @@ export function QrScanner({ onText }: { onText: (text: string) => boolean }) {
   const onTextRef = useRef(onText)
   const [problem, setProblem] = useState<Problem | null>(null)
   const [ready, setReady] = useState(false)
+  const [loadingEngine, setLoadingEngine] = useState(false)
+  const [needsHelp, setNeedsHelp] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const trackRef = useRef<MediaStreamTrack | null>(null)
   const [torchOn, setTorchOn] = useState(false)
@@ -50,11 +65,14 @@ export function QrScanner({ onText }: { onText: (text: string) => boolean }) {
   useEffect(() => {
     let stopped = false
     let timer: ReturnType<typeof setTimeout> | undefined
+    let helpTimer: ReturnType<typeof setTimeout> | undefined
     let stream: MediaStream | undefined
 
     async function start() {
       setProblem(null)
       setReady(false)
+      setLoadingEngine(false)
+      setNeedsHelp(false)
       setTorchOn(false)
       setFlashFailed(false)
       setZoomRange(null)
@@ -88,17 +106,24 @@ export function QrScanner({ onText }: { onText: (text: string) => boolean }) {
       }
 
       let detector: DetectorType
+      setLoadingEngine(true)
       try {
         detector = new (await loadDetector())({ formats: ['qr_code'] })
       } catch {
-        return setProblem('unsupported')
+        // The decoder could not be loaded: say so, with a way to try again
+        return stopped ? undefined : setProblem('engine')
       }
+      if (stopped) return
+      setLoadingEngine(false)
       setReady(true)
+      helpTimer = setTimeout(() => setNeedsHelp(true), HELP_AFTER_MS)
+      let failedFrames = 0
 
       const tick = async () => {
         if (stopped) return
         try {
           const found = await detector.detect(video)
+          failedFrames = 0
           // A QR that is not ours is ignored: keep looking, a little slower so the message is readable
           if (found[0]?.rawValue) {
             if (onTextRef.current(found[0].rawValue)) return
@@ -106,7 +131,9 @@ export function QrScanner({ onText }: { onText: (text: string) => boolean }) {
             return
           }
         } catch {
-          /* a frame that cannot be read is skipped */
+          // One bad frame is normal. Many in a row means the scanner cannot work on this phone.
+          failedFrames += 1
+          if (failedFrames >= MAX_FAILED_FRAMES) return setProblem('scanError')
         }
         timer = setTimeout(tick, 120)
       }
@@ -117,6 +144,7 @@ export function QrScanner({ onText }: { onText: (text: string) => boolean }) {
     return () => {
       stopped = true
       clearTimeout(timer)
+      clearTimeout(helpTimer)
       trackRef.current = null
       stream?.getTracks().forEach((track) => track.stop())
     }
@@ -159,7 +187,8 @@ export function QrScanner({ onText }: { onText: (text: string) => boolean }) {
   }
 
   return (
-    // Square, and as wide as the dialog allows (never taller than the screen); the whole picture is read, not only the frame
+    <div className="space-y-2">
+    {/* Square, and as wide as the dialog allows (never taller than the screen); the whole picture is read, not only the frame */}
     <div className="relative mx-auto aspect-square w-full max-w-[min(100%,72svh)] overflow-hidden rounded-xl bg-black">
       <video ref={videoRef} muted playsInline className="size-full object-cover" aria-label={t('user.scan.title')} />
       {/* Frame that shows where to aim */}
@@ -205,9 +234,17 @@ export function QrScanner({ onText }: { onText: (text: string) => boolean }) {
       {!ready && (
         <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/60 text-sm text-white" role="status">
           <Loader2 className="size-4 animate-spin" aria-hidden />
-          {t('user.scan.starting')}
+          {t(loadingEngine ? 'user.scan.loadingEngine' : 'user.scan.starting')}
         </div>
       )}
+    </div>
+    {/* What the scanner is doing, always in words */}
+    <p
+      className={needsHelp ? 'text-center text-sm font-medium text-foreground' : 'text-center text-sm text-muted-foreground'}
+      role="status"
+    >
+      {ready ? t(needsHelp ? 'user.scan.tryCloser' : 'user.scan.looking') : t(loadingEngine ? 'user.scan.loadingEngine' : 'user.scan.starting')}
+    </p>
     </div>
   )
 }
