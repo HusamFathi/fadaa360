@@ -33,12 +33,10 @@ export const quote = (space: SharedSpace, period: Period, quantity: number): num
 
 export const hourOf = (time: string) => Number(time.slice(0, 2))
 
-// Turn this on when the booking functions exist. Until then no space can be booked yet.
-export const BOOKING_OPEN = false
 
 // Can this space be booked?
 //   bookable    people can book it now
-//   soon        it will be bookable, but booking is not open yet
+//   soon        the 360 team has not switched booking on for it yet
 //   full        every seat is taken
 //   unavailable it has no price, so it cannot be booked
 export type SpaceStatus = 'bookable' | 'soon' | 'full' | 'unavailable'
@@ -46,7 +44,7 @@ export type SpaceStatus = 'bookable' | 'soon' | 'full' | 'unavailable'
 export function spaceStatus(space: SharedSpace): SpaceStatus {
   if (offeredPeriods(space).length === 0) return 'unavailable'
   if (seatsLeft(space) < 1) return 'full'
-  return BOOKING_OPEN ? 'bookable' : 'soon'
+  return space.booking_open ? 'bookable' : 'soon'
 }
 
 const minutesOf = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5))

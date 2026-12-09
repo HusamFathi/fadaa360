@@ -1,0 +1,103 @@
+import { Check, Copy, ReceiptText } from 'lucide-react'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
+import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { formatDateTime, formatMoney } from '@/lib/format'
+import { formatInvoiceNo, type SeatInvoice } from '@/lib/seatBookings'
+
+// Shown right after booking: the invoice number the person takes to the desk
+export function InvoiceDialog({
+  invoice,
+  spaceName,
+  onClose,
+}: {
+  invoice: SeatInvoice | null
+  spaceName: string
+  onClose: () => void
+}) {
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language
+  const [copied, setCopied] = useState(false)
+
+  async function copy() {
+    if (!invoice) return
+    try {
+      await navigator.clipboard.writeText(invoice.invoice_no)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      toast.error(t('user.bookings.copyFailed'))
+    }
+  }
+
+  return (
+    <Dialog open={!!invoice} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="sm:max-w-md">
+        {invoice && (
+          <>
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <ReceiptText className="size-5 text-primary" aria-hidden />
+                {t('user.bookings.invoiceTitle')}
+              </DialogTitle>
+              <DialogDescription>{t('user.bookings.invoiceHelp')}</DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-4">
+              <div className="rounded-xl border bg-accent/50 p-4 text-center">
+                <p className="text-xs text-muted-foreground">{t('user.bookings.invoiceNumber')}</p>
+                <p dir="ltr" className="font-mono text-4xl font-bold tracking-[0.2em] text-primary">
+                  {formatInvoiceNo(invoice.invoice_no)}
+                </p>
+                <Button variant="outline" size="sm" className="mt-3" onClick={() => void copy()}>
+                  {copied ? <Check /> : <Copy />}
+                  {t(copied ? 'user.bookings.copied' : 'user.bookings.copy')}
+                </Button>
+              </div>
+
+              <dl className="space-y-2 text-sm">
+                <div className="flex justify-between gap-4">
+                  <dt className="text-muted-foreground">{t('user.bookings.space')}</dt>
+                  <dd className="text-end">{spaceName}</dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-muted-foreground">{t('user.spaces.pick.when')}</dt>
+                  <dd className="text-end">
+                    {formatDateTime(invoice.starts_at, lang)} → {formatDateTime(invoice.ends_at, lang)}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-4 text-base font-semibold">
+                  <dt>{t('user.spaces.pick.total')}</dt>
+                  <dd className="tabular-nums">
+                    {formatMoney(invoice.total, lang)} {t('admin.spaces.currencyShort')}
+                  </dd>
+                </div>
+              </dl>
+
+              <p className="rounded-lg bg-muted p-3 text-sm">
+                {t('user.bookings.payBy', { time: formatDateTime(invoice.hold_expires_at, lang) })}
+              </p>
+            </div>
+
+            <DialogFooter className="gap-2 sm:justify-between">
+              <Button asChild variant="outline">
+                <Link to="/app/bookings">{t('user.bookings.myBookings')}</Link>
+              </Button>
+              <Button onClick={onClose}>{t('user.bookings.done')}</Button>
+            </DialogFooter>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
+  )
+}

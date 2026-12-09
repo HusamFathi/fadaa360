@@ -1,13 +1,14 @@
-import { House, type LucideIcon, UserRound } from 'lucide-react'
+import { CalendarCheck, House, type LucideIcon, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router'
 import { cn } from '@/lib/utils'
 
 type Item = { to: string; labelKey: string; icon: LucideIcon; end?: boolean }
 
-// The two places a normal user can go for now
+// The places a normal user can go
 export const USER_NAV: Item[] = [
   { to: '/app', labelKey: 'user.nav.home', icon: House, end: true },
+  { to: '/app/bookings', labelKey: 'user.nav.bookings', icon: CalendarCheck },
   { to: '/app/profile', labelKey: 'user.nav.profile', icon: UserRound },
 ]
 
@@ -19,7 +20,7 @@ export function BottomNav() {
       aria-label={t('user.nav.label')}
       className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
-      <ul className="grid grid-cols-2">
+      <ul className="grid grid-cols-3">
         {USER_NAV.map(({ to, labelKey, icon: Icon, end }) => (
           <li key={to}>
             <NavLink

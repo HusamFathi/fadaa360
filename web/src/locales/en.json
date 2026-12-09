@@ -371,6 +371,8 @@
       "formHelp": "A named place with one type of seat that individual people book one by one, for example \"Open Space\". For another seat type, add another shared space.",
       "name": "Name",
       "activeLabel": "Active (its seats can be booked)",
+      "bookingOpenLabel": "Open for booking",
+      "bookingOpenHelp": "Off: people see \"Booking soon\" and cannot book yet. On: they can book a seat and get an invoice to pay at the desk.",
       "seatsCount_one": "{{count}} seat",
       "seatsCount_other": "{{count}} seats",
       "emptyTitle": "No shared spaces yet",
@@ -844,6 +846,7 @@
     "nav": {
       "label": "Main navigation",
       "home": "Home",
+      "bookings": "Bookings",
       "profile": "Profile",
       "scan": "Scan"
     },
@@ -954,6 +957,40 @@
       },
       "docsLimit": "PDF or picture, up to 5 MB each."
     },
+    "bookings": {
+      "subtitle": "Your seat bookings and their invoice numbers.",
+      "emptyTitle": "No bookings yet",
+      "emptyHelp": "Pick a space and a chair. You get an invoice number to pay at the desk.",
+      "browse": "Browse spaces",
+      "status": {
+        "waiting": "Waiting for payment",
+        "paid": "Paid",
+        "cancelled": "Cancelled",
+        "expired": "Expired"
+      },
+      "invoiceNumber": "Invoice number",
+      "invoiceTitle": "Your invoice",
+      "invoiceHelp": "Your seat is held for you. Pay at the desk to confirm it.",
+      "space": "Space",
+      "payBy": "Take this number to the desk at 360 Space and pay in cash or by bank transfer before {{time}}. After that the seat is released.",
+      "copy": "Copy number",
+      "copied": "Copied",
+      "copyFailed": "Could not copy. Write the number down.",
+      "myBookings": "My bookings",
+      "done": "Done",
+      "cancel": "Cancel invoice",
+      "cancelTitle": "Cancel this invoice?",
+      "cancelHelp": "The seat is released at once. You can book again any time.",
+      "keep": "Keep it",
+      "cancelled": "The invoice was cancelled.",
+      "cancelFailed": "Could not cancel. Refresh and try again.",
+      "expiredHelp": "The time to pay ran out and the seat was released. Book again if you still want it.",
+      "paidOn": "Paid {{method}} on {{date}}.",
+      "method": {
+        "cash": "in cash",
+        "transfer": "by bank transfer"
+      }
+    },
     "spaces": {
       "popular": "Most popular",
       "popularHelp": "The spaces people book the most.",
@@ -996,6 +1033,19 @@
         "days": "Number of days",
         "months": "Number of months",
         "noSlots": "No hours are left on this date. Choose another date.",
+        "freeAt": "{{formatted}} free then",
+        "booking": "Booking…",
+        "errors": {
+          "space_not_found": "This space is not available any more.",
+          "period_not_offered": "This space is not offered for that period.",
+          "invalid_quantity": "Check the number you chose.",
+          "outside_hours": "That time is outside the opening hours.",
+          "in_the_past": "That time has already passed. Choose a later one.",
+          "booking_closed": "Booking is not open for this space yet.",
+          "no_seats": "No seats are left for that time. Choose another time.",
+          "not_signed_in": "Sign in again to book.",
+          "unknown": "Could not book. Check your connection and try again."
+        },
         "when": "When",
         "seat": "Your seat",
         "left": "{{formatted}} in the space",

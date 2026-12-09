@@ -10,6 +10,8 @@ export type SharedSpace = {
   floor: number
   images: string[]
   active: boolean
+  // The 360 team switched booking on for this space
+  booking_open: boolean
   seat_type: SeatType
   // How many seats it has (this is its capacity)
   seat_count: number
@@ -37,7 +39,7 @@ export async function listSharedSpaces(): Promise<SharedSpace[]> {
   const { data, error } = await supabase
     .from('shared_spaces')
     .select(
-      'id, name, floor, images, active, seat_type, seat_count, amenities, opens_at, closes_at, price_hour, price_day, price_month',
+      'id, name, floor, images, active, booking_open, seat_type, seat_count, amenities, opens_at, closes_at, price_hour, price_day, price_month',
     )
     .order('created_at')
   if (error) throw error

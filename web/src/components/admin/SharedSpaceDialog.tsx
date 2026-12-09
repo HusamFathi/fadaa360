@@ -49,6 +49,8 @@ export function SharedSpaceDialog({ open, onOpenChange, sharedSpace }: Props) {
   const [name, setName] = useState(sharedSpace?.name ?? '')
   const [floor, setFloor] = useState(String(sharedSpace?.floor ?? 0))
   const [active, setActive] = useState(sharedSpace?.active ?? true)
+  // Off until the team is ready: the space shows as "booking soon"
+  const [bookingOpen, setBookingOpen] = useState(sharedSpace?.booking_open ?? false)
   const [keptImages, setKeptImages] = useState<string[]>(sharedSpace?.images ?? [])
   const [newFiles, setNewFiles] = useState<File[]>([])
   // One seat type and how many seats of it (for several types, add several shared spaces)
@@ -93,6 +95,7 @@ export function SharedSpaceDialog({ open, onOpenChange, sharedSpace }: Props) {
         floor: floorNumber,
         images: [...keptImages, ...uploaded],
         active,
+        booking_open: bookingOpen,
         seat_type: seatType,
         seat_count: countNumber,
         amenities,
@@ -291,6 +294,13 @@ export function SharedSpaceDialog({ open, onOpenChange, sharedSpace }: Props) {
             <Field orientation="horizontal">
               <Switch id="shared-active" checked={active} onCheckedChange={setActive} />
               <FieldLabel htmlFor="shared-active">{t('admin.shared.activeLabel')}</FieldLabel>
+            </Field>
+            <Field orientation="horizontal">
+              <Switch id="shared-booking-open" checked={bookingOpen} onCheckedChange={setBookingOpen} />
+              <div className="space-y-0.5">
+                <FieldLabel htmlFor="shared-booking-open">{t('admin.shared.bookingOpenLabel')}</FieldLabel>
+                <FieldDescription>{t('admin.shared.bookingOpenHelp')}</FieldDescription>
+              </div>
             </Field>
           </FieldGroup>
         </form>
