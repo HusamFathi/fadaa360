@@ -1,4 +1,4 @@
-import { DoorOpen, LayoutDashboard, type LucideIcon, UserCog, Users } from 'lucide-react'
+import { DoorOpen, LayoutDashboard, type LucideIcon, QrCode, UserCog, Users } from 'lucide-react'
 import type { TeamRole } from '@/lib/auth'
 
 export type NavItem = {
@@ -15,6 +15,7 @@ export type NavItem = {
 export const NAV_ITEMS: NavItem[] = [
   { to: '/admin', labelKey: 'admin.nav.overview', icon: LayoutDashboard, end: true },
   { to: '/admin/spaces', labelKey: 'admin.nav.spaces', icon: DoorOpen, roles: ['admin'] },
+  { to: '/admin/door', labelKey: 'admin.nav.door', icon: QrCode, roles: ['admin'] },
   { to: '/admin/users', labelKey: 'admin.nav.users', icon: Users, roles: ['admin'] },
   { to: '/admin/staff', labelKey: 'admin.nav.staff', icon: UserCog, roles: ['admin'] },
 ]

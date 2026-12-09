@@ -1,12 +1,13 @@
 import type { User } from '@supabase/supabase-js'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Navigate, Outlet, useOutletContext } from 'react-router'
+import { Navigate, Outlet, useLocation, useOutletContext } from 'react-router'
 import { AuthLayout } from '@/components/AuthLayout'
 import { MfaChallenge } from '@/components/MfaChallenge'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { useAuth } from '@/lib/auth'
+import { rememberPendingCheckIn } from '@/lib/doorCheckIn'
 import { isProfileComplete, loadMyProfile, type MyProfile } from '@/lib/profile'
 import { supabase } from '@/lib/supabase'
 
@@ -23,6 +24,7 @@ export function RequireUser({ stage }: { stage: 'setup' | 'app' }) {
   const { t } = useTranslation()
   const { loading, session, staff, signOut, refresh } = useAuth()
   const qc = useQueryClient()
+  const location = useLocation()
   const user = session?.user
 
   const level = useQuery({
@@ -43,7 +45,11 @@ export function RequireUser({ stage }: { stage: 'setup' | 'app' }) {
   })
 
   if (loading) return <Splash />
-  if (!user) return <Navigate to="/login" replace />
+  if (!user) {
+    // A door QR opened while signed out: sign in first, the check-in continues afterwards
+    rememberPendingCheckIn(location.pathname + location.search)
+    return <Navigate to="/login" replace />
+  }
   if (staff) return <Navigate to="/admin" replace />
 
   if (level.isError || profile.isError) {

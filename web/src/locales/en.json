@@ -25,7 +25,8 @@
       "staff": "Staff and roles",
       "spaces": "Spaces",
       "overview": "Overview",
-      "users": "Users"
+      "users": "Users",
+      "door": "Door QR"
     },
     "menu": {
       "changePassword": "Change password"
@@ -519,6 +520,26 @@
           "error": "Could not save. Try again"
         }
       }
+    },
+    "door": {
+      "title": "Door QR",
+      "subtitle": "Sessions where attendees check in by scanning a QR code at the entrance.",
+      "how": "Open the door screen on a tablet or TV at the entrance. Attendees scan the QR with the scan button in their account, or with their phone camera. The code changes every 30 seconds, so a photo of it stops working.",
+      "selfOn": "Self check-in on",
+      "selfOff": "Desk check-in",
+      "open": "Open door screen",
+      "turnOn": "Turn on self check-in",
+      "turnOff": "Turn off",
+      "basicOnly": "Self check-in is only for sessions with the Basic identity check. This one checks photo or ID at the desk.",
+      "live": "Live now",
+      "startsAt": "Starts {{time}}",
+      "emptyTitle": "No sessions to show",
+      "emptyHelp": "Sessions that have not ended yet appear here.",
+      "loadError": "Could not load the sessions. Refresh and try again",
+      "saveError": "Could not save. Try again",
+      "onToast": "Self check-in is on",
+      "offToast": "Self check-in is off",
+      "session": "Session"
     }
   },
   "auth": {
@@ -546,10 +567,14 @@
         "error": "Could not create the account. Try again"
       }
     },
+    "forgot": {
+      "sent": "If this email has an account, a reset link is on its way. Check your inbox. If you signed up with your phone number only, contact the front desk."
+    },
     "login": {
       "title": "Sign in",
       "subtitle": "Welcome back",
       "noAccount": "New here?",
+      "forgot": "Forgot your password?",
       "error": {
         "invalid": "Wrong email or password",
         "unconfirmed": "Confirm your email first: open the link we sent you",
@@ -681,7 +706,8 @@
     "nav": {
       "label": "Main navigation",
       "home": "Home",
-      "profile": "Profile"
+      "profile": "Profile",
+      "scan": "Scan"
     },
     "org": {
       "title": "My organizations",
@@ -787,6 +813,57 @@
         "for_profit": "A business needs its commercial license and its chamber registration. The license is optional."
       },
       "docsLimit": "PDF or picture, up to 5 MB each."
+    },
+    "scan": {
+      "fab": "Scan to check in",
+      "short": "Scan",
+      "title": "Scan the door QR",
+      "help": "Point the camera at the QR code on the screen at the entrance.",
+      "starting": "Starting the camera…",
+      "denied": "The camera is blocked. Allow it in your browser settings, then try again.",
+      "noCamera": "No camera found on this device.",
+      "unsupported": "This browser cannot scan QR codes. Use your phone camera instead.",
+      "notDoor": "That is not a 360 Space check-in code.",
+      "retry": "Try again",
+      "close": "Close"
+    },
+    "checkin": {
+      "title": "Check-in",
+      "checking": "Checking your registration…",
+      "accepted": "You can enter",
+      "acceptedAt": "Checked in at {{time}}",
+      "rejected": "Not checked in",
+      "reason": {
+        "not_registered": "Not registered for this session",
+        "not_approved": "Your registration is not approved yet",
+        "wrong_session": "Wrong session",
+        "already_checked_in": "Already checked in at {{time}}",
+        "code_expired": "Code expired: scan again",
+        "session_not_open": "This session is not open for check-in"
+      },
+      "wrongSessionHelp": "The session you are registered for right now: {{name}}",
+      "invalidLink": "This check-in link is not valid. Scan the QR code at the door again.",
+      "error": "Could not reach the server. Check your connection and try again.",
+      "scanAgain": "Scan again",
+      "home": "Back to home"
     }
+  },
+  "door": {
+    "heading": "Check in with your phone",
+    "step": "Scan this code. Sign in first if you are asked to.",
+    "refreshIn": "New code in {{seconds}} s",
+    "checkedIn": "Checked in",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "offline": "No connection. The code on screen may stop working until it comes back.",
+    "retry": "Try again",
+    "back": "Back",
+    "loadError": "Could not load this session",
+    "notSelf": "This session is not set to self check-in.",
+    "ended": "This session has ended.",
+    "notFound": "Session not found.",
+    "forbidden": "You are not allowed to open the door screen.",
+    "mfa": "Finish the 2-step login to open the door screen.",
+    "scanTitle": "Door QR"
   }
 }

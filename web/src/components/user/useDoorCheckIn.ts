@@ -1,0 +1,22 @@
+import { useCallback, useState } from 'react'
+import type { CheckInState } from '@/components/user/CheckInResult'
+import { doorCheckIn } from '@/lib/doorCheckIn'
+
+// Asks the server whether the signed-in person may enter. Used by the scan dialog and by the link page.
+export function useDoorCheckIn() {
+  const [state, setState] = useState<CheckInState | null>(null)
+
+  const run = useCallback(async (sessionId: string, code: string) => {
+    setState({ status: 'checking' })
+    const res = await doorCheckIn(sessionId, code)
+    if (res.data) {
+      setState({ status: 'answer', answer: res.data })
+    } else {
+      // A bad request or an unknown session means the link itself is wrong; anything else is the connection
+      setState({ status: res.error === 'bad_request' || res.error === 'not_found' ? 'invalid' : 'error' })
+    }
+  }, [])
+
+  const reset = useCallback(() => setState(null), [])
+  return { state, run, reset, setState }
+}

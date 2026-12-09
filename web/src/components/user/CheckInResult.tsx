@@ -1,0 +1,100 @@
+import { CircleCheck, CircleX, Loader2, WifiOff } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { type CheckInAnswer } from '@/lib/doorCheckIn'
+import { locale } from '@/lib/format'
+import { cn } from '@/lib/utils'
+
+export type CheckInState =
+  | { status: 'checking' }
+  | { status: 'invalid' }
+  | { status: 'error' }
+  | { status: 'answer'; answer: CheckInAnswer }
+
+const time = (iso: string, language: string) =>
+  new Date(iso).toLocaleTimeString(locale(language), { hour: '2-digit', minute: '2-digit' })
+
+// The answer of a self check-in: green or red, always with an icon and words (never color alone)
+export function CheckInResult({
+  state,
+  onScanAgain,
+  onHome,
+  homeLabel,
+}: {
+  state: CheckInState
+  onScanAgain?: () => void
+  onHome?: () => void
+  homeLabel?: string
+}) {
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language
+
+  if (state.status === 'checking') {
+    return (
+      <Card>
+        <CardContent className="flex flex-col items-center gap-3 py-10 text-center" role="status">
+          <Loader2 className="size-8 animate-spin text-muted-foreground" aria-hidden />
+          <p className="text-muted-foreground">{t('user.checkin.checking')}</p>
+        </CardContent>
+      </Card>
+    )
+  }
+
+  let tone: 'ok' | 'bad' | 'warn' = 'bad'
+  let title = t('user.checkin.rejected')
+  let lines: string[] = []
+
+  if (state.status === 'answer') {
+    const a = state.answer
+    const sessionName = a.session.title
+    if (a.result === 'accepted') {
+      tone = 'ok'
+      title = t('user.checkin.accepted')
+      lines = [a.name, ...(sessionName ? [sessionName] : []), t('user.checkin.acceptedAt', { time: time(a.at, lang) })]
+    } else {
+      title = t(`user.checkin.reason.${a.reason}`, { time: a.at ? time(a.at, lang) : '' })
+      lines = [a.name, ...(sessionName ? [sessionName] : [])]
+      if (a.reason === 'wrong_session' && a.correct_session) {
+        lines.push(t('user.checkin.wrongSessionHelp', { name: a.correct_session.title ?? '' }))
+      }
+    }
+  } else {
+    tone = 'warn'
+    title = t(state.status === 'invalid' ? 'user.checkin.invalidLink' : 'user.checkin.error')
+  }
+
+  const Icon = tone === 'ok' ? CircleCheck : tone === 'warn' ? WifiOff : CircleX
+  return (
+    <Card className={cn('border-2', tone === 'ok' ? 'border-success' : tone === 'warn' ? 'border-warning' : 'border-destructive')}>
+      <CardContent className="flex flex-col items-center gap-4 py-8 text-center" role={tone === 'ok' ? 'status' : 'alert'}>
+        <span
+          className={cn(
+            'flex size-16 items-center justify-center rounded-full',
+            tone === 'ok' && 'bg-success text-success-foreground',
+            tone === 'warn' && 'bg-warning text-warning-foreground',
+            tone === 'bad' && 'bg-destructive text-white',
+          )}
+        >
+          <Icon className="size-9" aria-hidden />
+        </span>
+        <div className="space-y-1">
+          <h2 className="text-xl font-bold tracking-tight">{title}</h2>
+          {lines.map((line) => (
+            <p key={line} className="text-sm text-muted-foreground">
+              {line}
+            </p>
+          ))}
+        </div>
+        <div className="flex flex-wrap justify-center gap-2">
+          {tone !== 'ok' && onScanAgain && <Button onClick={onScanAgain}>{t('user.checkin.scanAgain')}</Button>}
+          {onHome && (
+            <Button variant="outline" onClick={onHome}>
+              {homeLabel ?? t('user.checkin.home')}
+            </Button>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  )
+}

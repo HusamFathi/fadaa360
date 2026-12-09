@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import type { ReactNode } from 'react'
 import { type Resolver, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -109,6 +109,11 @@ function EmailPasswordForm({ mode, onError, onSent }: FormProps) {
         error={errors.password?.message}
       >
         <Input id="password" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} dir="ltr" aria-invalid={!!errors.password} {...register('password')} />
+        {mode === 'login' && (
+          <Link to="/forgot-password" className="inline-block text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+            {t('auth.login.forgot')}
+          </Link>
+        )}
       </Field>
       {mode === 'signup' && (
         <Field id="confirm" label={t('admin.password.confirm')} error={errors.confirm?.message}>

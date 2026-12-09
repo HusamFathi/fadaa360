@@ -1,6 +1,7 @@
 import { LogOut } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Link, Outlet } from 'react-router'
+import { useEffect } from 'react'
+import { Link, Outlet, useNavigate } from 'react-router'
 import logo from '@/assets/tanmia360-logo.jpg'
 import { LangToggle } from '@/components/LangToggle'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -13,8 +14,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { ScanFab } from '@/components/user/ScanFab'
 import { BottomNav, NavRail } from '@/components/user/UserNav'
 import { useUser } from '@/components/user/RequireUser'
+import { takePendingCheckIn } from '@/lib/doorCheckIn'
 import { useAuth } from '@/lib/auth'
 import { initials } from '@/lib/format'
 
@@ -54,6 +57,14 @@ function AccountMenu({ side }: { side: 'top' | 'bottom' }) {
 export function UserLayout() {
   const { t } = useTranslation()
   const ctx = useUser()
+  const navigate = useNavigate()
+
+  // Someone scanned the door QR with the phone camera while signed out: after signing in (or up),
+  // the gate leaves the link here and we carry on to the check-in page
+  useEffect(() => {
+    const next = takePendingCheckIn()
+    if (next) navigate(next, { replace: true })
+  }, [navigate])
 
   return (
     <div className="min-h-svh bg-muted/40 md:flex">
@@ -63,6 +74,7 @@ export function UserLayout() {
             <img src={logo} alt="" className="size-11 rounded-xl" />
           </Link>
         }
+        action={<ScanFab variant="rail" />}
         bottom={
           <>
             <LangToggle />
@@ -92,6 +104,7 @@ export function UserLayout() {
         <footer className="hidden py-6 text-center text-xs text-muted-foreground md:block">{t('auth.footer')}</footer>
       </div>
 
+      <ScanFab variant="fab" />
       <BottomNav />
     </div>
   )

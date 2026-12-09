@@ -11,8 +11,10 @@ import { supabase } from '@/lib/supabase'
 type State = 'checking' | 'ready' | 'invalid'
 
 // Step 2 of a reset: the email link lands here with a short-lived recovery session
-export default function ResetPassword() {
+// `area` decides where to go after: staff sign-in (default) or the normal sign-in
+export default function ResetPassword({ area = 'admin' }: { area?: 'admin' | 'user' }) {
   const { t } = useTranslation()
+  const base = area === 'user' ? '' : '/admin'
   const navigate = useNavigate()
   const [state, setState] = useState<State>('checking')
 
@@ -37,7 +39,7 @@ export default function ResetPassword() {
       return error.code === 'same_password' ? 'admin.password.error.same' : 'admin.password.error.generic'
     }
     await supabase.auth.signOut()
-    navigate('/admin/login', { replace: true, state: { notice: 'passwordReset' } })
+    navigate(`${base}/login`, { replace: true, state: { notice: 'passwordReset' } })
     return null
   }
 
@@ -56,7 +58,7 @@ export default function ResetPassword() {
                 <AlertDescription>{t('admin.reset.invalid')}</AlertDescription>
               </Alert>
               <Button asChild variant="outline" className="w-full">
-                <Link to="/admin/forgot-password">{t('admin.reset.askAgain')}</Link>
+                <Link to={`${base}/forgot-password`}>{t('admin.reset.askAgain')}</Link>
               </Button>
             </div>
           )}

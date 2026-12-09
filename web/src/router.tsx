@@ -3,14 +3,17 @@ import { AdminLayout, type RouteHandle } from '@/components/admin/AdminLayout'
 import { RequireStaff } from '@/components/RequireStaff'
 import { RequireUser } from '@/components/user/RequireUser'
 import { UserLayout } from '@/components/user/UserLayout'
+import DoorScreen from '@/pages/DoorScreen'
 import Landing from '@/pages/Landing'
 import Login from '@/pages/Login'
 import Setup from '@/pages/Setup'
 import Signup from '@/pages/Signup'
+import UserCheckIn from '@/pages/UserCheckIn'
 import UserHome from '@/pages/UserHome'
 import UserOrgNew from '@/pages/UserOrgNew'
 import UserOrgs from '@/pages/UserOrgs'
 import UserProfile from '@/pages/UserProfile'
+import AdminDoor from '@/pages/admin/AdminDoor'
 import AdminHome from '@/pages/admin/AdminHome'
 import AdminLogin from '@/pages/admin/AdminLogin'
 import AdminMfa from '@/pages/admin/AdminMfa'
@@ -28,6 +31,9 @@ const spacesHandle: RouteHandle = {
 const usersHandle: RouteHandle = {
   crumbs: [{ key: 'admin.nav.overview', to: '/admin' }, { key: 'admin.nav.users' }],
 }
+const doorHandle: RouteHandle = {
+  crumbs: [{ key: 'admin.nav.overview', to: '/admin' }, { key: 'admin.nav.door' }],
+}
 const staffHandle: RouteHandle = {
   crumbs: [{ key: 'admin.nav.overview', to: '/admin' }, { key: 'admin.nav.staff' }],
 }
@@ -36,6 +42,9 @@ export const router = createBrowserRouter([
   { path: '/', Component: Landing },
   { path: '/signup', Component: Signup },
   { path: '/login', Component: Login },
+  // Reset a forgotten password (normal users). Staff have their own pair under /admin.
+  { path: '/forgot-password', element: <ForgotPassword area="user" /> },
+  { path: '/reset-password', element: <ResetPassword area="user" /> },
   { path: '/account', element: <Navigate to="/app" replace /> },
   {
     // Step 2 of sign-up: name, phone, optional details, consent
@@ -50,6 +59,7 @@ export const router = createBrowserRouter([
         Component: UserLayout,
         children: [
           { path: '/app', Component: UserHome },
+          { path: '/app/check-in', Component: UserCheckIn },
           { path: '/app/profile', Component: UserProfile },
           { path: '/app/profile/org', Component: UserOrgs },
           { path: '/app/profile/org/new', Component: UserOrgNew },
@@ -71,6 +81,11 @@ export const router = createBrowserRouter([
     children: [{ path: '/admin/change-password', Component: ChangePassword }],
   },
   {
+    // The door screen (P13): full screen, no menu. For the person who stands at the entrance.
+    element: <RequireStaff roles={['admin', 'receptionist']} />,
+    children: [{ path: '/door/:sessionId', Component: DoorScreen }],
+  },
+  {
     // Everything inside the admin frame
     element: <RequireStaff />,
     children: [
@@ -82,6 +97,7 @@ export const router = createBrowserRouter([
             element: <RequireStaff roles={['admin']} />,
             children: [
               { path: '/admin/spaces', Component: AdminSpaces, handle: spacesHandle },
+              { path: '/admin/door', Component: AdminDoor, handle: doorHandle },
               { path: '/admin/users', Component: AdminUsers, handle: usersHandle },
               { path: '/admin/staff', Component: AdminStaff, handle: staffHandle },
             ],

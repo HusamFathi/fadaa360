@@ -27,8 +27,8 @@ Status: `DB ready` = tables, constraints and RLS exist · `TODO` = not written y
 | F8 | `import_list` | DB function | Coordinator | TODO |
 | E1 | `send-pass-email` | Edge Function | After approval | TODO |
 | E2 | `payment-webhook` | Edge Function | Payment gateway | TODO |
-| E3 | `door-code` | Edge Function | Door screen | TODO |
-| E4 | `door-check-in` | Edge Function | Attendee | TODO |
+| E3 | `door-code` | Edge Function | Door screen | Written, not deployed |
+| E4 | `door-check-in` | Edge Function | Attendee | Written, not deployed |
 | J1 | `release_expired_holds` | Cron job | pg_cron, every 5 min | Function ready, not scheduled |
 | J2 | `purge_expired_photos` | Cron job | pg_cron, nightly | Function ready, not scheduled |
 
@@ -137,14 +137,26 @@ Each runs in one transaction, so the rules cannot be broken by two people acting
 - **Caller:** the payment gateway. Verifies the signature, marks the payment `paid`, approves the booking.
 - **Decide:** which Libyan payment gateway? The contract is still to confirm.
 
-### E3. `door-code`
-- **Caller:** the door screen, every 30 seconds. Returns a signed code for the session, valid for 60 seconds.
-- **Open:** who may open the door screen: coordinator and receptionist logged in?
+### E3. `door-code`  (`supabase/functions/door-code`)
+- **Caller:** the door screen (`/door/:sessionId`), again each time the code expires (every 30 seconds). Returns `{ code, expires_in_ms }`.
+- **Who:** admins (after the 2-step login) and receptionists. Anyone else gets `forbidden`.
+- **Refuses** a session that is not set to `self_scan` (`not_self_scan`) or has ended (`session_ended`).
+- **The code** is stateless: `<slot>.<HMAC>` where slot = `floor(now / 30 s)` and the HMAC covers session id + slot (`supabase/functions/_shared/doorCode.ts`). Nothing is stored. A code is accepted while its slot is the current or the previous one, so 30 to 60 seconds, and only for its own session.
+- **Secret:** the Edge Function secret `DOOR_CODE_SECRET`. If it is not set, the service role key is used, so it works with no setup.
 
-### E4. `door-check-in`
-- **Caller:** the attendee after scanning the door QR.
-- **Does:** checks the code is fresh, the session is open, the registration is approved and not checked in. Saves the attempt in `check_in_attempts`. If accepted, adds the `check_ins` row with method `self_scan`.
-- **Note:** runs with the service key, because attendees cannot write `check_in_attempts` or `check_ins` directly.
+### E4. `door-check-in`  (`supabase/functions/door-check-in`)
+- **Caller:** the attendee after scanning the door QR (scan button in the app, or the phone camera opening `/app/check-in?s=<session>&c=<code>`).
+- **Input:** `{ session_id, code }`. **Answer:** HTTP 200 with `{ result: "accepted" | "rejected", reason?, name, at?, session }`; `wrong_session` also returns `correct_session`.
+- **Accepts only if all hold,** checked in this order, first failure wins: code fresh and for this session (else `code_expired`) · session is `self_scan` and open now (else `session_not_open`) · the person has a registration for it (else `not_registered`, or `wrong_session` if they are approved for another session open now) · it is `approved` (else `not_approved`) · no check-in yet (else `already_checked_in` with the first time).
+- **Open window:** from 30 minutes before the session starts until it ends (`OPEN_BEFORE_MS` in `_shared/doorCode.ts`).
+- **Saves** every try in `check_in_attempts` with the reason. If accepted, adds `check_ins` with method `self_scan` (identity check `basic`). Two scans at the same moment: the unique key on `registration_id` lets one win, the other gets `already_checked_in`.
+- **Note:** runs with the service key, because attendees cannot write `check_in_attempts` or `check_ins` directly. A suspended or deleted profile gets `forbidden`.
+
+### Screens that use them
+- **Admin → Door QR** (`/admin/door`, admin only): lists sessions that have not ended, a switch turns self check-in on or off per session (Photo and ID sessions cannot, the database refuses), and a button opens the door screen in a new tab.
+- **Door screen** (`/door/:sessionId`, admin and receptionist, no menu): the QR, a countdown to the next code, how many are checked in (refreshes every 10 s), "Copy link". If the connection drops it keeps the last code and says so.
+- **Attendee app:** a floating **Scan** button above the bottom bar on phones, and a button at the top of the navigation rail on larger screens. It opens the camera (native `BarcodeDetector`, or the `barcode-detector` ponyfill where it is missing), reads the QR, calls `door-check-in` and shows a green or red result with an icon and a sentence. Opening the same link with the phone camera does the same on `/app/check-in`; if the person is signed out, the link is kept through sign-in.
+- Not applied or deployed yet (see `CLAUDE.md`): deploy with `supabase functions deploy door-code door-check-in`.
 
 ---
 
@@ -171,6 +183,6 @@ select cron.schedule('purge-expired-photos', '0 3 * * *', 'select private.purge_
 2. F3 `register` → F4 `approve_registration` → E1 `send-pass-email`
 3. F5 `check_in` → F6 `search_attendees` → F7 `add_walk_in`
 4. F8 `import_list`
-5. E3 `door-code` → E4 `door-check-in`
+5. E3 `door-code` → E4 `door-check-in` (written, waiting to deploy)
 6. F1 / F2 / E2 (bookings and payments)
 7. J1 / J2 and A2
