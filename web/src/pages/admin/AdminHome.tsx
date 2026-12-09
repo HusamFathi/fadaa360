@@ -116,6 +116,7 @@ function Overview({ name }: { name: string }) {
         <KpiCard
           loading={!o}
           icon={Building2}
+          to="/admin/organizations"
           label={t('admin.overview.orgs')}
           value={o && num(o.orgs.total)}
           hint={o && t('admin.overview.orgsHint', { pending: num(o.orgs.pending), verified: num(o.orgs.verified) })}
@@ -318,7 +319,7 @@ function Overview({ name }: { name: string }) {
 // Only things that need a person to act. A link is added only when its page exists.
 function attentionItems(o: Overview) {
   const items: { key: string; count: number; to?: string }[] = []
-  if (o.orgs.pending > 0) items.push({ key: 'orgs', count: o.orgs.pending })
+  if (o.orgs.pending > 0) items.push({ key: 'orgs', count: o.orgs.pending, to: '/admin/organizations?tab=pending' })
   if (o.bookings.pending_approval > 0) items.push({ key: 'bookings', count: o.bookings.pending_approval })
   if (o.programs.pending_registrations > 0) items.push({ key: 'registrations', count: o.programs.pending_registrations })
   if (o.attention.spaces_off_with_bookings > 0) {

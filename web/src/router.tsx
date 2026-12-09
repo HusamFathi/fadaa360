@@ -18,6 +18,7 @@ import AdminDoor from '@/pages/admin/AdminDoor'
 import AdminHome from '@/pages/admin/AdminHome'
 import AdminLogin from '@/pages/admin/AdminLogin'
 import AdminMfa from '@/pages/admin/AdminMfa'
+import AdminOrganizations from '@/pages/admin/AdminOrganizations'
 import AdminSpaces from '@/pages/admin/AdminSpaces'
 import AdminStaff from '@/pages/admin/AdminStaff'
 import AdminUsers from '@/pages/admin/AdminUsers'
@@ -31,6 +32,9 @@ const spacesHandle: RouteHandle = {
 }
 const usersHandle: RouteHandle = {
   crumbs: [{ key: 'admin.nav.overview', to: '/admin' }, { key: 'admin.nav.users' }],
+}
+const orgsHandle: RouteHandle = {
+  crumbs: [{ key: 'admin.nav.overview', to: '/admin' }, { key: 'admin.nav.organizations' }],
 }
 const doorHandle: RouteHandle = {
   crumbs: [{ key: 'admin.nav.overview', to: '/admin' }, { key: 'admin.nav.door' }],
@@ -100,6 +104,7 @@ export const router = createBrowserRouter([
           {
             element: <RequireStaff roles={['admin']} />,
             children: [
+              { path: '/admin/organizations', Component: AdminOrganizations, handle: orgsHandle },
               { path: '/admin/spaces', Component: AdminSpaces, handle: spacesHandle },
               { path: '/admin/door', Component: AdminDoor, handle: doorHandle },
               { path: '/admin/attendance', Component: AdminAttendance, handle: attendanceHandle },

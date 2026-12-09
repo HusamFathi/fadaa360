@@ -77,6 +77,8 @@ export type MyOrg = {
   org_type: OrgType | null
   industry: string | null
   city: string | null
+  // Why the 360 team did not approve it (only when rejected)
+  rejection_reason: string | null
   // Which of the three papers are attached
   docs: Record<DocSlot, boolean>
 }
@@ -90,6 +92,7 @@ type OrgRow = {
   org_type: OrgType | null
   industry: string | null
   city: string | null
+  rejection_reason: string | null
   license_path: string | null
   commercial_license_path: string | null
   chamber_registration_path: string | null
@@ -101,7 +104,7 @@ export async function listMyOrgs(profileId: string): Promise<MyOrg[]> {
   const { data, error } = await supabase
     .from('organizations')
     .select(
-      'id, name, status, created_by, created_at, org_type, industry, city, license_path, commercial_license_path, chamber_registration_path, org_members(profile_id, role, status)',
+      'id, name, status, created_by, created_at, org_type, industry, city, rejection_reason, license_path, commercial_license_path, chamber_registration_path, org_members(profile_id, role, status)',
     )
     .order('created_at', { ascending: false })
   if (error) throw error
@@ -117,6 +120,7 @@ export async function listMyOrgs(profileId: string): Promise<MyOrg[]> {
       org_type: o.org_type,
       industry: o.industry,
       city: o.city,
+      rejection_reason: o.rejection_reason,
       docs: {
         license: !!o.license_path,
         commercial_license: !!o.commercial_license_path,

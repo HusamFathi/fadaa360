@@ -27,13 +27,91 @@
       "overview": "Overview",
       "users": "Users",
       "door": "Door QR",
-      "attendance": "Attendance"
+      "attendance": "Attendance",
+      "organizations": "Organizations"
     },
     "menu": {
       "changePassword": "Change password"
     },
     "home": {
       "welcome": "Welcome, {{name}}"
+    },
+    "orgs": {
+      "title": "Organizations",
+      "subtitle": "Organizations that asked to book rooms. Only a verified organization can book.",
+      "tabs": {
+        "pending": "Waiting",
+        "verified": "Verified",
+        "rejected": "Not approved"
+      },
+      "search": "Search by name",
+      "searchPlaceholder": "Organization name",
+      "name": "Organization",
+      "type": "Type",
+      "industry": "Industry",
+      "submittedBy": "Submitted by",
+      "members": "Members",
+      "submitted": "Submitted",
+      "review": "Review",
+      "view": "View",
+      "approve": "Accept",
+      "reject": "Reject",
+      "count": "{{formatted}} organizations",
+      "noMatch": "No organization matches",
+      "noMatchHelp": "Try another name.",
+      "empty": {
+        "pending": "No organization is waiting",
+        "verified": "No verified organization yet",
+        "rejected": "No rejected organization"
+      },
+      "emptyHelp": {
+        "pending": "New organizations appear here when someone adds one from their account.",
+        "verified": "Organizations you accept appear here.",
+        "rejected": "Organizations you reject appear here."
+      },
+      "sheet": {
+        "submittedOn": "Submitted {{date}}",
+        "location": "Location",
+        "website": "Website",
+        "phone": "Contact mobile",
+        "email": "Contact email",
+        "documents": "Documents",
+        "noDocuments": "No document was attached.",
+        "missing": "Missing: {{docs}}",
+        "noMembers": "No members.",
+        "invited": "Invited",
+        "decision": "Decision",
+        "decisionHelp": "Check the details and the documents, then accept or reject. A verified organization can book rooms.",
+        "decidedBy": {
+          "verified": "Accepted by {{name}} on {{date}}.",
+          "rejected": "Rejected by {{name}} on {{date}}."
+        },
+        "reason": "Reason given to the organization",
+        "noReason": "No reason was recorded."
+      },
+      "confirmApprove": {
+        "title": "Accept {{name}}?",
+        "help": "The organization becomes verified and its members can book rooms for it."
+      },
+      "rejectDialog": {
+        "title": "Reject {{name}}?",
+        "help": "The owner will see the reason you write. They will not be able to book rooms for this organization.",
+        "reasonLabel": "Reason",
+        "reasonPlaceholder": "For example: the license is not readable. Please add a clear copy."
+      },
+      "done": {
+        "approve": "{{name}} is now verified.",
+        "reject": "{{name}} was rejected."
+      },
+      "error": {
+        "load": "Could not load the organizations. Try again.",
+        "forbidden": "Only an admin who finished the 2-step login can do this.",
+        "not_found": "This organization no longer exists.",
+        "not_pending": "This organization was already reviewed. Refresh the page.",
+        "reason_required": "Write the reason for rejecting.",
+        "document": "Could not open the document. Try again.",
+        "unknown": "Something went wrong. Try again."
+      }
     },
     "roles": {
       "admin": "Admin",
@@ -788,6 +866,8 @@
       "step2": "The 360 team verifies it",
       "step3": "Book rooms for your events",
       "pendingHelp": "Waiting for the 360 team to verify it. You can book rooms once it is verified.",
+      "rejectedHelp": "The 360 team did not approve this organization, so you cannot book rooms for it.",
+      "rejectionReason": "Reason from the 360 team",
       "role": {
         "owner": "Owner",
         "member": "Member"

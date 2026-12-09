@@ -119,6 +119,17 @@ export default function UserOrgs() {
                   ))}
                 </div>
                 {o.status === 'pending' && <ItemDescription>{t('user.org.pendingHelp')}</ItemDescription>}
+                {o.status === 'rejected' && (
+                  <div className="space-y-1 pt-1 text-sm">
+                    <p className="text-muted-foreground">{t('user.org.rejectedHelp')}</p>
+                    {o.rejection_reason && (
+                      <p className="rounded-lg border border-destructive/30 bg-destructive/5 p-2">
+                        <span className="block text-xs text-muted-foreground">{t('user.org.rejectionReason')}</span>
+                        {o.rejection_reason}
+                      </p>
+                    )}
+                  </div>
+                )}
               </ItemContent>
               <ItemActions>
                 <Badge variant={STATUS_VARIANT[o.status]}>{t(`user.org.status.${o.status}`)}</Badge>
