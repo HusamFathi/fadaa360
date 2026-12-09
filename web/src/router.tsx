@@ -13,6 +13,7 @@ import UserHome from '@/pages/UserHome'
 import UserOrgNew from '@/pages/UserOrgNew'
 import UserOrgs from '@/pages/UserOrgs'
 import UserProfile from '@/pages/UserProfile'
+import UserSpace from '@/pages/UserSpace'
 import AdminAttendance from '@/pages/admin/AdminAttendance'
 import AdminDoor from '@/pages/admin/AdminDoor'
 import AdminHome from '@/pages/admin/AdminHome'
@@ -67,6 +68,7 @@ export const router = createBrowserRouter([
         Component: UserLayout,
         children: [
           { path: '/app', Component: UserHome },
+          { path: '/app/spaces/:id', Component: UserSpace },
           { path: '/app/check-in', Component: UserCheckIn },
           { path: '/app/profile', Component: UserProfile },
           { path: '/app/profile/org', Component: UserOrgs },

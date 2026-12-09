@@ -838,6 +838,7 @@
       "profile": "My details",
       "profileHelp": "What the front desk sees about you.",
       "memberSince": "Member since",
+      "manage": "Manage",
       "loadError": "Could not load this. Refresh and try again"
     },
     "nav": {
@@ -952,6 +953,49 @@
         "for_profit": "A business needs its commercial license and its chamber registration. The license is optional."
       },
       "docsLimit": "PDF or picture, up to 5 MB each."
+    },
+    "spaces": {
+      "popular": "Most popular",
+      "popularHelp": "The spaces people book the most.",
+      "all": "Available spaces",
+      "allHelp": "Pick a space, then choose your chair by the hour, the day or the month.",
+      "empty": "No space is open for booking yet",
+      "emptyHelp": "Spaces appear here when the 360 team switches them on.",
+      "seats": "Seats: {{formatted}}",
+      "from": "From",
+      "noPrice": "Price not set yet",
+      "unit": {
+        "hour": "hour",
+        "day": "day",
+        "month": "month"
+      },
+      "back": "All spaces",
+      "notFound": "This space is not available",
+      "notFoundHelp": "It may have been switched off. Go back and pick another one.",
+      "includes": "Included",
+      "pick": {
+        "title": "Pick your chair",
+        "help": "You get one {{seat}} in this space. The desk gives you a free one when you arrive.",
+        "by": {
+          "hour": "By the hour",
+          "day": "By the day",
+          "month": "By the month"
+        },
+        "date": "Date",
+        "startDate": "Start date",
+        "startTime": "Start time",
+        "hours": "Number of hours",
+        "days": "Number of days",
+        "months": "Number of months",
+        "noSlots": "No hours are left on this date. Choose another date.",
+        "when": "When",
+        "seat": "Your seat",
+        "left": "{{formatted}} in the space",
+        "price": "Price",
+        "total": "Total",
+        "soon": "Booking opens soon",
+        "soonHelp": "When booking opens, you will get an invoice with a number. Take the number to the desk and pay in cash or by bank transfer."
+      }
     },
     "scan": {
       "fab": "Scan to check in",

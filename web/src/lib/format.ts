@@ -21,6 +21,11 @@ export function formatNumber(n: number, language: string) {
   return n.toLocaleString(locale(language))
 }
 
+// An amount in LYD: up to 3 decimals (a dinar has 1,000 dirhams), no trailing zeros
+export function formatMoney(n: number, language: string) {
+  return n.toLocaleString(locale(language), { minimumFractionDigits: 0, maximumFractionDigits: 3 })
+}
+
 export function initials(name: string) {
   return name
     .trim()
