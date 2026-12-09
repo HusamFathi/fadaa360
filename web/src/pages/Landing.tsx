@@ -71,7 +71,7 @@ export default function Landing() {
         </section>
       </main>
 
-      <footer className="container mx-auto px-4 py-6 text-center text-sm text-muted-foreground">
+      <footer className="container mx-auto px-4 pb-24 pt-6 text-center text-sm text-muted-foreground md:pb-6">
         {t('landing.footer', { year: YEAR })}
       </footer>
 

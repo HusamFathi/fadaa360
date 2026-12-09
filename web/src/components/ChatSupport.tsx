@@ -1,5 +1,6 @@
 import { MessageCircle, SendHorizontal, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -19,6 +20,8 @@ export function ChatSupport() {
   const [text, setText] = useState('')
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<ChatError | null>(null)
+  // The last answer came from the quick answers, not from the AI assistant
+  const [quick, setQuick] = useState(false)
   const endRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -38,21 +41,31 @@ export function ChatSupport() {
     const result = await askChat(next, i18n.language.startsWith('en') ? 'en' : 'ar')
     setPending(false)
     if (result.error) setError(result.error)
-    else setTurns([...next, { role: 'assistant', content: result.reply }])
+    else {
+      setTurns([...next, { role: 'assistant', content: result.reply }])
+      setQuick(result.source === 'faq')
+    }
     inputRef.current?.focus()
   }
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          size="icon"
-          className="fixed bottom-4 end-4 z-40 size-14 rounded-full shadow-lg [&_svg]:size-6"
-          aria-label={t(open ? 'landing.chat.close' : 'landing.chat.open')}
-        >
-          {open ? <X /> : <MessageCircle />}
-        </Button>
-      </PopoverTrigger>
+      {/* The button lives directly in <body>, so nothing in the page can move it or hide it, and it is
+          always in the same place on screen, whatever the scroll position. transform-gpu keeps it painted
+          while the page scrolls (some phone browsers hide fixed elements until scrolling stops). The bottom
+          gap clears the phone's home bar and bottom toolbar. */}
+      {createPortal(
+        <PopoverTrigger asChild>
+          <Button
+            size="icon"
+            className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] end-5 z-50 size-14 transform-gpu rounded-full shadow-lg [&_svg]:size-6"
+            aria-label={t(open ? 'landing.chat.close' : 'landing.chat.open')}
+          >
+            {open ? <X /> : <MessageCircle />}
+          </Button>
+        </PopoverTrigger>,
+        document.body,
+      )}
 
       <PopoverContent
         side="top"
@@ -154,7 +167,7 @@ export function ChatSupport() {
               <SendHorizontal className="rtl:rotate-180" />
             </Button>
           </div>
-          <p className="text-xs text-muted-foreground">{t('landing.chat.disclaimer')}</p>
+          <p className="text-xs text-muted-foreground">{t(quick ? 'landing.chat.disclaimerFaq' : 'landing.chat.disclaimer')}</p>
         </form>
       </PopoverContent>
     </Popover>
