@@ -2,6 +2,7 @@ import {
   Building2,
   ClipboardCheck,
   DoorOpen,
+  HandCoins,
   LayoutDashboard,
   type LucideIcon,
   QrCode,
@@ -23,6 +24,7 @@ export type NavItem = {
 // Only pages that exist. New pages are added here as we build them.
 export const NAV_ITEMS: NavItem[] = [
   { to: '/admin', labelKey: 'admin.nav.overview', icon: LayoutDashboard, end: true },
+  { to: '/admin/desk', labelKey: 'admin.nav.desk', icon: HandCoins },
   { to: '/admin/organizations', labelKey: 'admin.nav.organizations', icon: Building2, roles: ['admin'] },
   { to: '/admin/spaces', labelKey: 'admin.nav.spaces', icon: DoorOpen, roles: ['admin'] },
   { to: '/admin/door', labelKey: 'admin.nav.door', icon: QrCode, roles: ['admin'] },

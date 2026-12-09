@@ -28,7 +28,8 @@
       "users": "Users",
       "door": "Door QR",
       "attendance": "Attendance",
-      "organizations": "Organizations"
+      "organizations": "Organizations",
+      "desk": "Desk payments"
     },
     "menu": {
       "changePassword": "Change password"
@@ -600,6 +601,46 @@
           "duplicate": "Another person already has this phone with this name, or this email",
           "error": "Could not save. Try again"
         }
+      }
+    },
+    "desk": {
+      "title": "Desk payments",
+      "subtitle": "Find a seat booking by its invoice number, take the money and mark it paid.",
+      "findTitle": "Find an invoice",
+      "findHelp": "Ask the person for the invoice number from their \"My bookings\" page. Letters and digits only, spaces do not matter.",
+      "find": "Find",
+      "person": "Person",
+      "length": "Booked for",
+      "amount": "Amount to take",
+      "period": {
+        "hour": "hour",
+        "day": "day",
+        "month": "month"
+      },
+      "howPaid": "How did the person pay?",
+      "method": {
+        "cash": "Cash",
+        "transfer": "Bank transfer"
+      },
+      "markPaid": "Mark as paid",
+      "confirmTitle": "Mark this invoice as paid?",
+      "confirmHelp": "You received {{amount}} ({{method}}). The seat booking is confirmed and this cannot be undone here.",
+      "paidToast": "Paid. The seat booking is confirmed.",
+      "expiredHelp": "The 24 hours to pay have passed. You can still mark it paid if a seat is still free for that time.",
+      "cancelledHelp": "This invoice was cancelled by the person. It cannot be paid. Ask them to book again.",
+      "recentTitle": "Latest invoices",
+      "tabWaiting": "Waiting",
+      "tabPaid": "Paid",
+      "emptyTitle": "Nothing here yet",
+      "emptyHelp": "Invoices appear here as people book seats.",
+      "errors": {
+        "forbidden": "Only the 360 team can mark invoices as paid.",
+        "not_found": "No invoice with this number. Check it with the person.",
+        "already_paid": "This invoice is already marked as paid.",
+        "cancelled": "This invoice was cancelled.",
+        "no_seats": "The time to pay ran out and the seats are now taken. Ask the person to book again.",
+        "invalid_method": "Choose cash or bank transfer.",
+        "unknown": "Something went wrong. Try again."
       }
     },
     "door": {
