@@ -9,6 +9,8 @@ import Login from '@/pages/Login'
 import Setup from '@/pages/Setup'
 import Signup from '@/pages/Signup'
 import UserBookings from '@/pages/UserBookings'
+import UserRoom from '@/pages/UserRoom'
+import UserRooms from '@/pages/UserRooms'
 import UserCheckIn from '@/pages/UserCheckIn'
 import UserHome from '@/pages/UserHome'
 import UserOrgNew from '@/pages/UserOrgNew'
@@ -75,6 +77,8 @@ export const router = createBrowserRouter([
           { path: '/app', Component: UserHome },
           { path: '/app/spaces/:id', Component: UserSpace },
           { path: '/app/bookings', Component: UserBookings },
+          { path: '/app/rooms', Component: UserRooms },
+          { path: '/app/rooms/:id', Component: UserRoom },
           { path: '/app/check-in', Component: UserCheckIn },
           { path: '/app/profile', Component: UserProfile },
           { path: '/app/profile/org', Component: UserOrgs },

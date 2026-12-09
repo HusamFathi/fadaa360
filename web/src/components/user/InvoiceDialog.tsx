@@ -12,8 +12,18 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { formatDateTime, formatMoney } from '@/lib/format'
-import { formatInvoiceNo, type SeatInvoice } from '@/lib/seatBookings'
+import { formatDateTime, formatMoney, formatNumber } from '@/lib/format'
+import { formatInvoiceNo } from '@/lib/seatBookings'
+
+// What the dialog needs from either kind of invoice. A seat has a time range; a room request has a number of days.
+export type InvoiceInfo = {
+  invoice_no: string
+  total: number
+  hold_expires_at: string
+  starts_at?: string
+  ends_at?: string
+  days?: number
+}
 
 // Shown right after booking: the invoice number the person takes to the desk
 export function InvoiceDialog({
@@ -21,7 +31,7 @@ export function InvoiceDialog({
   spaceName,
   onClose,
 }: {
-  invoice: SeatInvoice | null
+  invoice: InvoiceInfo | null
   spaceName: string
   onClose: () => void
 }) {
@@ -70,12 +80,22 @@ export function InvoiceDialog({
                   <dt className="text-muted-foreground">{t('user.bookings.space')}</dt>
                   <dd className="text-end">{spaceName}</dd>
                 </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-muted-foreground">{t('user.spaces.pick.when')}</dt>
-                  <dd className="text-end">
-                    {formatDateTime(invoice.starts_at, lang)} → {formatDateTime(invoice.ends_at, lang)}
-                  </dd>
-                </div>
+                {invoice.days !== undefined ? (
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-muted-foreground">{t('user.rooms.daysLabel')}</dt>
+                    <dd className="text-end">{t('user.rooms.daysCount', { formatted: formatNumber(invoice.days, lang) })}</dd>
+                  </div>
+                ) : (
+                  invoice.starts_at &&
+                  invoice.ends_at && (
+                    <div className="flex justify-between gap-4">
+                      <dt className="text-muted-foreground">{t('user.spaces.pick.when')}</dt>
+                      <dd className="text-end">
+                        {formatDateTime(invoice.starts_at, lang)} → {formatDateTime(invoice.ends_at, lang)}
+                      </dd>
+                    </div>
+                  )
+                )}
                 <div className="flex justify-between gap-4 text-base font-semibold">
                   <dt>{t('user.spaces.pick.total')}</dt>
                   <dd className="tabular-nums">

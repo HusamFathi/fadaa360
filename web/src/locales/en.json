@@ -641,7 +641,8 @@
         "no_seats": "The time to pay ran out and the seats are now taken. Ask the person to book again.",
         "invalid_method": "Choose cash or bank transfer.",
         "unknown": "Something went wrong. Try again."
-      }
+      },
+      "org": "Organization"
     },
     "door": {
       "title": "Door QR",
@@ -1030,7 +1031,9 @@
       "method": {
         "cash": "in cash",
         "transfer": "by bank transfer"
-      }
+      },
+      "roomsTitle": "Room bookings",
+      "seatsTitle": "Seat bookings"
     },
     "spaces": {
       "popular": "Most popular",
@@ -1164,6 +1167,49 @@
     "viewAs": {
       "banner": "You are viewing the app as an attendee.",
       "back": "Back to admin"
+    },
+    "rooms": {
+      "title": "Rooms for organizations",
+      "subtitle": "Book a room or a meeting room for your organization, day by day, for the hours you need.",
+      "empty": "No rooms are open for booking yet.",
+      "capacity": "{{formatted}} people",
+      "priceRule": "Price: hours × the hourly price, never more than the full-day price. Minimum hours per day: {{min}}.",
+      "back": "All rooms",
+      "notFoundTitle": "Room not found",
+      "notFoundHelp": "This room is not available any more.",
+      "bookTitle": "Book this room",
+      "bookHelp": "Pick the days, then the hours of each day. You get an invoice number to pay at the desk.",
+      "needOrg": "Only a verified organization can book rooms.",
+      "goToOrg": "Go to my organizations",
+      "org": "Organization",
+      "pickDays": "Days",
+      "hoursPerDay": "Hours of each day",
+      "sameForAll": "Same hours for all days",
+      "from": "From",
+      "to": "To",
+      "total": "Total",
+      "totalFor": "Total for {{formatted}} day(s)",
+      "book": "Book and get invoice",
+      "booking": "Booking…",
+      "pickFirst": "Pick at least one day",
+      "bookRoom": "Book a room",
+      "daysLabel": "Days",
+      "daysCount": "{{formatted}} day(s)",
+      "errors": {
+        "space_not_found": "This room is not available any more.",
+        "not_for_orgs": "This room is not for organizations.",
+        "not_member": "You are not a member of this organization.",
+        "org_not_verified": "This organization is not verified yet.",
+        "invalid_days": "Check the days and hours you chose.",
+        "duplicate_day": "The same day is chosen twice.",
+        "too_short": "This day is shorter than the minimum hours.",
+        "outside_hours": "These hours are outside the opening hours.",
+        "in_the_past": "This time has already passed.",
+        "no_price": "This room has no price yet.",
+        "taken": "The room is already booked at these hours. Choose other hours.",
+        "not_signed_in": "Sign in again to book.",
+        "unknown": "Could not book. Check your connection and try again."
+      }
     }
   },
   "door": {

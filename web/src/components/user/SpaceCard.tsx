@@ -12,7 +12,7 @@ import { floorKey, imageUrl } from '@/lib/spaces'
 import { cn } from '@/lib/utils'
 
 // The picture of a space; a soft block with an icon when the 360 team has not added one yet
-export function SpaceCover({ space, className }: { space: SharedSpace; className?: string }) {
+export function SpaceCover({ space, className }: { space: { images: string[] }; className?: string }) {
   const cover = space.images[0]
   return cover ? (
     <img src={imageUrl(cover)} alt="" loading="lazy" className={cn('size-full object-cover', className)} />

@@ -20,18 +20,13 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useUser } from '@/components/user/RequireUser'
-import { formatDateTime, formatMoney } from '@/lib/format'
-import {
-  cancelSeat,
-  formatInvoiceNo,
-  isExpired,
-  listMySeatBookings,
-  type MySeatBooking,
-} from '@/lib/seatBookings'
+import { formatDate, formatDateTime, formatMoney, locale } from '@/lib/format'
+import { cancelRoomInvoice, isRoomInvoiceExpired, listMyRoomInvoices, type MyRoomInvoice } from '@/lib/roomBookings'
+import { cancelSeat, formatInvoiceNo, isExpired, listMySeatBookings, type MySeatBooking } from '@/lib/seatBookings'
 
 type Look = 'waiting' | 'paid' | 'cancelled' | 'expired'
 
-const lookOf = (b: MySeatBooking): Look =>
+const lookOf = (b: Pick<MySeatBooking, 'status' | 'hold_expires_at'>): Look =>
   b.status === 'approved' ? 'paid' : b.status === 'cancelled' ? 'cancelled' : isExpired(b) ? 'expired' : 'waiting'
 
 const LOOK_VARIANT: Record<Look, 'default' | 'secondary' | 'outline' | 'destructive'> = {
@@ -41,27 +36,106 @@ const LOOK_VARIANT: Record<Look, 'default' | 'secondary' | 'outline' | 'destruct
   expired: 'destructive',
 }
 
-// "My bookings": each seat booking with its invoice number and whether it is paid
+// What to cancel: a seat booking or a room invoice
+type Target = { kind: 'seat' | 'room'; id: string }
+
+// The invoice number and the amount, the part the person shows at the desk
+function InvoiceBox({ invoiceNo, amount }: { invoiceNo: string; amount: number }) {
+  const { t, i18n } = useTranslation()
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/50 p-3">
+      <div>
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <ReceiptText className="size-3.5" aria-hidden />
+          {t('user.bookings.invoiceNumber')}
+        </p>
+        <p dir="ltr" className="font-mono text-xl font-bold tracking-[0.15em] text-start">
+          {formatInvoiceNo(invoiceNo)}
+        </p>
+      </div>
+      <p className="text-lg font-semibold tabular-nums">
+        {formatMoney(amount, i18n.language)} {t('admin.spaces.currencyShort')}
+      </p>
+    </div>
+  )
+}
+
+// What follows the invoice box: pay by, cancel, or when it was paid
+function InvoiceFooter({
+  look,
+  holdExpiresAt,
+  paidAt,
+  method,
+  onCancel,
+}: {
+  look: Look
+  holdExpiresAt: string
+  paidAt: string | null
+  method: 'cash' | 'transfer' | null
+  onCancel: () => void
+}) {
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language
+  return (
+    <>
+      {look === 'waiting' && (
+        <>
+          <p className="text-sm text-muted-foreground">
+            {t('user.bookings.payBy', { time: formatDateTime(holdExpiresAt, lang) })}
+          </p>
+          <Button variant="outline" size="sm" onClick={onCancel}>
+            {t('user.bookings.cancel')}
+          </Button>
+        </>
+      )}
+      {look === 'expired' && <p className="text-sm text-muted-foreground">{t('user.bookings.expiredHelp')}</p>}
+      {look === 'paid' && paidAt && method && (
+        <p className="text-sm text-muted-foreground">
+          {t('user.bookings.paidOn', { date: formatDateTime(paidAt, lang), method: t(`user.bookings.method.${method}`) })}
+        </p>
+      )}
+    </>
+  )
+}
+
+const roomLook = (i: MyRoomInvoice): Look =>
+  i.status === 'approved' ? 'paid' : i.status === 'cancelled' ? 'cancelled' : isRoomInvoiceExpired(i) ? 'expired' : 'waiting'
+
+// "My bookings": room bookings of the organizations and seat bookings, each with its invoice number
 export default function UserBookings() {
   const { t, i18n } = useTranslation()
   const lang = i18n.language
   const { profile } = useUser()
   const me = profile!
   const queryClient = useQueryClient()
-  const [cancelling, setCancelling] = useState<MySeatBooking | null>(null)
+  const [cancelling, setCancelling] = useState<Target | null>(null)
 
-  const list = useQuery({ queryKey: ['my-seat-bookings', me.id], queryFn: () => listMySeatBookings(me.id) })
+  const seats = useQuery({ queryKey: ['my-seat-bookings', me.id], queryFn: () => listMySeatBookings(me.id) })
+  const rooms = useQuery({ queryKey: ['my-room-invoices', me.id], queryFn: listMyRoomInvoices })
 
   const cancel = useMutation({
-    mutationFn: (id: string) => cancelSeat(id),
+    mutationFn: (target: Target) => (target.kind === 'seat' ? cancelSeat(target.id) : cancelRoomInvoice(target.id)),
     onSuccess: () => {
       toast.success(t('user.bookings.cancelled'))
       void queryClient.invalidateQueries({ queryKey: ['my-seat-bookings'] })
+      void queryClient.invalidateQueries({ queryKey: ['my-room-invoices'] })
       void queryClient.invalidateQueries({ queryKey: ['seat-quote'] })
+      void queryClient.invalidateQueries({ queryKey: ['room-quote'] })
     },
     onError: () => toast.error(t('user.bookings.cancelFailed')),
     onSettled: () => setCancelling(null),
   })
+
+  const timeRange = (from: string, to: string) => {
+    const fmt = (iso: string) =>
+      new Date(iso).toLocaleTimeString(locale(lang), { hour: '2-digit', minute: '2-digit', hour12: false })
+    return `${fmt(from)} – ${fmt(to)}`
+  }
+
+  const loading = seats.isPending || rooms.isPending
+  const failed = seats.isError || rooms.isError
+  const seatList = seats.data ?? []
+  const roomList = rooms.data ?? []
 
   return (
     <div className="space-y-6">
@@ -70,14 +144,14 @@ export default function UserBookings() {
         <p className="text-muted-foreground">{t('user.bookings.subtitle')}</p>
       </div>
 
-      {list.isPending ? (
+      {loading ? (
         <div className="space-y-3">
           <Skeleton className="h-28 w-full rounded-xl" />
           <Skeleton className="h-28 w-full rounded-xl" />
         </div>
-      ) : list.isError ? (
+      ) : failed ? (
         <p className="text-sm text-destructive">{t('user.home.loadError')}</p>
-      ) : list.data.length === 0 ? (
+      ) : seatList.length === 0 && roomList.length === 0 ? (
         <Empty className="border border-dashed">
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -93,65 +167,91 @@ export default function UserBookings() {
           </EmptyContent>
         </Empty>
       ) : (
-        <ul className="grid gap-4 lg:grid-cols-2">
-          {list.data.map((b) => {
-            const look = lookOf(b)
-            return (
-              <li key={b.id}>
-                <Card>
-                  <CardContent className="space-y-3">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="truncate font-semibold">{b.shared_spaces?.name ?? '—'}</p>
-                        <p className="text-sm text-muted-foreground">
-                          {formatDateTime(b.starts_at, lang)} → {formatDateTime(b.ends_at, lang)}
-                        </p>
-                      </div>
-                      <Badge variant={LOOK_VARIANT[look]}>{t(`user.bookings.status.${look}`)}</Badge>
-                    </div>
+        <>
+          {roomList.length > 0 && (
+            <section className="space-y-3">
+              <h2 className="text-lg font-semibold">{t('user.bookings.roomsTitle')}</h2>
+              <ul className="grid gap-4 lg:grid-cols-2">
+                {roomList.map((inv) => {
+                  const look = roomLook(inv)
+                  const spaceNames = [...new Set(inv.bookings.map((b) => b.spaces?.name).filter(Boolean))].join('، ')
+                  return (
+                    <li key={inv.id}>
+                      <Card>
+                        <CardContent className="space-y-3">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <p className="truncate font-semibold">{spaceNames || '—'}</p>
+                              <p className="truncate text-sm text-muted-foreground">{inv.organizations?.name ?? ''}</p>
+                            </div>
+                            <Badge variant={LOOK_VARIANT[look]}>{t(`user.bookings.status.${look}`)}</Badge>
+                          </div>
+                          <ul className="space-y-1 text-sm">
+                            {inv.bookings.map((b) => (
+                              <li key={b.id} className="flex justify-between gap-3">
+                                <span>
+                                  {formatDate(b.starts_at, lang)} ·{' '}
+                                  <span dir="ltr">{timeRange(b.starts_at, b.ends_at)}</span>
+                                </span>
+                                <span className="tabular-nums text-muted-foreground">
+                                  {formatMoney(Number(b.total_amount), lang)}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                          <InvoiceBox invoiceNo={inv.invoice_no} amount={Number(inv.total_amount)} />
+                          <InvoiceFooter
+                            look={look}
+                            holdExpiresAt={inv.hold_expires_at}
+                            paidAt={inv.paid_at}
+                            method={inv.payment_method}
+                            onCancel={() => setCancelling({ kind: 'room', id: inv.id })}
+                          />
+                        </CardContent>
+                      </Card>
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          )}
 
-                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/50 p-3">
-                      <div>
-                        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                          <ReceiptText className="size-3.5" aria-hidden />
-                          {t('user.bookings.invoiceNumber')}
-                        </p>
-                        <p dir="ltr" className="font-mono text-xl font-bold tracking-[0.15em] text-start">
-                          {formatInvoiceNo(b.invoice_no)}
-                        </p>
-                      </div>
-                      <p className="text-lg font-semibold tabular-nums">
-                        {formatMoney(Number(b.total_amount), lang)} {t('admin.spaces.currencyShort')}
-                      </p>
-                    </div>
-
-                    {look === 'waiting' && (
-                      <>
-                        <p className="text-sm text-muted-foreground">
-                          {t('user.bookings.payBy', { time: formatDateTime(b.hold_expires_at, lang) })}
-                        </p>
-                        <Button variant="outline" size="sm" onClick={() => setCancelling(b)}>
-                          {t('user.bookings.cancel')}
-                        </Button>
-                      </>
-                    )}
-                    {look === 'expired' && (
-                      <p className="text-sm text-muted-foreground">{t('user.bookings.expiredHelp')}</p>
-                    )}
-                    {look === 'paid' && b.paid_at && b.payment_method && (
-                      <p className="text-sm text-muted-foreground">
-                        {t('user.bookings.paidOn', {
-                          date: formatDateTime(b.paid_at, lang),
-                          method: t(`user.bookings.method.${b.payment_method}`),
-                        })}
-                      </p>
-                    )}
-                  </CardContent>
-                </Card>
-              </li>
-            )
-          })}
-        </ul>
+          {seatList.length > 0 && (
+            <section className="space-y-3">
+              {roomList.length > 0 && <h2 className="text-lg font-semibold">{t('user.bookings.seatsTitle')}</h2>}
+              <ul className="grid gap-4 lg:grid-cols-2">
+                {seatList.map((b) => {
+                  const look = lookOf(b)
+                  return (
+                    <li key={b.id}>
+                      <Card>
+                        <CardContent className="space-y-3">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <p className="truncate font-semibold">{b.shared_spaces?.name ?? '—'}</p>
+                              <p className="text-sm text-muted-foreground">
+                                {formatDateTime(b.starts_at, lang)} → {formatDateTime(b.ends_at, lang)}
+                              </p>
+                            </div>
+                            <Badge variant={LOOK_VARIANT[look]}>{t(`user.bookings.status.${look}`)}</Badge>
+                          </div>
+                          <InvoiceBox invoiceNo={b.invoice_no} amount={Number(b.total_amount)} />
+                          <InvoiceFooter
+                            look={look}
+                            holdExpiresAt={b.hold_expires_at}
+                            paidAt={b.paid_at}
+                            method={b.payment_method}
+                            onCancel={() => setCancelling({ kind: 'seat', id: b.id })}
+                          />
+                        </CardContent>
+                      </Card>
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          )}
+        </>
       )}
 
       <AlertDialog open={!!cancelling} onOpenChange={(open) => !open && setCancelling(null)}>
@@ -167,7 +267,7 @@ export default function UserBookings() {
               disabled={cancel.isPending}
               onClick={(e) => {
                 e.preventDefault()
-                if (cancelling) cancel.mutate(cancelling.id)
+                if (cancelling) cancel.mutate(cancelling)
               }}
             >
               {t('user.bookings.cancel')}

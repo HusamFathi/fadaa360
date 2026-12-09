@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Building2, ChevronRight, Plus } from 'lucide-react'
+import { Building2, ChevronRight, DoorOpen, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Badge } from '@/components/ui/badge'
@@ -73,6 +73,14 @@ export function MyOrgCard() {
             </li>
           ))}
         </ul>
+        {orgs.data.some((o) => o.status === 'verified') && (
+          <Button asChild className="w-full">
+            <Link to="/app/rooms">
+              <DoorOpen />
+              {t('user.rooms.bookRoom')}
+            </Link>
+          </Button>
+        )}
       </CardContent>
     </Card>
   )

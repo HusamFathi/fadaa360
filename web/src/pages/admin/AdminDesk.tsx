@@ -33,7 +33,7 @@ import {
   lookupInvoice,
   markPaid,
 } from '@/lib/deskInvoices'
-import { formatDateTime, formatMoney } from '@/lib/format'
+import { formatDate, formatDateTime, formatMoney, formatNumber, locale } from '@/lib/format'
 import { formatInvoiceNo } from '@/lib/seatBookings'
 
 type Look = 'waiting' | 'paid' | 'cancelled' | 'expired'
@@ -182,10 +182,18 @@ export default function AdminDesk() {
                     {formatDateTime(found.starts_at, lang)} → {formatDateTime(found.ends_at, lang)}
                   </dd>
                 </div>
+                {found.org && (
+                  <div>
+                    <dt className="text-muted-foreground">{t('admin.desk.org')}</dt>
+                    <dd className="font-medium">{found.org}</dd>
+                  </div>
+                )}
                 <div>
                   <dt className="text-muted-foreground">{t('admin.desk.length')}</dt>
                   <dd className="font-medium">
-                    {found.quantity} × {t(`admin.desk.period.${found.period}`)}
+                    {found.kind === 'room' || !found.period
+                      ? t('user.rooms.daysCount', { formatted: formatNumber(found.quantity, lang) })
+                      : `${found.quantity} × ${t(`admin.desk.period.${found.period}`)}`}
                   </dd>
                 </div>
                 <div>
@@ -195,6 +203,23 @@ export default function AdminDesk() {
                   </dd>
                 </div>
               </dl>
+
+              {found.days && (
+                <ul className="space-y-1 rounded-lg bg-muted/50 p-3 text-sm">
+                  {found.days.map((d) => (
+                    <li key={d.starts_at} className="flex justify-between gap-3">
+                      <span>
+                        {formatDate(d.starts_at, lang)} ·{' '}
+                        <span dir="ltr">
+                          {new Date(d.starts_at).toLocaleTimeString(locale(lang), { hour: '2-digit', minute: '2-digit', hour12: false })} –{' '}
+                          {new Date(d.ends_at).toLocaleTimeString(locale(lang), { hour: '2-digit', minute: '2-digit', hour12: false })}
+                        </span>
+                      </span>
+                      <span className="tabular-nums text-muted-foreground">{formatMoney(Number(d.amount), lang)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
 
               {look === 'paid' && found.paid_at && found.payment_method && (
                 <Alert>
@@ -298,7 +323,7 @@ export default function AdminDesk() {
                         {formatInvoiceNo(row.invoice_no)}
                       </Button>
                     </TableCell>
-                    <TableCell className="hidden sm:table-cell">{row.shared_spaces?.name ?? '—'}</TableCell>
+                    <TableCell className="hidden sm:table-cell">{row.label ?? '—'}</TableCell>
                     <TableCell className="hidden sm:table-cell">{formatDateTime(row.starts_at, lang)}</TableCell>
                     <TableCell className="text-end tabular-nums">
                       {formatMoney(Number(row.total_amount), lang)}
