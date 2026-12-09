@@ -1,9 +1,11 @@
-import { Armchair, Layers, Sofa } from 'lucide-react'
+import { Armchair, Clock, Layers, Sofa } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
-import { seatsLeft, startingPrice } from '@/lib/browseSpaces'
+import { SpaceStatusBadge } from '@/components/user/SpaceStatusBadge'
+import { useNow } from '@/hooks/use-now'
+import { openState, seatsLeft, spaceStatus, startingPrice } from '@/lib/browseSpaces'
 import { formatMoney, formatNumber } from '@/lib/format'
 import type { SharedSpace } from '@/lib/sharedSpaces'
 import { floorKey, imageUrl } from '@/lib/spaces'
@@ -25,6 +27,7 @@ export function SpaceCover({ space, className }: { space: SharedSpace; className
 export function SpaceCard({ space, className }: { space: SharedSpace; className?: string }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language
+  const hours = openState(space, useNow())
   const price = startingPrice(space)
   const floor = floorKey(space.floor)
 
@@ -34,8 +37,9 @@ export function SpaceCard({ space, className }: { space: SharedSpace; className?
       className={cn('group block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring', className)}
     >
       <Card className="h-full gap-0 overflow-hidden py-0 transition-shadow group-hover:shadow-md">
-        <div className="aspect-[16/10] overflow-hidden bg-muted">
+        <div className="relative aspect-[16/10] overflow-hidden bg-muted">
           <SpaceCover space={space} className="transition-transform duration-300 group-hover:scale-105" />
+          <SpaceStatusBadge status={spaceStatus(space)} className="absolute start-3 top-3 shadow-sm" />
         </div>
         <CardContent className="space-y-3 p-4">
           <div className="space-y-1">
@@ -43,6 +47,10 @@ export function SpaceCard({ space, className }: { space: SharedSpace; className?
             <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
               <Layers className="size-3.5 shrink-0" aria-hidden />
               {t(floor.key, { n: floor.n })}
+            </p>
+            <p className={cn('flex items-center gap-1.5 text-sm', hours.open ? 'text-success' : 'text-muted-foreground')}>
+              <Clock className="size-3.5 shrink-0" aria-hidden />
+              {t(hours.open ? 'user.spaces.openNow' : 'user.spaces.closedNow', { time: hours.time })}
             </p>
           </div>
           <div className="flex flex-wrap gap-1.5">

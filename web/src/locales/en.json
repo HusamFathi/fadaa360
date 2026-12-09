@@ -962,6 +962,14 @@
       "empty": "No space is open for booking yet",
       "emptyHelp": "Spaces appear here when the 360 team switches them on.",
       "seats": "Seats: {{formatted}}",
+      "status": {
+        "bookable": "Can book",
+        "soon": "Booking soon",
+        "full": "Full",
+        "unavailable": "Not available"
+      },
+      "openNow": "Open now · until {{time}}",
+      "closedNow": "Closed now · opens {{time}}",
       "from": "From",
       "noPrice": "Price not set yet",
       "unit": {
@@ -993,7 +1001,11 @@
         "left": "{{formatted}} in the space",
         "price": "Price",
         "total": "Total",
-        "soon": "Booking opens soon",
+        "button": {
+          "bookable": "Book this chair",
+          "soon": "Booking is not open yet",
+          "full": "No seats left"
+        },
         "soonHelp": "When booking opens, you will get an invoice with a number. Take the number to the desk and pay in cash or by bank transfer."
       }
     },

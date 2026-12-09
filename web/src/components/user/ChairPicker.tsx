@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { hourOf, offeredPeriods, quote, seatsLeft } from '@/lib/browseSpaces'
+import { hourOf, offeredPeriods, quote, seatsLeft, spaceStatus } from '@/lib/browseSpaces'
 import { formatDate, formatMoney, formatNumber } from '@/lib/format'
 import type { SharedSpace } from '@/lib/sharedSpaces'
 import type { Period } from '@/lib/spaces'
@@ -30,6 +30,7 @@ export function ChairPicker({ space }: { space: SharedSpace }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language
   const periods = offeredPeriods(space)
+  const status = spaceStatus(space)
 
   const [period, setPeriod] = useState<Period | undefined>(periods[0])
   // The clock is read once when the picker opens, not on every render
@@ -214,13 +215,16 @@ export function ChairPicker({ space }: { space: SharedSpace }) {
         )}
 
         <div className="space-y-2">
-          <Button className="w-full" size="lg" disabled>
-            {t('user.spaces.pick.soon')}
+          {/* The label follows the real state of the space, so it is clear if booking is possible */}
+          <Button className="w-full" size="lg" disabled={status !== 'bookable'}>
+            {t(`user.spaces.pick.button.${status}`)}
           </Button>
-          <p className="flex items-start gap-2 text-xs text-muted-foreground">
-            <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-            {t('user.spaces.pick.soonHelp')}
-          </p>
+          {status === 'soon' && (
+            <p className="flex items-start gap-2 text-xs text-muted-foreground">
+              <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+              {t('user.spaces.pick.soonHelp')}
+            </p>
+          )}
         </div>
       </CardContent>
     </Card>

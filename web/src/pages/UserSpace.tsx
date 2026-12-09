@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { ChairPicker } from '@/components/user/ChairPicker'
 import { SpaceCover } from '@/components/user/SpaceCard'
+import { SpaceStatusBadge } from '@/components/user/SpaceStatusBadge'
 import { SwipeSlider } from '@/components/user/SwipeSlider'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -11,7 +12,7 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useIsMobile } from '@/hooks/use-mobile'
-import { listAvailableSpaces } from '@/lib/browseSpaces'
+import { listAvailableSpaces, spaceStatus } from '@/lib/browseSpaces'
 import { formatNumber } from '@/lib/format'
 import { floorKey, imageUrl } from '@/lib/spaces'
 
@@ -103,7 +104,10 @@ export default function UserSpace() {
           )}
 
           <div className="space-y-3">
-            <h1 className="text-2xl font-bold tracking-tight">{space.name}</h1>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <h1 className="text-2xl font-bold tracking-tight">{space.name}</h1>
+              <SpaceStatusBadge status={spaceStatus(space)} />
+            </div>
             <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
               <span className="flex items-center gap-1.5">
                 <Layers className="size-4" aria-hidden />
