@@ -16,24 +16,24 @@ import { cn } from '@/lib/utils'
 export function ScanFab({ variant }: { variant: 'fab' | 'rail' }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
-  const [notDoor, setNotDoor] = useState(false)
+  const [notDoor, setNotDoor] = useState<'not_a_link' | 'other_site' | 'old' | null>(null)
   const { state, run, reset } = useDoorCheckIn()
 
   function onOpenChange(next: boolean) {
     setOpen(next)
     if (!next) {
       reset()
-      setNotDoor(false)
+      setNotDoor(null)
     }
   }
 
   function onText(text: string) {
     const link = parseCheckInLink(text)
-    if (!link) {
-      setNotDoor(true)
+    if (!link.ok) {
+      setNotDoor(link.why)
       return false
     }
-    setNotDoor(false)
+    setNotDoor(null)
     navigator.vibrate?.(60)
     void run(link.spaceId, link.code)
     return true
@@ -41,7 +41,7 @@ export function ScanFab({ variant }: { variant: 'fab' | 'rail' }) {
 
   function scanAgain() {
     reset()
-    setNotDoor(false)
+    setNotDoor(null)
   }
 
   return (
@@ -85,7 +85,7 @@ export function ScanFab({ variant }: { variant: 'fab' | 'rail' }) {
               <QrScanner onText={onText} />
               {notDoor && (
                 <p className="text-center text-sm text-destructive" role="alert">
-                  {t('user.scan.notDoor')}
+                  {t(notDoor === 'old' ? 'user.scan.notDoorOld' : notDoor === 'other_site' ? 'user.scan.notDoorSite' : 'user.scan.notDoor')}
                 </p>
               )}
             </div>

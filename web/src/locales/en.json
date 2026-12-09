@@ -846,7 +846,7 @@
       "denied": "The camera is blocked. Allow it in your browser settings, then try again.",
       "noCamera": "No camera found on this device.",
       "unsupported": "This browser cannot scan QR codes. Use your phone camera instead.",
-      "notDoor": "That is not a 360 Space check-in code.",
+      "notDoor": "That QR code is not a check-in code. Scan the QR on the door screen.",
       "retry": "Try again",
       "close": "Close",
       "flashOn": "Turn the flash on",
@@ -857,7 +857,9 @@
       "looking": "Looking for a QR code. Hold the phone steady.",
       "tryCloser": "No code found yet. Move closer, hold steady, and turn on the flash if it is dark.",
       "engine": "The scanner could not start. Check your connection and try again.",
-      "scanError": "The scanner stopped working on this phone. Try again, or scan the QR with your phone camera app instead."
+      "scanError": "The scanner stopped working on this phone. Try again, or scan the QR with your phone camera app instead.",
+      "notDoorSite": "That QR code is for a different website, not 360 Space check-in.",
+      "notDoorOld": "This is an out-of-date door QR. Ask the staff to reload the door screen, then scan again."
     },
     "checkin": {
       "title": "Check-in",

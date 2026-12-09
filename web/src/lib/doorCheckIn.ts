@@ -69,9 +69,18 @@ export const doorCheckIn = (spaceId: string, code: string, position: Position | 
 
 export const CHECK_IN_PATH = '/app/check-in'
 
+// The public addresses of this app. The QR always points to the main one, so it works on a phone even when
+// the door screen was opened on a laptop address (localhost, a LAN IP) or the other Firebase address.
+const PUBLIC_ORIGIN = (import.meta.env.VITE_PUBLIC_URL as string | undefined) ?? 'https://space360-8d911.web.app'
+const KNOWN_ORIGINS = [PUBLIC_ORIGIN, 'https://space360-8d911.web.app', 'https://space360-8d911.firebaseapp.com']
+
+const isLocalHost = (host: string) =>
+  host === 'localhost' || host.endsWith('.local') || /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host)
+
 export function checkInUrl(spaceId: string, code: string) {
   const params = new URLSearchParams({ sp: spaceId, c: code })
-  return `${window.location.origin}${CHECK_IN_PATH}?${params}`
+  const origin = isLocalHost(window.location.hostname) ? PUBLIC_ORIGIN : window.location.origin
+  return `${origin}${CHECK_IN_PATH}?${params}`
 }
 
 // A signed-out person opened a check-in link: remember it through the sign-in, then pick it up again
@@ -95,15 +104,25 @@ export function takePendingCheckIn(): string | null {
   }
 }
 
-// Reads what the scanner saw. Only links to this site's check-in page count.
-export function parseCheckInLink(text: string): { spaceId: string; code: string } | null {
+export type ScannedLink =
+  | { ok: true; spaceId: string; code: string }
+  // not_a_link: some other QR · other_site: a link to another website · old: an out-of-date door screen
+  | { ok: false; why: 'not_a_link' | 'other_site' | 'old' }
+
+// Reads what the scanner saw. Only links to this app's check-in page count (the page the phone is on, or
+// one of the app's own public addresses). The server checks the code itself.
+export function parseCheckInLink(text: string): ScannedLink {
+  let url: URL
   try {
-    const url = new URL(text.trim())
-    if (url.origin !== window.location.origin || url.pathname !== CHECK_IN_PATH) return null
-    const spaceId = url.searchParams.get('sp') ?? ''
-    const code = url.searchParams.get('c') ?? ''
-    return spaceId && code ? { spaceId, code } : null
+    url = new URL(text.trim())
   } catch {
-    return null
+    return { ok: false, why: 'not_a_link' }
   }
+  if (url.origin !== window.location.origin && !KNOWN_ORIGINS.includes(url.origin)) return { ok: false, why: 'other_site' }
+  if (url.pathname !== CHECK_IN_PATH) return { ok: false, why: 'other_site' }
+  const spaceId = url.searchParams.get('sp') ?? ''
+  const code = url.searchParams.get('c') ?? ''
+  if (spaceId && code) return { ok: true, spaceId, code }
+  // The first version of the door screen put a session in the link (s=); that screen must be reloaded
+  return { ok: false, why: url.searchParams.has('s') ? 'old' : 'not_a_link' }
 }
