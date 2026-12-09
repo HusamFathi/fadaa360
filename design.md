@@ -15,7 +15,7 @@ Every feature in my Day 3 PRD that the brief does not ask for, and where it live
 | F10 Attendance export to `.xlsx` and `.pdf` with gender, age group and city breakdowns; mobile masked unless an admin exports | ExcelJS for Excel · print page (Save as PDF) · `/reports` |
 | F11 Audit log of every check-in, edit, approval, rejection and deletion; no role can change it | `audit_log` · trigger rejects UPDATE and DELETE |
 | F12 Roles admin, coordinator, receptionist, M&E; a receptionist reaches only the desk pages; admins need a 2-step login | Supabase Auth with TOTP · `profiles.team_role` · Row Level Security on every table |
-| F13 Identity check per session: basic, photo or ID; photos 50 KB or less, never exported, deleted 30 days after the program | `sessions.identity_level` · `photos.delete_after` · pg_cron nightly purge |
+| F13 Identity check: the Basic check only (name and last 3 digits of the mobile). The Photo and ID levels were removed on 9 December 2026 because there is no desk at each room | `sessions.identity_level` (the database allows only `basic`) · the `photos` table is kept but nothing writes to it |
 | F14 Self check-in: the attendee scans a door QR from their own account; the QR changes every 30 seconds; every accepted and rejected try is saved | `sessions.check_in_mode` (desk_scan / self_scan) · `/door/:session` screen · `door-code` and `door-check-in` Edge Functions · `check_in_attempts` |
 
 ## 1. Diagram
@@ -25,7 +25,7 @@ flowchart TB
     subgraph USERS["Who uses it: a browser, nothing to install"]
         direction LR
         ATT["<b>Attendee / subscriber</b> · phone<br/>sign up · QR pass<br/>book a seat, desk or room"]
-        REC["<b>Receptionist</b> · desk tablet<br/>scan the pass · identity check<br/>walk-ins"]
+        REC["<b>Receptionist</b> · desk tablet<br/>scan the pass · Basic check<br/>walk-ins"]
         ADM["<b>Coordinator / admin</b> · laptop<br/>spaces, prices, sessions<br/>approvals · live dashboard"]
         ME["<b>M&E officer</b> · laptop<br/>attendance reports<br/>Excel and PDF"]
     end
@@ -43,7 +43,7 @@ flowchart TB
             RPC["<b>Database functions</b> · supabase.rpc<br/>create_booking · approve_booking<br/>register · approve_registration<br/>check_in · search_attendees<br/>add_walk_in · import_list"]
             EDGE["<b>Edge Functions</b> · supabase.functions.invoke<br/>send-pass-email · payment-webhook<br/>door-code · door-check-in"]
         end
-        CRON["<b>pg_cron</b><br/>every 5 min: release unpaid holds<br/>every night: delete old photos"]
+        CRON["<b>pg_cron</b><br/>every 5 min: release unpaid holds"]
         DB[("<b>PostgreSQL</b><br/>tables in section 3<br/>audit_log written by triggers")]
     end
 
@@ -76,7 +76,7 @@ flowchart TB
 | `approve_booking` | Database function | Admin | Approves cash and free bookings |
 | `register` | Database function | Attendee | Registers for a session; approved at once or `pending` if the session needs approval |
 | `approve_registration` | Database function | Coordinator | Approves or rejects, then the pass email is sent |
-| `check_in` | Database function | Receptionist | Checks the pass, the session and the identity level; refuses a second check-in with the time of the first |
+| `check_in` | Database function | Receptionist | Checks the pass, the session and the Basic identity check; refuses a second check-in with the time of the first |
 | `search_attendees` | Database function | Receptionist | Name search that ignores Arabic spelling variants, or by the last 4 digits, or by the 6-character code |
 | `add_walk_in` | Database function | Receptionist | Follows the session's walk-in rule and blocks it when the session is full |
 | `import_list` | Database function | Coordinator | Saves the rows read from Excel in the browser; bad mobile numbers come back as errors |
@@ -95,7 +95,7 @@ flowchart TB
 | Row Level Security | Supabase Postgres | Each role (admin, coordinator, receptionist, M&E) sees only its own rows and columns, enforced in the database, not only in the screens |
 | Database functions and triggers | Supabase Postgres | The rules that must not break run inside the database: lock the space before booking the last seat, refuse a second check-in, write the audit log |
 | Edge Functions | Supabase | Custom code that needs a secret or an outside service: send the pass email, receive the payment gateway's confirmation |
-| pg_cron | Supabase Postgres | Scheduled jobs: delete photos 30 days after a program ends |
+| pg_cron | Supabase Postgres | Scheduled jobs: release unpaid booking holds every 5 minutes |
 | Tailwind CSS + shadcn/ui (RTL on) | The browser | Arabic first, right to left, ready-made accessible components |
 | i18next | The browser | The screens in Arabic and English, with a language toggle. Data is saved once, as the user entered it: no `_ar` and `_en` columns |
 | TanStack Query | The browser | Loads and saves data with loading, error and success states, and refreshes the live dashboard every few seconds |
@@ -236,7 +236,7 @@ erDiagram
         integer capacity
         boolean approval_required
         text walk_in_rule "allowed, needs_approval, blocked"
-        text identity_level "basic, photo, id"
+        text identity_level "always basic (photo and id removed)"
         text check_in_mode "desk_scan, self_scan"
     }
     registrations {
@@ -296,12 +296,12 @@ erDiagram
 | `spaces`, `space_prices` | Admin | Capacity above 0; prices are rows, never in the code |
 | `bookings` | `create_booking`, `approve_booking`, `payment-webhook` | No two active bookings overlap on the same space; a room booking blocks its seats |
 | `payments` | `payment-webhook`; reception for cash | One row per gateway payment (`provider_ref` unique) |
-| `programs`, `sessions` | Coordinator | Capacity, walk-in rule and identity level set per session |
+| `programs`, `sessions` | Coordinator | Capacity, walk-in rule and check-in mode set per session |
 | `registrations` | `register`, `add_walk_in`, `import_list` | One registration per person per session |
 | `passes` | `approve_registration` | Token and short code unique; a revoked pass is refused |
 | `check_ins` | `check_in`, `door-check-in` | One check-in per registration (`registration_id` unique) |
 | `check_in_attempts` | `door-check-in` only | Every self check-in try is kept, accepted or rejected, with the reason |
-| `photos` | `check_in` at Photo level | Seen only by the desk and admins; deleted by pg_cron after `delete_after` |
+| `photos` | Nothing (the Photo level was removed) | Kept as it was; seen only by the desk and admins |
 | `audit_log` | Database triggers only | Nobody can edit or delete a row |
 
 **Decisions behind the tables**

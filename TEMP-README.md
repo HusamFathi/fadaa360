@@ -14,7 +14,7 @@ This file is for talking things through. Section 0 says what we have **done so f
 
 - **Backend:** Supabase (project `guyzttmwjxqbqnjtnfhs`), Postgres with row-level security on every table.
 - **Web app (`web/`):** React 19, Vite, TypeScript, Tailwind v4, shadcn/ui. Arabic (right to left) is the default, English is the other language. Forms use plain state, text comes from `src/locales/ar.json` and `en.json`, data from TanStack Query.
-- **Repo:** private GitHub `HusamFathi/fadaa360`, branch `main`. Latest commit: `b21c91c` (Overview and Users).
+- **Repo:** private GitHub `HusamFathi/fadaa360`, branch `main`. Latest commit: run `git log -1` (this file is not updated on every commit).
 - **Live site:** https://space360-8d911.web.app (Firebase Hosting, project `space360-8d911`). Deploy with `cd web && npm run build`, then `firebase deploy --only hosting` from the repo root.
 - **Rule:** nothing is deployed or pushed until you ask for it (written in `CLAUDE.md`). This covers `git push`, the Firebase deploy, Supabase edge functions and migrations on the live project.
 
@@ -61,7 +61,21 @@ The Spaces page (admin only, `/admin/spaces`) has two tabs and two "Add" buttons
 - Migration `24_admin_overview_and_user_status`: new `profiles.is_active` and `profiles.anonymized_at`, only an admin can change them (a suspended person cannot switch themselves back on), and the `admin_overview()` function. Saved in the repo at `supabase/migrations/`.
 - The `staff-admin` function (now version 2) has three new actions: reset a user's password, set active, anonymize.
 - New shadcn pieces: `chart`, `pagination`, `progress`, `sonner` (toasts).
-- The sidebar is now: Overview, Spaces, Users, Staff.
+- The sidebar was then: Overview, Spaces, Users, Staff. Door QR and Attendance were added later (see 0.3c).
+
+### 0.3c Attendance tab, clearer check-in names, Photo and ID removed, chat tried and removed (9 December)
+
+**Admin menu now:** Overview, Spaces, Door QR, Attendance, Users, Staff (Door QR, Attendance, Users and Staff are admin only).
+
+**Attendance** (`/admin/attendance`, admin only, built and live). All check-ins in one list: the person, the space (room and floor) and the session. Filters for name or phone, period, space and session; a count per space; 20 per page; Export CSV. Details are in `README.md` (screens that use E3/E4) and `PRD.md` (P15).
+- **Check-in names changed** because "Scanned the QR" and "Scanned at the desk" were confusing: **Self check-in (door QR)** (the person scanned the door QR), **Desk check-in (staff scanned the pass)**, **Added by staff** (typed in by hand).
+
+**Photo and ID levels removed** (migration 27, applied and live). There is no check-in desk at each room, only one at reception, so a photo or ID step would queue everyone at one desk. Every session is now Basic; the database refuses any other level. Check-in is at the room door (self check-in) or at the reception desk (for people without a smartphone). The Door QR page lost its "basic only" note, and `PRD.md`, `design.md` and `README.md` were updated. The `photos` table is kept but nothing writes to it. **Open question for you:** if a donor needs proof of who attended, what stronger check can reception do?
+
+**Landing-page help chat: built, deployed, then removed.** We built a floating chat button on the landing page, answered through the Claude API from a Supabase Edge Function, with built-in quick answers as a fallback. We then removed all of it (website, function, database counter). Why, so nobody has to rediscover it:
+- You wanted it to run on the Claude Agent SDK with your Claude subscription token (`CLAUDE_CODE_OAUTH_TOKEN`). The Agent SDK starts a 400 MB+ program, and an Edge Function can neither start processes nor hold a file over 20 MB.
+- Anthropic's terms do not allow a public product or another person (a teacher included) to be served through a personal subscription login. Real AI answers on a public link need an API key from the Claude Console, which you chose not to use.
+- Removed: the chat code and texts, the `chat-support` function (deleted from Supabase), and the `chat_usage` table with `chat_hit()` (migration 28 added them, migration 29 dropped them). The landing page is back to how it was.
 
 ### 0.4 Security rules we put in the database
 
@@ -87,7 +101,7 @@ Repo housekeeping: `firebase.json` and `.firebaserc` are tracked; `.firebase/`, 
 - **Overview gaps:** space occupancy needs shared-space bookings linked (see the next item); "last login" needs a small view over Auth; revenue stays 0 until the booking screens exist. A suspended person's open session can last up to an hour, because tokens already issued stay valid until they expire.
 - **Organizations page:** the Overview shows organizations waiting for approval but there is no page to accept them yet (step 4), so that line has no link.
 - **Individual bookings of shared spaces:** bookings currently link to rooms only; a booking of a shared space (space + seat type + number of seats) needs its own link.
-- **Later:** Organizations review (step 4), Programs and sessions, Registrations, Today / People inside, Reports, Audit log, Door QR, Staff polish, scheduled jobs, the email sender, update the real README.
+- **Later:** Organizations review (step 4), Programs and sessions, Registrations, Today / People inside, Reports, Audit log, Staff polish, scheduled jobs, the email sender, update the real README.
 - **Not checked by me:** I cannot sign in as admin, so I have not seen the Spaces, Overview or Users screens, or the live site after login. The code typechecks, lints and builds. Please click through them in Arabic and English and tell me what looks wrong.
 
 ---

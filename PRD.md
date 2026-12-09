@@ -52,9 +52,9 @@ Tanmia360's programs are funded by donors (EU, UNDP, GIZ, USAID and others are l
 | P2 | Registration confirmation and pass | Attendee | Show the status (pending or approved) and the QR pass with its 6-character code |
 | P3 | Staff login | All staff | Sign in with a role |
 | P4 | Programs and sessions list | Coordinator | Create and edit programs and their sessions |
-| P5 | Session settings | Coordinator | Date, time, capacity, approval on/off, walk-in rule, identity check level |
+| P5 | Session settings | Coordinator | Date, time, capacity, approval on/off, walk-in rule, check-in mode |
 | P6 | Registrations and approvals | Coordinator | Review, approve or reject registrations, and import a list from Excel |
-| P7 | Check-in desk | Receptionist | Camera scanner, green/red result, identity check (photo or ID prompt), manual search, offline status |
+| P7 | Check-in desk | Receptionist | Camera scanner, green/red result, the Basic identity check (name and last 3 digits), manual search, offline status |
 | P8 | Walk-in form | Receptionist | Register a person at the desk in under 60 seconds |
 | P9 | Live session dashboard | Coordinator | Registered, checked in, not yet arrived, walk-ins |
 | P10 | Attendance report and export | M&E officer | Per-session list and breakdowns, exported to Excel or PDF |
@@ -62,6 +62,7 @@ Tanmia360's programs are funded by donors (EU, UNDP, GIZ, USAID and others are l
 | P12 | Audit log | Admin, M&E officer | Every check-in, edit and deletion, with who did it and when |
 | P13 | Door QR screen | Coordinator, receptionist | Shows the changing QR for a self check-in session (F14) on a screen at the entrance |
 | P14 | Self check-in | Attendee | Opened by scanning the door QR; shows accepted or rejected with the reason |
+| P15 | Admin attendance list | Admin | Every check-in with the person, the room (with its floor) and the session. Filters: search by name or phone, period (all time, today, 7 days, 30 days), room, session. A count per room, 20 rows per page, CSV export of the current filter. Each row says how the person checked in: "Self check-in (door QR)" (`self_scan`), "Desk check-in (staff scanned the pass)" (`scan`) or "Added by staff" (`manual`) |
 
 # Features
 
@@ -110,7 +111,7 @@ Acceptance criteria:
 Acceptance criteria:
 - [ ] The desk scans the QR with the tablet camera in the browser. Nothing is installed from an app store.
 - [ ] Scan to result takes 1 second or less, online and offline, with 500 registrants on the device.
-- [ ] **Green** (valid pass, right session, not yet checked in): shows the name, the last 3 digits of the mobile number, and the identity check for the session's level (F13). The check-in is recorded, with the time and the staff member, when the receptionist taps **Confirm**.
+- [ ] **Green** (valid pass, right session, not yet checked in): shows the name, the last 3 digits of the mobile number, and what to check for the Basic identity check (F13). The check-in is recorded, with the time and the staff member, when the receptionist taps **Confirm**.
 - [ ] **Red** shows one reason: `Not registered`, `Not approved`, `Wrong session (shows the correct one)`, or `Already checked in at HH:MM`.
 - [ ] Results use color, an icon and a sound, never color alone.
 - [ ] The receptionist never sees the attendee's email or full mobile number.
@@ -175,38 +176,30 @@ Acceptance criteria:
 - [ ] A receptionist can only reach P7 and P8.
 - [ ] Admin accounts require two-step login.
 
-### F13. Identity check at the door (Must) · P5, P7
+### F13. Identity check at the door (Must) · P7
 
-A valid QR proves the pass is real. It doesn't prove the person holding it is the one who registered, because a screenshot or a forwarded link works for anyone. So the receptionist checks the person as well, and the coordinator sets how strict that check is for each session.
+**Decision (9 December 2026): the Photo and ID levels were removed. Every session uses the Basic check.** There is no check-in desk at each room, only one at reception, so a photo or ID step would put a queue in front of that single desk. The coordinator no longer sets a level per session. The database allows only `basic` (migration `20261209120000_27_remove_photo_and_id_identity_levels.sql`).
 
-| Level | Use for | What the receptionist checks |
-| --- | --- | --- |
-| Basic (default) | Open talks and events | The attendee says their name and the last 3 digits of their mobile, and both match the screen |
-| Photo | Multi-day trainings, limited seats | First check-in of the program: checks ID and takes a photo. Every later session: the photo on screen matches the face |
-| ID | Courses with stipends, certificates or places counted for donors | The name on a national ID card or passport matches the screen, every time |
+A valid QR proves the pass is real. It doesn't prove the person holding it is the one who registered, because a screenshot or a forwarded link works for anyone. So, where staff are present, the receptionist checks the person with the Basic check: the attendee says their name and the last 3 digits of their mobile, and both match the screen. At the room door, self check-in (F14) relies on the person's own login and on their phone being at the venue.
 
-Basic only discourages casual sharing. It won't stop someone the pass owner has told their name and digits. Any session whose attendance matters should use Photo or ID.
+Basic only discourages casual sharing. It won't stop someone the pass owner has told their name and digits. If a donor needs stronger proof, that is a new decision (see R9 and the open questions).
 
-Fraud attempts covered by this feature together with F4, F5, F6 and F11:
+Fraud attempts covered by this feature together with F4, F5, F6, F11 and F14:
 
 | Attempt | What stops it |
 | --- | --- |
 | A made-up or edited QR | The token is random and must exist in the roster (F4) → red `Not registered` |
 | The same pass used twice | One check-in per pass per session (F5) → red `Already checked in at HH:MM` |
-| Someone else uses a forwarded pass or a screenshot | The identity check for the session's level (this feature) |
+| Someone else uses a forwarded pass or a screenshot | The Basic check at the desk (this feature); at the door the person must be signed in to their own account (F14) |
 | Someone gives a registered person's name and has no pass | A name search needs a second proof (F6) |
 | A receptionist lets friends in | Every check-in is logged with the staff member, and manual check-ins are reported per receptionist (F11) |
 
 Acceptance criteria:
-- [ ] The coordinator sets the level for each session. The default is Basic.
-- [ ] On a green result, the desk shows what to check for that level. Check-in completes only when the receptionist taps **Matches**.
+- [ ] Every session uses the Basic check. There is no level to set.
+- [ ] On a green result at the desk, the desk shows what to check: the name and the last 3 digits of the mobile. Check-in completes only when the receptionist taps **Matches**.
 - [ ] Tapping **Doesn't match** doesn't check the person in. It logs an `identity mismatch` and alerts the coordinator on the live dashboard (P9). The pass stays valid for its real owner.
-- [ ] At Photo level, a person with no photo yet gets the prompt "First check-in: check ID, then take photo". The tablet camera takes the photo, it's compressed to 50 KB or less, and it's shown at every later session of the same program.
-- [ ] Photos are included in the offline roster, so Photo level works offline. A photo taken offline syncs the same way as a check-in.
-- [ ] At ID level, the system records only that an ID was checked and who checked it. It never stores the ID number or an image of the card.
-- [ ] Only the check-in desk and admins can see photos. Photos never appear in exports and are deleted automatically 30 days after the program ends.
-- [ ] For sessions at Photo level, the registration consent text says a photo will be taken at the door and why.
-- [ ] Median check-in time, including the identity step, stays at 10 seconds or less at Basic and Photo levels. A first check-in with ID check and photo takes 30 seconds or less.
+- [ ] Median check-in time at the desk, including this check, stays at 10 seconds or less.
+- [ ] Nothing in the system takes a photo of a person or records an ID. The `photos` table still exists in the database, but nothing writes to it.
 
 ### F14. Self check-in at the door (Must) · P13, P14
 
@@ -219,7 +212,9 @@ Acceptance criteria:
 - [ ] The server accepts the check-in only if the code is fresh, the session is open now, the attendee's registration for that session is approved, and they are not already checked in.
 - [ ] **Accepted** shows green, the attendee's name and the time. **Rejected** shows red with one reason: `Not registered`, `Not approved`, `Wrong session`, `Already checked in at HH:MM`, `Code expired: scan again` or `Session not open`.
 - [ ] Every attempt, accepted or rejected, is saved with the person, session, time, result and reason, and the live dashboard (P9) counts them.
-- [ ] An accepted self check-in is recorded with method `self_scan`. Photo and ID identity levels (F13) can't use `self_scan`: those sessions stay at `desk_scan`.
+- [ ] An accepted self check-in is recorded with method `self_scan`.
+- [ ] There is no check-in desk at each room. Check-in happens at the room door (`self_scan`) or at the reception desk (`desk_scan`) for people without a smartphone or mobile data.
+- [ ] The phone must be at the venue (within 50 metres of the Tanmia 360 pin) or the try is rejected with `Too far` or `Location not available`. This stops a photo of the QR being used from elsewhere, but not someone who fakes their GPS.
 - [ ] Attendees without a smartphone or mobile data can still check in at the desk (F5, F6).
 
 ### Should (after the pilot)
@@ -232,24 +227,24 @@ Acceptance criteria:
 | On-screen signature | If enabled for a session, check-in records a finger signature that appears in the PDF export |
 | Program attendance % | Each person's % of sessions attended across a program is shown and exportable |
 | Data retention | The admin sets a retention period, and a person's data can be deleted on request |
-| Shared-pass warning | If a pass link has been opened on 3 or more different devices, the desk shows an amber "Pass may be shared: check ID" warning at any level |
+| Shared-pass warning | If a pass link has been opened on 3 or more different devices, the desk shows an amber "Pass may be shared: check ID" warning |
 | Phone confirmation | A one-time code sent by SMS or WhatsApp must be entered before a registration is saved, so fake or mistyped numbers are rejected |
 
 # Data
 
-Libya has [no general data protection law](https://www.dlapiperdataprotection.com/?c=LY&t=law). Electronic Transactions Law No. 6 of 2022 requires explicit consent to collect personal data (Art. 73) and appropriate protection for transfers abroad (Art. 78). Data is collected only for attendance and donor reporting. Photos (F13) are the most sensitive data: they're used only at the door, never exported, and deleted after the program.
+Libya has [no general data protection law](https://www.dlapiperdataprotection.com/?c=LY&t=law). Electronic Transactions Law No. 6 of 2022 requires explicit consent to collect personal data (Art. 73) and appropriate protection for transfers abroad (Art. 78). Data is collected only for attendance and donor reporting. No photos of people and no ID numbers or ID images are collected (the Photo and ID levels of F13 were removed).
 
 | Entity | Key fields | Notes |
 | --- | --- | --- |
 | `Person` | id, full_name_ar, full_name_en?, mobile (E.164), email?, gender, age_group, city, created_at | Unique on (mobile, normalized_name) |
 | `Consent` | id, person_id, text_version, given_at, channel (web / desk / import) | One row per consent given |
 | `Program` | id, name_ar, name_en, donor?, start_date, end_date | For example "Edrak 360 Youth" |
-| `Session` | id, program_id, title, starts_at, ends_at, venue, capacity, approval_required (bool), walk_in_rule (allowed / needs_approval / blocked), identity_level (basic / photo / id), check_in_mode (desk_scan / self_scan) | A multi-day training = one session per day |
+| `Session` | id, program_id, title, starts_at, ends_at, venue, capacity, approval_required (bool), walk_in_rule (allowed / needs_approval / blocked), identity_level (always basic), check_in_mode (desk_scan / self_scan) | A multi-day training = one session per day |
 | `Registration` | id, person_id, session_id, status (pending / approved / rejected / cancelled), source (online / import / walk_in), created_at | Unique on (person_id, session_id) |
 | `Pass` | id, registration_id, token (random, ≥128 bits), short_code (6 chars), revoked_at? | The QR encodes the token only |
-| `Photo` | id, person_id, program_id, image (≤50 KB), taken_by (staff_id), taken_at, delete_after | Photo level only (F13). Never exported |
-| `CheckIn` | id, registration_id, checked_in_at, method (scan / manual / self_scan), proof (pass / phone / code / id), identity_check (basic / photo / id), staff_id, device_id, client_uuid, synced_at, duplicate_of? | client_uuid makes offline sync idempotent |
-| `CheckInAttempt` | id, person_id, session_id, attempted_at, result (accepted / rejected), reason (not_registered / not_approved / wrong_session / already_checked_in / code_expired / session_not_open)? | Every self check-in try (F14), so rejected tries can be counted per session |
+| `Photo` | id, person_id, program_id, image (≤50 KB), taken_by (staff_id), taken_at, delete_after | No longer collected (F13 Photo level was removed). The table is kept; nothing writes to it |
+| `CheckIn` | id, registration_id, checked_in_at, method (scan / manual / self_scan), proof (pass / phone / code / id), identity_check (always basic), staff_id, device_id, client_uuid, synced_at, duplicate_of? | client_uuid makes offline sync idempotent |
+| `CheckInAttempt` | id, person_id, session_id, attempted_at, result (accepted / rejected), reason (not_registered / not_approved / wrong_session / already_checked_in / code_expired / session_not_open / too_far / location_unavailable)? | Every self check-in try (F14), so rejected tries can be counted per session |
 | `Staff` | id, name, email, role, two_factor_enabled, active | |
 | `AuditLog` | id, actor_id, action, entity, entity_id, before?, after?, device_id, at | Append-only |
 
@@ -263,11 +258,12 @@ Not in the MVP. Each item needs a new decision to come in.
 
 - Payments, paid tickets or fees
 - Course content, quizzes or a learning platform
-- Face recognition, fingerprints or any automatic biometric matching (at Photo level a person compares the photo, F13)
+- Face recognition, fingerprints or any automatic biometric matching
+- Photo and ID identity levels (removed on 9 December 2026, F13)
 - Staff time-and-attendance or HR records
 - A native mobile app for attendees or staff (everything runs in the browser)
 - Certificates
-- Storing national ID numbers or images of ID cards (at ID level the receptionist only looks at the card, F13)
+- Storing national ID numbers or images of ID cards
 - Rotating QR codes on the attendee's pass, or locking a pass to one phone (the door QR in F14 rotates; the pass does not): they would stop screenshot and printed passes, which attendees without a smartphone or mobile data rely on
 - Programs outside Benghazi (for example Edrak 360 in Tripoli)
 - Changes to the public tanmia360.org website beyond linking to the registration form
@@ -287,23 +283,23 @@ The proof of concept (POC) tests the risks that would sink the project. If the P
 | R6 | Several people share one phone number | Medium | Low | Match on mobile plus name (F1) | No, covered by design |
 | R7 | Receptionists fall back to paper when it gets busy | Medium | Medium | One-page Arabic guide, a check-in screen with one main action, and paper formally retired only after the pilot | No, measured in the pilot |
 | R8 | No developer is available to maintain a custom build | Unknown | High | Decide the owner (IT team or outside developer) before the build. Fallback: [pretix + pretixSCAN](https://pretix.eu/about/en/scan), which scans offline. | No, a business decision |
-| R9 | Someone uses another person's pass (forwarded screenshot or link) or gives a registered person's name at the desk | Medium | High | Identity check levels (F13), a second proof for name search (F6), a per-receptionist report (F11) | **Yes:** 10 planted attempts at the POC session |
-| R10 | Someone sends a photo of the door QR to a friend who is not there, or logs in to another person's account | Medium | Medium | The door QR changes every 30 seconds and expires after 60 (F14); a receptionist stays near the door; Photo and ID level sessions never use self check-in | No, measured in the pilot |
+| R9 | Someone uses another person's pass (forwarded screenshot or link) or gives a registered person's name at the desk | Medium | High | The Basic check (F13), a second proof for name search (F6), a per-receptionist report (F11) | **Yes:** 10 planted attempts at the POC session |
+| R10 | Someone sends a photo of the door QR to a friend who is not there, or logs in to another person's account | Medium | Medium | The door QR changes every 30 seconds and expires after 60 (F14); the phone must be at the venue, within 50 m (F14); a receptionist stays near the door | No, measured in the pilot |
 
 ## POC decision
 
-**POC scope:** P7 check-in desk + F5, F6, F8 and F13 (Basic and Photo levels) against a roster imported with F3, run at one real session at 360 Space. Paper is kept in parallel as a backup.
+**POC scope:** P7 check-in desk + F5, F6, F8 and F13 (the Basic check) against a roster imported with F3, run at one real session at 360 Space. Paper is kept in parallel as a backup.
 
 **Go to full MVP build if all of these hold:**
 - R1: the session is checked in fully offline, and 0 check-ins are lost after sync.
 - R2: median scan to result is 1 second or less on the desk tablet.
 - R3: at least 48 of 50 test names are found by Arabic search.
 - R4: the grants officer confirms the export format is accepted, or names what's missing.
-- R9: staff make 5 attempts with someone else's pass and 5 with a registered name and no pass. All 10 are stopped at Photo level, and median check-in time including the identity step stays at 10 seconds or less.
+- R9: staff make 5 attempts with someone else's pass and 5 with a registered name and no pass. All 10 are stopped by the Basic check and the second proof for name search, and median check-in time including the identity step stays at 10 seconds or less.
 
 **If R1 or R2 fails:** stop the custom build and evaluate pretix + pretixSCAN.
 **If R4 fails:** add the on-screen signature to the MVP before building further.
-**If R9 fails:** use ID level for every session whose attendance goes into a donor report.
+**If R9 fails:** the Basic check is not enough. Photo and ID levels were removed, so a stronger check (for example ID shown at the reception desk) has to be decided again for sessions whose attendance goes into a donor report.
 
 ## Open questions
 
@@ -313,5 +309,5 @@ The proof of concept (POC) tests the risks that would sink the project. If the P
 - [ ] Which channel reaches attendees most reliably: WhatsApp, Messenger, SMS or email?
 - [ ] Can Tanmia360 pay for hosting or SMS in foreign currency?
 - [ ] Who owns and maintains the system after launch?
-- [ ] Which programs have stipends, certificates or limited seats, and so need Photo or ID level?
+- [ ] Which programs have stipends, certificates or limited seats, and so may need a stronger check than Basic (the Photo and ID levels were removed)?
 - [ ] Do attendees usually bring a national ID card or passport to sessions?

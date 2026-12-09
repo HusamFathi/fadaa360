@@ -30,7 +30,7 @@ Status: `DB ready` = tables, constraints and RLS exist · `TODO` = not written y
 | E3 | `door-code` | Edge Function | Door screen | Deployed (per room) |
 | E4 | `door-check-in` | Edge Function | Attendee | Deployed (per room + location) |
 | J1 | `release_expired_holds` | Cron job | pg_cron, every 5 min | Function ready, not scheduled |
-| J2 | `purge_expired_photos` | Cron job | pg_cron, nightly | Function ready, not scheduled |
+| J2 | `purge_expired_photos` | Cron job | pg_cron, nightly | Function ready, not needed now: photos are no longer collected |
 
 ---
 
@@ -57,7 +57,7 @@ Status: `DB ready` = tables, constraints and RLS exist · `TODO` = not written y
 
 ### R2. `programs`, `sessions`
 - Everyone reads. Admin and coordinator write.
-- Per session: capacity, approval on/off, walk-in rule, identity level, check-in mode. `photo` and `id` levels cannot use `self_scan`.
+- Per session: capacity, approval on/off, walk-in rule, identity level, check-in mode. The identity level is always `basic`: the Photo and ID levels were removed (migration 27) and the database refuses any other value.
 - **Open:** should anonymous visitors see all sessions, or only sessions open for registration?
 
 ### R3. Who can read what through REST
@@ -106,8 +106,8 @@ Each runs in one transaction, so the rules cannot be broken by two people acting
 - **Open:** where does the plain token go? It is shown once, so the email and the pass page must receive it at creation time. Do we also let the attendee re-issue a pass link?
 
 ### F5. `check_in`
-- **Input:** pass token or registration id, method (`scan` / `manual`), proof, identity result (Matches / Doesn't match), photo if needed.
-- **Does:** checks the pass, the session, the status and the identity level. Refuses a second check-in and returns the time of the first. Saves the photo at Photo level. Logs an `identity_mismatch` or `check_in_denied` in the audit log.
+- **Input:** pass token or registration id, method (`scan` / `manual`), proof, identity result (Matches / Doesn't match).
+- **Does:** checks the pass, the session and the status, and the Basic identity check (name and last 3 digits). Refuses a second check-in and returns the time of the first. Logs an `identity_mismatch` or `check_in_denied` in the audit log. There is no photo or ID step any more.
 - **Open:** the audit log is written by row triggers only. Denied attempts and mismatches create no row change, so this function must write them to `audit_log` itself, but the API cannot write there. Needs a decision (a security-definer insert inside this function).
 
 ### F6. `search_attendees`
@@ -157,6 +157,7 @@ Each runs in one transaction, so the rules cannot be broken by two people acting
 
 ### Screens that use them
 - **Admin → Door QR** (`/admin/door`, admin only): one card per active room with its upcoming sessions, a self check-in switch per session and a button that opens the room's door screen in a new tab. Sessions without a room are listed on top with a room picker.
+- **Admin → Attendance** (`/admin/attendance`, admin only): every check-in in one list, with the person (name, phone), the space (room and floor) and the session (title, program, time). Filters: search by name or phone, period (all time, today, last 7 days, last 30 days), space and session (the session list follows the chosen space). A "check-ins by space" summary, 20 rows per page, and **Export CSV** of the current filter (with a byte-order mark so Excel reads Arabic). The "How" column uses plain names: **Self check-in (door QR)** = `self_scan`, **Desk check-in (staff scanned the pass)** = `scan`, **Added by staff** = `manual`. Files: `web/src/lib/attendance.ts`, `web/src/pages/admin/AdminAttendance.tsx`.
 - **Door screen** (`/door/:spaceId`, admin and receptionist, no menu): the room name and floor, the session in it now (or "No session right now" and the next one), the QR, a countdown to the next code, how many are checked in, "Copy link". If the connection drops it keeps the last code and says so.
 - **Attendee app:** a floating **Scan** button above the bottom bar on phones, and a button at the top of the navigation rail on larger screens. It opens the camera, reads the QR, asks for the phone's location, calls `door-check-in` and shows a green or red result with an icon, the room and a sentence. Opening the same link with the phone camera does the same on `/app/check-in`; if the person is signed out, the link is kept through sign-in. Location needs HTTPS and the person's permission.
 
@@ -167,7 +168,7 @@ Each runs in one transaction, so the rules cannot be broken by two people acting
 | Job | Function | Schedule | Status |
 |---|---|---|---|
 | J1 | `private.release_expired_holds()` | every 5 minutes | Function ready, not scheduled |
-| J2 | `private.purge_expired_photos()` | every night at 03:00 | Function ready, not scheduled |
+| J2 | `private.purge_expired_photos()` | every night at 03:00 | Function ready, not needed now: photos are no longer collected |
 
 Scheduling needs `pg_cron`:
 
