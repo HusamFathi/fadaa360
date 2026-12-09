@@ -27,8 +27,8 @@ Status: `DB ready` = tables, constraints and RLS exist · `TODO` = not written y
 | F8 | `import_list` | DB function | Coordinator | TODO |
 | E1 | `send-pass-email` | Edge Function | After approval | TODO |
 | E2 | `payment-webhook` | Edge Function | Payment gateway | TODO |
-| E3 | `door-code` | Edge Function | Door screen | Written, not deployed |
-| E4 | `door-check-in` | Edge Function | Attendee | Written, not deployed |
+| E3 | `door-code` | Edge Function | Door screen | Per-room version written, not deployed |
+| E4 | `door-check-in` | Edge Function | Attendee | Per-room + location version written, not deployed |
 | J1 | `release_expired_holds` | Cron job | pg_cron, every 5 min | Function ready, not scheduled |
 | J2 | `purge_expired_photos` | Cron job | pg_cron, nightly | Function ready, not scheduled |
 
@@ -138,25 +138,27 @@ Each runs in one transaction, so the rules cannot be broken by two people acting
 - **Decide:** which Libyan payment gateway? The contract is still to confirm.
 
 ### E3. `door-code`  (`supabase/functions/door-code`)
-- **Caller:** the door screen (`/door/:sessionId`), again each time the code expires (every 30 seconds). Returns `{ code, expires_in_ms }`.
-- **Who:** admins (after the 2-step login) and receptionists. Anyone else gets `forbidden`.
-- **Refuses** a session that is not set to `self_scan` (`not_self_scan`) or has ended (`session_ended`).
-- **The code** is stateless: `<slot>.<HMAC>` where slot = `floor(now / 30 s)` and the HMAC covers session id + slot (`supabase/functions/_shared/doorCode.ts`). Nothing is stored. A code is accepted while its slot is the current or the previous one, so 30 to 60 seconds, and only for its own session.
+- **One QR per room.** Every room (space) has its own door and its own QR. The door screen is `/door/:spaceId`.
+- **Caller:** the door screen, again each time the code expires (every 30 seconds). Input `{ space_id }`. Returns `{ code, expires_in_ms, space, session, next }`: the room, the session that is open in it now (or null), and the next one.
+- **Who:** admins (after the 2-step login) and receptionists. Anyone else gets `forbidden`. An inactive room gets `space_inactive`.
+- **The code** is stateless: `<slot>.<HMAC>` where slot = `floor(now / 30 s)` and the HMAC covers the room id + slot (`supabase/functions/_shared/doorCode.ts`). Nothing is stored. A code is accepted while its slot is the current or the previous one, so 30 to 60 seconds, and only for its own room.
 - **Secret:** the Edge Function secret `DOOR_CODE_SECRET`. If it is not set, the service role key is used, so it works with no setup.
 
 ### E4. `door-check-in`  (`supabase/functions/door-check-in`)
-- **Caller:** the attendee after scanning the door QR (scan button in the app, or the phone camera opening `/app/check-in?s=<session>&c=<code>`).
-- **Input:** `{ session_id, code }`. **Answer:** HTTP 200 with `{ result: "accepted" | "rejected", reason?, name, at?, session }`; `wrong_session` also returns `correct_session`.
-- **Accepts only if all hold,** checked in this order, first failure wins: code fresh and for this session (else `code_expired`) · session is `self_scan` and open now (else `session_not_open`) · the person has a registration for it (else `not_registered`, or `wrong_session` if they are approved for another session open now) · it is `approved` (else `not_approved`) · no check-in yet (else `already_checked_in` with the first time).
-- **Open window:** from 30 minutes before the session starts until it ends (`OPEN_BEFORE_MS` in `_shared/doorCode.ts`).
-- **Saves** every try in `check_in_attempts` with the reason. If accepted, adds `check_ins` with method `self_scan` (identity check `basic`). Two scans at the same moment: the unique key on `registration_id` lets one win, the other gets `already_checked_in`.
-- **Note:** runs with the service key, because attendees cannot write `check_in_attempts` or `check_ins` directly. A suspended or deleted profile gets `forbidden`.
+- **Caller:** the attendee after scanning a room's QR (scan button in the app, or the phone camera opening `/app/check-in?sp=<room>&c=<code>`). The phone sends its position too.
+- **Input:** `{ space_id, code, position: { lat, lng, accuracy } }`. **Answer:** HTTP 200 with `{ result: "accepted" | "rejected", reason?, name, at?, space, session }`. Extras: `wrong_session` returns `correct_session` (with its room), `session_not_open` returns `next_session`, `too_far` returns `distance_m`.
+- **Accepts only if all hold,** checked in this order, first failure wins: code fresh and for this room (else `code_expired`) · **the phone is at the venue** (else `too_far`, or `location_unavailable` when there is no position or its accuracy is worse than 100 m) · a session is open in this room now (else `session_not_open`) · the person has a registration for it (else `not_registered`, or `wrong_session` if they are approved for a session open in another room) · it is `self_scan` and `approved` (else `session_not_open` / `not_approved`) · no check-in yet (else `already_checked_in` with the first time).
+- **The venue** is the Tanmia 360 pin on Google Maps (place id `/g/11_1scsj66`, Al-Rahba, Benghazi): 32.0715527, 20.0733522, radius 50 m (`VENUE` in `_shared/doorCode.ts`; override with the secrets `DOOR_LAT`, `DOOR_LNG`, `DOOR_RADIUS_M`). The position comes from the phone, so it stops a QR photo being used from elsewhere but not someone who fakes their GPS.
+- **Open window:** from 30 minutes before the session starts until it ends (`OPEN_BEFORE_MS`).
+- **Saves** every try in `check_in_attempts` with the reason (when a session is known). If accepted, adds `check_ins` with method `self_scan` (identity check `basic`). Two scans at the same moment: the unique key on `registration_id` lets one win.
+- **Note:** runs with the service key. A suspended or deleted profile gets `forbidden`.
+- **Database:** migration `20261209100000_26_session_room_and_location_reasons.sql` adds `sessions.space_id` (the room of a session; backfilled from its booking) and the reasons `too_far` and `location_unavailable`.
 
 ### Screens that use them
-- **Admin → Door QR** (`/admin/door`, admin only): lists sessions that have not ended, a switch turns self check-in on or off per session (Photo and ID sessions cannot, the database refuses), and a button opens the door screen in a new tab.
-- **Door screen** (`/door/:sessionId`, admin and receptionist, no menu): the QR, a countdown to the next code, how many are checked in (refreshes every 10 s), "Copy link". If the connection drops it keeps the last code and says so.
-- **Attendee app:** a floating **Scan** button above the bottom bar on phones, and a button at the top of the navigation rail on larger screens. It opens the camera (native `BarcodeDetector`, or the `barcode-detector` ponyfill where it is missing), reads the QR, calls `door-check-in` and shows a green or red result with an icon and a sentence. Opening the same link with the phone camera does the same on `/app/check-in`; if the person is signed out, the link is kept through sign-in.
-- Not applied or deployed yet (see `CLAUDE.md`): deploy with `supabase functions deploy door-code door-check-in`.
+- **Admin → Door QR** (`/admin/door`, admin only): one card per active room with its upcoming sessions, a self check-in switch per session (Photo and ID sessions cannot, the database refuses), and a button that opens the room's door screen in a new tab. Sessions without a room are listed on top with a room picker.
+- **Door screen** (`/door/:spaceId`, admin and receptionist, no menu): the room name and floor, the session in it now (or "No session right now" and the next one), the QR, a countdown to the next code, how many are checked in, "Copy link". If the connection drops it keeps the last code and says so.
+- **Attendee app:** a floating **Scan** button above the bottom bar on phones, and a button at the top of the navigation rail on larger screens. It opens the camera, reads the QR, asks for the phone's location, calls `door-check-in` and shows a green or red result with an icon, the room and a sentence. Opening the same link with the phone camera does the same on `/app/check-in`; if the person is signed out, the link is kept through sign-in. Location needs HTTPS and the person's permission.
+- **Not applied or deployed yet** (see `CLAUDE.md`): apply the migration first, then `supabase functions deploy door-code door-check-in`, then deploy the web app. The earlier per-session version of E3/E4 is what is live now.
 
 ---
 

@@ -10,6 +10,7 @@ import { useAuth } from '@/lib/auth'
 import { rememberPendingCheckIn } from '@/lib/doorCheckIn'
 import { isProfileComplete, loadMyProfile, type MyProfile } from '@/lib/profile'
 import { supabase } from '@/lib/supabase'
+import { isViewingAsAttendee } from '@/lib/viewMode'
 
 export type UserContext = { user: User; profile: MyProfile | null }
 
@@ -18,7 +19,7 @@ export function useUser() {
 }
 
 // Gate for the attendee area. In order:
-//   not signed in -> /login · staff -> /admin · 2-step code if they turned it on
+//   not signed in -> /login · staff -> /admin (unless they switched to the attendee view) · 2-step code if they turned it on
 //   then, for the app: profile not finished -> /setup · for the setup page: profile finished -> /app
 export function RequireUser({ stage }: { stage: 'setup' | 'app' }) {
   const { t } = useTranslation()
@@ -26,10 +27,12 @@ export function RequireUser({ stage }: { stage: 'setup' | 'app' }) {
   const qc = useQueryClient()
   const location = useLocation()
   const user = session?.user
+  // Staff who switched to the attendee view are treated like any attendee
+  const asAttendee = !staff || isViewingAsAttendee()
 
   const level = useQuery({
     queryKey: ['aal', user?.id],
-    enabled: !!user && !staff,
+    enabled: !!user && asAttendee,
     queryFn: async () => {
       const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
       if (error) throw error
@@ -40,7 +43,7 @@ export function RequireUser({ stage }: { stage: 'setup' | 'app' }) {
 
   const profile = useQuery({
     queryKey: ['my-profile', user?.id],
-    enabled: !!user && !staff && level.isSuccess && !needsCode,
+    enabled: !!user && asAttendee && level.isSuccess && !needsCode,
     queryFn: () => loadMyProfile(user!.id),
   })
 
@@ -50,7 +53,7 @@ export function RequireUser({ stage }: { stage: 'setup' | 'app' }) {
     rememberPendingCheckIn(location.pathname + location.search)
     return <Navigate to="/login" replace />
   }
-  if (staff) return <Navigate to="/admin" replace />
+  if (!asAttendee) return <Navigate to="/admin" replace />
 
   if (level.isError || profile.isError) {
     return (

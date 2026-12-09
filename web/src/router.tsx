@@ -83,7 +83,7 @@ export const router = createBrowserRouter([
   {
     // The door screen (P13): full screen, no menu. For the person who stands at the entrance.
     element: <RequireStaff roles={['admin', 'receptionist']} />,
-    children: [{ path: '/door/:sessionId', Component: DoorScreen }],
+    children: [{ path: '/door/:spaceId', Component: DoorScreen }],
   },
   {
     // Everything inside the admin frame

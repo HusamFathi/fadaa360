@@ -13,16 +13,16 @@ export default function UserCheckIn() {
   const { state, run, setState } = useDoorCheckIn()
   const started = useRef(false)
 
-  const sessionId = params.get('s') ?? ''
+  const spaceId = params.get('sp') ?? ''
   const code = params.get('c') ?? ''
 
   useEffect(() => {
     // Once per visit, even when React runs effects twice: every try is saved on the server
     if (started.current) return
     started.current = true
-    if (!sessionId || !code) setState({ status: 'invalid' })
-    else void run(sessionId, code)
-  }, [sessionId, code, run, setState])
+    if (!spaceId || !code) setState({ status: 'invalid' })
+    else void run(spaceId, code)
+  }, [spaceId, code, run, setState])
 
   return (
     <div className="mx-auto max-w-md space-y-4">

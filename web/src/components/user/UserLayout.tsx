@@ -1,4 +1,4 @@
-import { LogOut } from 'lucide-react'
+import { LogOut, ShieldCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useEffect } from 'react'
 import { Link, Outlet, useNavigate } from 'react-router'
@@ -20,11 +20,18 @@ import { useUser } from '@/components/user/RequireUser'
 import { takePendingCheckIn } from '@/lib/doorCheckIn'
 import { useAuth } from '@/lib/auth'
 import { initials } from '@/lib/format'
+import { setViewingAsAttendee } from '@/lib/viewMode'
+
+function backToAdmin(navigate: (to: string) => void) {
+  setViewingAsAttendee(false)
+  navigate('/admin')
+}
 
 function AccountMenu({ side }: { side: 'top' | 'bottom' }) {
   const { t } = useTranslation()
   const { profile, user } = useUser()
-  const { signOut } = useAuth()
+  const { signOut, staff } = useAuth()
+  const navigate = useNavigate()
   const name = profile?.full_name ?? ''
   return (
     <DropdownMenu>
@@ -43,6 +50,12 @@ function AccountMenu({ side }: { side: 'top' | 'bottom' }) {
           </p>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        {staff && (
+          <DropdownMenuItem onSelect={() => backToAdmin(navigate)}>
+            <ShieldCheck />
+            {t('user.viewAs.back')}
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onSelect={() => void signOut()}>
           <LogOut />
           {t('admin.signOut')}
@@ -58,6 +71,7 @@ export function UserLayout() {
   const { t } = useTranslation()
   const ctx = useUser()
   const navigate = useNavigate()
+  const { staff } = useAuth()
 
   // Someone scanned the door QR with the phone camera while signed out: after signing in (or up),
   // the gate leaves the link here and we carry on to the check-in page
@@ -84,6 +98,15 @@ export function UserLayout() {
       />
 
       <div className="flex min-h-svh min-w-0 flex-1 flex-col">
+        {staff && (
+          <div className="flex items-center justify-between gap-3 border-b bg-accent px-4 py-2 text-sm text-accent-foreground">
+            <span>{t('user.viewAs.banner')}</span>
+            <Button size="sm" variant="outline" onClick={() => backToAdmin(navigate)}>
+              <ShieldCheck />
+              {t('user.viewAs.back')}
+            </Button>
+          </div>
+        )}
         <header className="sticky top-0 z-10 border-b bg-background/90 backdrop-blur md:hidden">
           <div className="flex h-14 items-center justify-between gap-4 px-4">
             <Link to="/app" className="flex items-center gap-2.5">

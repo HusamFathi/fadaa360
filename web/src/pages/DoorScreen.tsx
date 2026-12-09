@@ -12,16 +12,16 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/lib/auth'
-import { checkInUrl, getDoorCode } from '@/lib/doorCheckIn'
-import { countCheckIns, getDoorSession } from '@/lib/doorSessions'
+import { checkInUrl, type DoorCodeInfo, getDoorCode } from '@/lib/doorCheckIn'
+import { countCheckIns } from '@/lib/doorSessions'
 import { formatDateTime, formatNumber } from '@/lib/format'
+import { floorKey } from '@/lib/spaces'
 
 const SLOT_SECONDS = 30
 // Answers that retrying will not change
-const FATAL = ['not_self_scan', 'session_ended', 'not_found', 'forbidden', 'mfa_required', 'bad_request']
+const FATAL = ['space_inactive', 'not_found', 'forbidden', 'mfa_required', 'bad_request']
 const FATAL_KEY: Record<string, string> = {
-  not_self_scan: 'door.notSelf',
-  session_ended: 'door.ended',
+  space_inactive: 'door.inactive',
   not_found: 'door.notFound',
   bad_request: 'door.notFound',
   forbidden: 'door.forbidden',
@@ -30,8 +30,10 @@ const FATAL_KEY: Record<string, string> = {
 
 // Asks the server for the code behind the QR, and again the moment it expires (every 30 seconds).
 // On a network error it keeps showing the last code and retries every few seconds.
-function useDoorCode(sessionId: string) {
+// Each answer also says which session is in the room now, so the screen follows the schedule by itself.
+function useDoorCode(spaceId: string) {
   const [code, setCode] = useState<{ value: string; expiresAt: number } | null>(null)
+  const [info, setInfo] = useState<DoorCodeInfo | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -39,7 +41,7 @@ function useDoorCode(sessionId: string) {
     let timer: ReturnType<typeof setTimeout> | undefined
 
     async function load() {
-      const res = await getDoorCode(sessionId)
+      const res = await getDoorCode(spaceId)
       if (stopped) return
       if (!res.data) {
         setError(res.error)
@@ -47,6 +49,7 @@ function useDoorCode(sessionId: string) {
         return
       }
       setError(null)
+      setInfo(res.data)
       setCode({ value: res.data.code, expiresAt: Date.now() + res.data.expires_in_ms })
       timer = setTimeout(load, Math.max(500, res.data.expires_in_ms))
     }
@@ -56,23 +59,24 @@ function useDoorCode(sessionId: string) {
       stopped = true
       clearTimeout(timer)
     }
-  }, [sessionId])
+  }, [spaceId])
 
-  return { code, error }
+  return { code, info, error }
 }
 
-// P13: the screen at the entrance. Full screen, no menu: the session, a QR that changes every 30 seconds
-// and how many people are in.
+// P13: the screen at a room's entrance. Full screen, no menu: the room, the session in it now, a QR that
+// changes every 30 seconds and how many people are in.
 export default function DoorScreen() {
   const { t, i18n } = useTranslation()
-  const { sessionId = '' } = useParams()
+  const { spaceId = '' } = useParams()
   const { staff } = useAuth()
-  const { code, error } = useDoorCode(sessionId)
+  const { code, info, error } = useDoorCode(spaceId)
 
-  const session = useQuery({ queryKey: ['door-session', sessionId], queryFn: () => getDoorSession(sessionId) })
+  const current = info?.session ?? null
   const inside = useQuery({
-    queryKey: ['door-count', sessionId],
-    queryFn: () => countCheckIns(sessionId),
+    queryKey: ['door-count', current?.id],
+    queryFn: () => countCheckIns(current!.id),
+    enabled: !!current,
     refetchInterval: 10_000,
   })
 
@@ -86,8 +90,8 @@ export default function DoorScreen() {
 
   const fatal = error && FATAL.includes(error) ? error : null
   const offline = !!error && !fatal
-  const title = session.data?.title || session.data?.programs?.name || t('admin.door.session')
-  const url = code ? checkInUrl(sessionId, code.value) : ''
+  const url = code ? checkInUrl(spaceId, code.value) : ''
+  const floor = info?.space.floor != null ? floorKey(info.space.floor) : null
 
   async function copy() {
     await navigator.clipboard.writeText(url)
@@ -98,13 +102,26 @@ export default function DoorScreen() {
     <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted/40 p-6">
       <div className="flex flex-col items-center gap-3 text-center">
         <img src={logo} alt="" className="size-14 rounded-xl" />
-        {session.isPending ? (
+        {!info ? (
           <Skeleton className="h-8 w-56" />
         ) : (
           <>
-            <h1 className="text-2xl font-bold tracking-tight md:text-3xl">{title}</h1>
-            {session.data && (
-              <p className="text-muted-foreground">{formatDateTime(session.data.starts_at, i18n.language)}</p>
+            <h1 className="text-2xl font-bold tracking-tight md:text-3xl">{info.space.name}</h1>
+            {floor && <p className="text-sm text-muted-foreground">{t(floor.key, { n: floor.n })}</p>}
+            {current ? (
+              <div className="space-y-0.5">
+                <p className="text-lg font-medium">{current.title || t('admin.door.session')}</p>
+                <p className="text-muted-foreground">{formatDateTime(current.starts_at, i18n.language)}</p>
+              </div>
+            ) : (
+              <div className="space-y-0.5">
+                <p className="text-lg font-medium">{t('door.noSession')}</p>
+                {info.next && (
+                  <p className="text-muted-foreground">
+                    {t('door.next', { name: info.next.title || t('admin.door.session'), time: formatDateTime(info.next.starts_at, i18n.language) })}
+                  </p>
+                )}
+              </div>
             )}
           </>
         )}
@@ -135,6 +152,11 @@ export default function DoorScreen() {
                 </p>
               </div>
             )}
+            {current && !current.self_check_in && (
+              <Alert>
+                <AlertDescription>{t('door.deskOnly')}</AlertDescription>
+              </Alert>
+            )}
             {offline && (
               <Alert variant="destructive">
                 <WifiOff aria-hidden />
@@ -146,7 +168,7 @@ export default function DoorScreen() {
       )}
 
       <div className="flex flex-wrap items-center justify-center gap-3">
-        {inside.data !== undefined && (
+        {current && inside.data !== undefined && (
           <span className="flex items-center gap-2 rounded-full bg-background px-4 py-2 text-sm font-medium shadow-sm">
             <Users className="size-4 text-primary" aria-hidden />
             {t('door.checkedIn')}: {formatNumber(inside.data, i18n.language)}

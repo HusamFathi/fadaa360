@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js'
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { supabase } from '@/lib/supabase'
+import { setViewingAsAttendee } from '@/lib/viewMode'
 
 export type TeamRole = 'admin' | 'coordinator' | 'receptionist' | 'me'
 export type Staff = { id: string; full_name: string; team_role: TeamRole; must_change_password: boolean }
@@ -87,6 +88,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
 
   const signOut = useCallback(async () => {
+    setViewingAsAttendee(false)
     await supabase.auth.signOut()
   }, [])
 

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, Outlet, useMatches } from 'react-router'
 import { AppSidebar } from '@/components/admin/AppSidebar'
 import { UserMenu } from '@/components/admin/UserMenu'
+import { ViewAsAttendeeButton } from '@/components/admin/ViewAsAttendeeButton'
 import { LangToggle } from '@/components/LangToggle'
 import {
   Breadcrumb,
@@ -60,6 +61,7 @@ export function AdminLayout() {
               })}
             </BreadcrumbList>
           </Breadcrumb>
+          <ViewAsAttendeeButton />
           <LangToggle />
           <UserMenu />
         </header>

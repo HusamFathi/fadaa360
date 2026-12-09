@@ -1,14 +1,17 @@
 import { useCallback, useState } from 'react'
 import type { CheckInState } from '@/components/user/CheckInResult'
 import { doorCheckIn } from '@/lib/doorCheckIn'
+import { getPosition } from '@/lib/geo'
 
-// Asks the server whether the signed-in person may enter. Used by the scan dialog and by the link page.
+// Reads where the phone is, then asks the server whether the signed-in person may enter.
+// Used by the scan dialog and by the link page.
 export function useDoorCheckIn() {
   const [state, setState] = useState<CheckInState | null>(null)
 
-  const run = useCallback(async (sessionId: string, code: string) => {
+  const run = useCallback(async (spaceId: string, code: string) => {
     setState({ status: 'checking' })
-    const res = await doorCheckIn(sessionId, code)
+    const position = await getPosition()
+    const res = await doorCheckIn(spaceId, code, position)
     if (res.data) {
       setState({ status: 'answer', answer: res.data })
     } else {

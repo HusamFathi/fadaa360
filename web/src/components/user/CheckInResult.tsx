@@ -47,16 +47,28 @@ export function CheckInResult({
 
   if (state.status === 'answer') {
     const a = state.answer
-    const sessionName = a.session.title
+    const sessionName = a.session?.title
+    // Who, which session, and which room the door belongs to
+    const who = [a.name, ...(sessionName ? [sessionName] : []), a.space.name]
     if (a.result === 'accepted') {
       tone = 'ok'
       title = t('user.checkin.accepted')
-      lines = [a.name, ...(sessionName ? [sessionName] : []), t('user.checkin.acceptedAt', { time: time(a.at, lang) })]
+      lines = [...who, t('user.checkin.acceptedAt', { time: time(a.at, lang) })]
     } else {
-      title = t(`user.checkin.reason.${a.reason}`, { time: a.at ? time(a.at, lang) : '' })
-      lines = [a.name, ...(sessionName ? [sessionName] : [])]
+      title = t(`user.checkin.reason.${a.reason}`, {
+        time: a.at ? time(a.at, lang) : '',
+        distance: a.distance_m ?? '',
+      })
+      lines = who
       if (a.reason === 'wrong_session' && a.correct_session) {
-        lines.push(t('user.checkin.wrongSessionHelp', { name: a.correct_session.title ?? '' }))
+        const room = a.correct_session.space?.name
+        lines.push(t('user.checkin.wrongSessionHelp', { name: a.correct_session.title ?? '' }) + (room ? ` · ${room}` : ''))
+      }
+      if (a.reason === 'too_far' || a.reason === 'location_unavailable') lines.push(t(`user.checkin.help.${a.reason}`))
+      if (a.reason === 'session_not_open' && a.next_session) {
+        lines.push(
+          t('user.checkin.nextHere', { name: a.next_session.title ?? '', time: time(a.next_session.starts_at, lang) }),
+        )
       }
     }
   } else {

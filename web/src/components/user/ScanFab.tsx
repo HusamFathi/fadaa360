@@ -34,7 +34,7 @@ export function ScanFab({ variant }: { variant: 'fab' | 'rail' }) {
       return false
     }
     setNotDoor(false)
-    void run(link.sessionId, link.code)
+    void run(link.spaceId, link.code)
     return true
   }
 

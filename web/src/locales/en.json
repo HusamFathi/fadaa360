@@ -523,8 +523,8 @@
     },
     "door": {
       "title": "Door QR",
-      "subtitle": "Sessions where attendees check in by scanning a QR code at the entrance.",
-      "how": "Open the door screen on a tablet or TV at the entrance. Attendees scan the QR with the scan button in their account, or with their phone camera. The code changes every 30 seconds, so a photo of it stops working.",
+      "subtitle": "Every room has its own door and its own QR code. Attendees check in by scanning the QR of the room they enter.",
+      "how": "Open the door screen of a room on a tablet or TV at its entrance. Attendees scan the QR with the scan button in their account, or with their phone camera, and must be at the venue (within 50 m). The code changes every 30 seconds, so a photo of it stops working.",
       "selfOn": "Self check-in on",
       "selfOff": "Desk check-in",
       "open": "Open door screen",
@@ -533,13 +533,21 @@
       "basicOnly": "Self check-in is only for sessions with the Basic identity check. This one checks photo or ID at the desk.",
       "live": "Live now",
       "startsAt": "Starts {{time}}",
-      "emptyTitle": "No sessions to show",
-      "emptyHelp": "Sessions that have not ended yet appear here.",
+      "emptyTitle": "No rooms to show",
+      "emptyHelp": "Active rooms appear here. Add them on the Spaces page.",
       "loadError": "Could not load the sessions. Refresh and try again",
       "saveError": "Could not save. Try again",
       "onToast": "Self check-in is on",
       "offToast": "Self check-in is off",
-      "session": "Session"
+      "session": "Session",
+      "noRoomTitle": "Sessions without a room",
+      "noRoomHelp": "These sessions have no door to scan at yet. Choose the room they take place in.",
+      "chooseRoom": "Choose a room",
+      "roomSaved": "Room saved",
+      "noSessions": "No upcoming sessions in this room."
+    },
+    "viewAs": {
+      "button": "Attendee view"
     }
   },
   "auth": {
@@ -844,7 +852,7 @@
     },
     "checkin": {
       "title": "Check-in",
-      "checking": "Checking your registration…",
+      "checking": "Checking your location and registration…",
       "accepted": "You can enter",
       "acceptedAt": "Checked in at {{time}}",
       "rejected": "Not checked in",
@@ -854,13 +862,24 @@
         "wrong_session": "Wrong session",
         "already_checked_in": "Already checked in at {{time}}",
         "code_expired": "Code expired: scan again",
-        "session_not_open": "This session is not open for check-in"
+        "session_not_open": "This session is not open for check-in",
+        "too_far": "You are not at the venue ({{distance}} m away)",
+        "location_unavailable": "We could not confirm your location"
       },
       "wrongSessionHelp": "The session you are registered for right now: {{name}}",
       "invalidLink": "This check-in link is not valid. Scan the QR code at the door again.",
       "error": "Could not reach the server. Check your connection and try again.",
       "scanAgain": "Scan again",
-      "home": "Back to home"
+      "home": "Back to home",
+      "help": {
+        "too_far": "Check-in works only within 50 m of 360 Space. Come to the entrance and scan again.",
+        "location_unavailable": "Allow location access for this site in your browser settings, make sure GPS is on, then scan again."
+      },
+      "nextHere": "Next session here: {{name}} at {{time}}"
+    },
+    "viewAs": {
+      "banner": "You are viewing the app as an attendee.",
+      "back": "Back to admin"
     }
   },
   "door": {
@@ -874,11 +893,13 @@
     "retry": "Try again",
     "back": "Back",
     "loadError": "Could not load this session",
-    "notSelf": "This session is not set to self check-in.",
-    "ended": "This session has ended.",
-    "notFound": "Session not found.",
+    "notFound": "Room not found.",
     "forbidden": "You are not allowed to open the door screen.",
     "mfa": "Finish the 2-step login to open the door screen.",
-    "scanTitle": "Door QR"
+    "scanTitle": "Door QR",
+    "inactive": "This room is not active.",
+    "noSession": "No session right now",
+    "next": "Next: {{name}} · {{time}}",
+    "deskOnly": "The session running now uses check-in at the desk, not self check-in."
   }
 }

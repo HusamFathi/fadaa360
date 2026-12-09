@@ -1,3 +1,4 @@
+import type { Position } from '@/lib/geo'
 import { supabase } from '@/lib/supabase'
 
 // The two Edge Functions behind self check-in (design.md E3 and E4)
@@ -9,19 +10,34 @@ export type Reason =
   | 'already_checked_in'
   | 'code_expired'
   | 'session_not_open'
+  | 'too_far'
+  | 'location_unavailable'
 
-type SessionBrief = { id: string; title: string | null; starts_at: string }
+export type SpaceBrief = { id: string; name: string; floor: number | null }
+export type SessionBrief = { id: string; title: string | null; starts_at: string; ends_at?: string }
 
 export type CheckInAnswer =
-  | { result: 'accepted'; name: string; at: string; session: SessionBrief }
+  | { result: 'accepted'; name: string; at: string; space: SpaceBrief; session: SessionBrief }
   | {
       result: 'rejected'
       reason: Reason
       name: string
       at?: string
-      session: SessionBrief
-      correct_session?: SessionBrief
+      space: SpaceBrief
+      session: SessionBrief | null
+      correct_session?: SessionBrief & { space?: { name: string; floor: number | null } | null }
+      next_session?: SessionBrief | null
+      distance_m?: number
     }
+
+// What the door screen needs: the code, and which session is in the room
+export type DoorCodeInfo = {
+  code: string
+  expires_in_ms: number
+  space: SpaceBrief
+  session: (SessionBrief & { self_check_in: boolean }) | null
+  next: (SessionBrief & { self_check_in: boolean }) | null
+}
 
 type Result<T> = { data: T; error?: undefined } | { data?: undefined; error: string }
 
@@ -42,20 +58,19 @@ async function call<T>(fn: string, body: Record<string, unknown>): Promise<Resul
   return { data: data as T }
 }
 
-// Door screen: the code behind the QR, and how long until it must be replaced
-export const getDoorCode = (sessionId: string) =>
-  call<{ code: string; expires_in_ms: number }>('door-code', { session_id: sessionId })
+// Door screen: the code behind the room's QR, how long until it must be replaced, and the session in the room
+export const getDoorCode = (spaceId: string) => call<DoorCodeInfo>('door-code', { space_id: spaceId })
 
-// Attendee: ask whether they may enter
-export const doorCheckIn = (sessionId: string, code: string) =>
-  call<CheckInAnswer>('door-check-in', { session_id: sessionId, code })
+// Attendee: ask whether they may enter. The position is where the phone is now (null: it could not tell).
+export const doorCheckIn = (spaceId: string, code: string, position: Position | null) =>
+  call<CheckInAnswer>('door-check-in', { space_id: spaceId, code, position })
 
 // ---- The link inside the QR ----
 
 export const CHECK_IN_PATH = '/app/check-in'
 
-export function checkInUrl(sessionId: string, code: string) {
-  const params = new URLSearchParams({ s: sessionId, c: code })
+export function checkInUrl(spaceId: string, code: string) {
+  const params = new URLSearchParams({ sp: spaceId, c: code })
   return `${window.location.origin}${CHECK_IN_PATH}?${params}`
 }
 
@@ -81,13 +96,13 @@ export function takePendingCheckIn(): string | null {
 }
 
 // Reads what the scanner saw. Only links to this site's check-in page count.
-export function parseCheckInLink(text: string): { sessionId: string; code: string } | null {
+export function parseCheckInLink(text: string): { spaceId: string; code: string } | null {
   try {
     const url = new URL(text.trim())
     if (url.origin !== window.location.origin || url.pathname !== CHECK_IN_PATH) return null
-    const sessionId = url.searchParams.get('s') ?? ''
+    const spaceId = url.searchParams.get('sp') ?? ''
     const code = url.searchParams.get('c') ?? ''
-    return sessionId && code ? { sessionId, code } : null
+    return spaceId && code ? { spaceId, code } : null
   } catch {
     return null
   }
