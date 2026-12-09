@@ -531,7 +531,6 @@
       "open": "Open door screen",
       "turnOn": "Turn on self check-in",
       "turnOff": "Turn off",
-      "basicOnly": "Self check-in is only for sessions with the Basic identity check. This one checks photo or ID at the desk.",
       "live": "Live now",
       "startsAt": "Starts {{time}}",
       "emptyTitle": "No rooms to show",

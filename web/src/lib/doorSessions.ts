@@ -6,7 +6,6 @@ export type DoorSession = {
   starts_at: string
   ends_at: string
   check_in_mode: 'desk_scan' | 'self_scan'
-  identity_level: 'basic' | 'photo' | 'id'
   space_id: string | null
   programs: { name: string } | null
 }
@@ -18,7 +17,7 @@ export type DoorRoom = {
   sessions: DoorSession[]
 }
 
-const SESSION_COLUMNS = 'id, title, starts_at, ends_at, check_in_mode, identity_level, space_id, programs(name)'
+const SESSION_COLUMNS = 'id, title, starts_at, ends_at, check_in_mode, space_id, programs(name)'
 
 // Every active room with its sessions that have not ended, plus the sessions that are in no room yet.
 // A room has its own door and its own QR; a session without a room has no door to scan at.
@@ -42,7 +41,7 @@ export async function listDoorRooms(): Promise<{ rooms: DoorRoom[]; unassigned: 
   return { rooms, unassigned: all.filter((x) => !x.space_id || !rooms.some((r) => r.id === x.space_id)) }
 }
 
-// Admin only (the database refuses anyone else). Photo and ID sessions cannot use self check-in.
+// Admin only (the database refuses anyone else)
 export async function setSelfCheckIn(id: string, on: boolean) {
   const { error } = await supabase
     .from('sessions')

@@ -171,7 +171,6 @@ function RoomCard({
           <div className="divide-y">
             {room.sessions.map((s) => {
               const self = s.check_in_mode === 'self_scan'
-              const basicOnly = s.identity_level !== 'basic'
               return (
                 <div key={s.id} className="space-y-2 py-3 first:pt-0 last:pb-0">
                   <div className="flex items-center justify-between gap-3">
@@ -180,12 +179,11 @@ function RoomCard({
                       {t(self ? 'admin.door.selfOn' : 'admin.door.selfOff')}
                       <Switch
                         checked={self}
-                        disabled={busyId === s.id || (basicOnly && !self)}
+                        disabled={busyId === s.id}
                         onCheckedChange={(on) => onToggle(s.id, on)}
                       />
                     </label>
                   </div>
-                  {basicOnly && !self && <p className="text-xs text-muted-foreground">{t('admin.door.basicOnly')}</p>}
                 </div>
               )
             })}
