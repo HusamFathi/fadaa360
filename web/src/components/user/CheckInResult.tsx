@@ -44,6 +44,8 @@ export function CheckInResult({
 
   let tone: 'ok' | 'bad' | 'warn' = 'bad'
   let title = t('user.checkin.rejected')
+  // note: what happened and what to do, in plain words. lines: who, which session, which room.
+  let note = ''
   let lines: string[] = []
 
   if (state.status === 'answer') {
@@ -54,28 +56,31 @@ export function CheckInResult({
     if (a.result === 'accepted') {
       tone = 'ok'
       title = t('user.checkin.accepted')
-      lines = [...who, t('user.checkin.acceptedAt', { time: time(a.at, lang) })]
-    } else {
-      title = t(`user.checkin.reason.${a.reason}`, {
-        time: a.at ? time(a.at, lang) : '',
-        distance: a.distance_m ?? '',
-      })
+      note = t('user.checkin.acceptedAt', { time: time(a.at, lang) })
       lines = who
+    } else {
+      const values = { time: a.at ? time(a.at, lang) : '', distance: a.distance_m ?? '' }
+      title = t(`user.checkin.reason.${a.reason}`, { ...values, defaultValue: t('user.checkin.rejected') })
+      note = t(`user.checkin.explain.${a.reason}`, { ...values, defaultValue: '' })
+      lines = who
+      // Already checked in is good news, not a failure: they are in
+      if (a.reason === 'already_checked_in') tone = 'ok'
       if (a.reason === 'wrong_session' && a.correct_session) {
         const room = a.correct_session.space?.name
-        lines.push(t('user.checkin.wrongSessionHelp', { name: a.correct_session.title ?? '' }) + (room ? ` · ${room}` : ''))
+        note += ' ' + t('user.checkin.wrongSessionHelp', { name: a.correct_session.title ?? '' }) + (room ? ` · ${room}` : '')
       }
-      if (a.reason === 'too_far' || a.reason === 'location_unavailable') lines.push(t(`user.checkin.help.${a.reason}`))
       if (a.reason === 'session_not_open' && a.next_session) {
-        lines.push(
-          t('user.checkin.nextHere', { name: a.next_session.title ?? '', time: time(a.next_session.starts_at, lang) }),
-        )
+        note +=
+          ' ' + t('user.checkin.nextHere', { name: a.next_session.title ?? '', time: time(a.next_session.starts_at, lang) })
       }
     }
   } else {
     tone = 'warn'
-    title = t(state.status === 'invalid' ? 'user.checkin.invalidLink' : 'user.checkin.error')
+    title = t(state.status === 'invalid' ? 'user.checkin.invalidTitle' : 'user.checkin.errorTitle')
+    note = t(state.status === 'invalid' ? 'user.checkin.invalidLink' : 'user.checkin.error')
   }
+  // The small label above the title says plainly whether the person got in
+  const failed = state.status === 'answer' && tone === 'bad'
 
   const Icon = tone === 'ok' ? CircleCheck : tone === 'warn' ? WifiOff : CircleX
   return (
@@ -91,13 +96,19 @@ export function CheckInResult({
         >
           <Icon className="size-9" aria-hidden />
         </span>
-        <div className="space-y-1">
+        <div className="space-y-2">
+          {failed && <p className="text-sm font-semibold text-destructive">{t('user.checkin.rejected')}</p>}
           <h2 className="text-xl font-bold tracking-tight">{title}</h2>
-          {lines.map((line) => (
-            <p key={line} className="text-sm text-muted-foreground">
-              {line}
-            </p>
-          ))}
+          {note && <p className="text-base">{note.trim()}</p>}
+          {lines.length > 0 && (
+            <div className="pt-1">
+              {lines.map((line) => (
+                <p key={line} className="text-sm text-muted-foreground">
+                  {line}
+                </p>
+              ))}
+            </div>
+          )}
         </div>
         <div className="flex flex-wrap justify-center gap-2">
           {tone !== 'ok' && onScanAgain && <Button onClick={onScanAgain}>{t('user.checkin.scanAgain')}</Button>}

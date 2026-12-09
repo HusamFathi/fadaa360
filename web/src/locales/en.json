@@ -868,27 +868,35 @@
       "acceptedAt": "Checked in at {{time}}",
       "rejected": "Not checked in",
       "reason": {
-        "not_registered": "Not registered for this session",
+        "not_registered": "You are not registered for this session",
         "not_approved": "Your registration is not approved yet",
-        "wrong_session": "Wrong session",
-        "already_checked_in": "Already checked in at {{time}}",
-        "code_expired": "Code expired: scan again",
-        "session_not_open": "This session is not open for check-in",
-        "too_far": "You are not at the venue ({{distance}} m away)",
-        "location_unavailable": "We could not confirm your location"
+        "wrong_session": "This is not your session",
+        "already_checked_in": "You are already checked in",
+        "code_expired": "This QR code has expired",
+        "session_not_open": "Check-in is not open right now",
+        "too_far": "You are too far from the venue",
+        "location_unavailable": "We could not confirm where you are"
       },
       "wrongSessionHelp": "The session you are registered for right now: {{name}}",
       "invalidLink": "This check-in link is not valid. Scan the QR code at the door again.",
       "error": "Could not reach the server. Check your connection and try again.",
       "scanAgain": "Scan again",
       "home": "Back to home",
-      "help": {
-        "too_far": "Check-in works only within 50 m of 360 Space. Come to the entrance and scan again.",
-        "location_unavailable": "Allow location access for this site in your browser settings, make sure GPS is on, then scan again."
-      },
       "nextHere": "Next session here: {{name}} at {{time}}",
       "locating": "Getting your location…",
-      "locatingHelp": "If your browser asks to use your location, tap Allow."
+      "locatingHelp": "If your browser asks to use your location, tap Allow.",
+      "explain": {
+        "not_registered": "Register for this session first, or ask the staff at the desk to help you.",
+        "not_approved": "Wait until your registration is approved, or ask the staff at the desk.",
+        "wrong_session": "You are registered for a different session.",
+        "already_checked_in": "You checked in at {{time}}. You do not need to scan again.",
+        "code_expired": "The code changes every 30 seconds. Scan the QR on the door screen again.",
+        "session_not_open": "Check-in opens 30 minutes before the session starts and closes when it ends. This session may also use check-in at the desk.",
+        "too_far": "You are about {{distance}} m away. Check-in works only within 50 m of 360 Space. Come to the entrance and scan again.",
+        "location_unavailable": "Allow location access for this site in your browser settings, turn on GPS, then scan again."
+      },
+      "invalidTitle": "This QR code cannot be used",
+      "errorTitle": "Could not check you in"
     },
     "viewAs": {
       "banner": "You are viewing the app as an attendee.",
