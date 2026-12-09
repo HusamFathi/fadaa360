@@ -99,25 +99,25 @@ export default function DoorScreen() {
   }
 
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted/40 p-6">
-      <div className="flex flex-col items-center gap-3 text-center">
-        <img src={logo} alt="" className="size-14 rounded-xl" />
+    <main className="grid min-h-svh content-center justify-items-center gap-6 bg-muted/40 p-6 lg:grid-cols-2 lg:gap-x-16 lg:gap-y-8 lg:px-16 xl:px-28">
+      <div className="flex flex-col items-center gap-3 text-center lg:col-start-1 lg:row-start-1 lg:items-start lg:justify-self-start lg:self-end lg:text-start">
+        <img src={logo} alt="" className="size-14 rounded-xl lg:size-20" />
         {!info ? (
           <Skeleton className="h-8 w-56" />
         ) : (
           <>
-            <h1 className="text-2xl font-bold tracking-tight md:text-3xl">{info.space.name}</h1>
-            {floor && <p className="text-sm text-muted-foreground">{t(floor.key, { n: floor.n })}</p>}
+            <h1 className="text-2xl font-bold tracking-tight md:text-3xl lg:text-5xl">{info.space.name}</h1>
+            {floor && <p className="text-sm text-muted-foreground lg:text-lg">{t(floor.key, { n: floor.n })}</p>}
             {current ? (
               <div className="space-y-0.5">
-                <p className="text-lg font-medium">{current.title || t('admin.door.session')}</p>
-                <p className="text-muted-foreground">{formatDateTime(current.starts_at, i18n.language)}</p>
+                <p className="text-lg font-medium lg:text-2xl">{current.title || t('admin.door.session')}</p>
+                <p className="text-muted-foreground lg:text-lg">{formatDateTime(current.starts_at, i18n.language)}</p>
               </div>
             ) : (
               <div className="space-y-0.5">
-                <p className="text-lg font-medium">{t('door.noSession')}</p>
+                <p className="text-lg font-medium lg:text-2xl">{t('door.noSession')}</p>
                 {info.next && (
-                  <p className="text-muted-foreground">
+                  <p className="text-muted-foreground lg:text-lg">
                     {t('door.next', { name: info.next.title || t('admin.door.session'), time: formatDateTime(info.next.starts_at, i18n.language) })}
                   </p>
                 )}
@@ -128,19 +128,26 @@ export default function DoorScreen() {
       </div>
 
       {fatal ? (
-        <Alert variant="destructive" className="max-w-md">
+        <Alert variant="destructive" className="max-w-md lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:justify-self-center">
           <AlertDescription>{t(FATAL_KEY[fatal] ?? 'door.loadError')}</AlertDescription>
         </Alert>
       ) : (
-        <Card className="w-full max-w-md">
+        <Card className="w-full max-w-md lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-xl lg:justify-self-center">
           <CardContent className="flex flex-col items-center gap-5">
             <p className="text-center font-medium">{t('door.heading')}</p>
             {/* QR codes need dark modules on a light background, whatever the theme */}
             <div className="rounded-xl bg-white p-3 shadow-sm">
               {code ? (
-                <QRCodeSVG value={url} size={288} level="M" marginSize={1} title={t('door.scanTitle')} className="max-w-full" />
+                <QRCodeSVG
+                  value={url}
+                  size={420}
+                  level="M"
+                  marginSize={1}
+                  title={t('door.scanTitle')}
+                  className="h-auto w-72 max-w-full lg:w-[min(30rem,50svh)]"
+                />
               ) : (
-                <Skeleton className="size-72 max-w-full" />
+                <Skeleton className="size-72 max-w-full lg:size-[min(30rem,50svh)]" />
               )}
             </div>
             <p className="text-center text-sm text-muted-foreground">{t('door.step')}</p>
@@ -167,7 +174,7 @@ export default function DoorScreen() {
         </Card>
       )}
 
-      <div className="flex flex-wrap items-center justify-center gap-3">
+      <div className="flex flex-wrap items-center justify-center gap-3 lg:col-start-1 lg:row-start-2 lg:justify-self-start lg:self-start">
         {current && inside.data !== undefined && (
           <span className="flex items-center gap-2 rounded-full bg-background px-4 py-2 text-sm font-medium shadow-sm">
             <Users className="size-4 text-primary" aria-hidden />

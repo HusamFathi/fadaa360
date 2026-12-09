@@ -1,14 +1,16 @@
-import { CameraOff, Flashlight, FlashlightOff, Loader2 } from 'lucide-react'
+import { CameraOff, Flashlight, FlashlightOff, Loader2, ZoomIn, ZoomOut } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BarcodeDetector as DetectorType } from 'barcode-detector/ponyfill'
 import { Button } from '@/components/ui/button'
+import { Slider } from '@/components/ui/slider'
 
 type Problem = 'denied' | 'noCamera' | 'unsupported'
 type DetectorClass = typeof DetectorType
 
 // Camera features that browsers have but TypeScript's DOM types do not list yet
-type TorchCapabilities = MediaTrackCapabilities & { torch?: boolean }
+type ZoomRange = { min: number; max: number; step: number }
+type CameraCapabilities = MediaTrackCapabilities & { torch?: boolean; zoom?: ZoomRange }
 
 // Chrome on Android has a native detector. Everywhere else the ponyfill (ZXing, WebAssembly) is
 // loaded only when the scanner opens, so the main bundle stays small.
@@ -34,9 +36,12 @@ export function QrScanner({ onText }: { onText: (text: string) => boolean }) {
   const [ready, setReady] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const trackRef = useRef<MediaStreamTrack | null>(null)
-  // The flash button only appears on phones whose camera can light the torch
-  const [torchSupported, setTorchSupported] = useState(false)
   const [torchOn, setTorchOn] = useState(false)
+  // The flash button is always there; if the phone or browser refuses the flash we say so
+  const [flashFailed, setFlashFailed] = useState(false)
+  // The zoom slider appears on phones whose camera can zoom (most Android phones in Chrome)
+  const [zoomRange, setZoomRange] = useState<ZoomRange | null>(null)
+  const [zoom, setZoom] = useState(1)
 
   useEffect(() => {
     onTextRef.current = onText
@@ -51,7 +56,8 @@ export function QrScanner({ onText }: { onText: (text: string) => boolean }) {
       setProblem(null)
       setReady(false)
       setTorchOn(false)
-      setTorchSupported(false)
+      setFlashFailed(false)
+      setZoomRange(null)
       if (!navigator.mediaDevices?.getUserMedia) return setProblem('unsupported')
       try {
         // Ask for a sharp picture: a QR code on a screen a few meters away needs the pixels
@@ -68,13 +74,17 @@ export function QrScanner({ onText }: { onText: (text: string) => boolean }) {
       video.srcObject = stream
       await video.play().catch(() => undefined)
 
-      // Keep refocusing while the phone moves (not every phone allows it), and see if there is a flash
+      // Keep refocusing while the phone moves (not every phone allows it), and see if the camera can zoom
       const track = stream.getVideoTracks()[0]
       trackRef.current = track ?? null
       if (track) {
-        const caps = (track.getCapabilities?.() ?? {}) as TorchCapabilities
+        const caps = (track.getCapabilities?.() ?? {}) as CameraCapabilities
         await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] } as unknown as MediaTrackConstraints).catch(() => undefined)
-        if (!stopped) setTorchSupported(!!caps.torch)
+        if (!stopped && caps.zoom && caps.zoom.max > caps.zoom.min) {
+          const current = (track.getSettings() as { zoom?: number }).zoom
+          setZoomRange(caps.zoom)
+          setZoom(current ?? caps.zoom.min)
+        }
       }
 
       let detector: DetectorType
@@ -119,11 +129,19 @@ export function QrScanner({ onText }: { onText: (text: string) => boolean }) {
     try {
       await track.applyConstraints({ advanced: [{ torch: next }] } as unknown as MediaTrackConstraints)
       setTorchOn(next)
+      setFlashFailed(false)
     } catch {
-      // The phone refused: hide the button instead of leaving one that does nothing
-      setTorchSupported(false)
+      // The phone or browser has no flash control (iPhone Safari, front cameras...)
+      setFlashFailed(true)
       setTorchOn(false)
     }
+  }
+
+  function changeZoom(value: number) {
+    setZoom(value)
+    void trackRef.current
+      ?.applyConstraints({ advanced: [{ zoom: value }] } as unknown as MediaTrackConstraints)
+      .catch(() => undefined)
   }
 
   if (problem) {
@@ -146,18 +164,43 @@ export function QrScanner({ onText }: { onText: (text: string) => boolean }) {
       <video ref={videoRef} muted playsInline className="size-full object-cover" aria-label={t('user.scan.title')} />
       {/* Frame that shows where to aim */}
       <div className="pointer-events-none absolute inset-[6%] rounded-2xl border-2 border-white/80 shadow-[0_0_0_999px_rgb(0_0_0/0.3)]" />
-      {ready && torchSupported && (
-        <Button
-          type="button"
-          size="icon-lg"
-          variant={torchOn ? 'default' : 'secondary'}
-          className="absolute end-3 top-3 size-11 rounded-full shadow-md [&_svg:not([class*='size-'])]:size-5"
-          aria-label={t(torchOn ? 'user.scan.flashOff' : 'user.scan.flashOn')}
-          aria-pressed={torchOn}
-          onClick={() => void toggleTorch()}
+      {ready && (
+        <>
+          <Button
+            type="button"
+            size="icon-lg"
+            variant={torchOn ? 'default' : 'secondary'}
+            className="absolute end-3 top-3 size-11 rounded-full shadow-md [&_svg:not([class*='size-'])]:size-5"
+            aria-label={t(torchOn ? 'user.scan.flashOff' : 'user.scan.flashOn')}
+            aria-pressed={torchOn}
+            onClick={() => void toggleTorch()}
+          >
+            {torchOn ? <Flashlight aria-hidden /> : <FlashlightOff aria-hidden />}
+          </Button>
+          {flashFailed && (
+            <p className="absolute start-3 top-3 max-w-[60%] rounded-lg bg-black/70 px-3 py-2 text-xs text-white" role="status">
+              {t('user.scan.flashUnavailable')}
+            </p>
+          )}
+        </>
+      )}
+      {ready && zoomRange && (
+        <div
+          dir="ltr"
+          className="absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-full bg-black/55 px-4 py-2 text-white"
         >
-          {torchOn ? <Flashlight aria-hidden /> : <FlashlightOff aria-hidden />}
-        </Button>
+          <ZoomOut className="size-5 shrink-0" aria-hidden />
+          <Slider
+            className="py-2"
+            aria-label={t('user.scan.zoom')}
+            min={zoomRange.min}
+            max={zoomRange.max}
+            step={zoomRange.step || 0.1}
+            value={[zoom]}
+            onValueChange={([value]) => changeZoom(value)}
+          />
+          <ZoomIn className="size-5 shrink-0" aria-hidden />
+        </div>
       )}
       {!ready && (
         <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/60 text-sm text-white" role="status">

@@ -841,7 +841,7 @@
       "fab": "Scan to check in",
       "short": "Scan",
       "title": "Scan the door QR",
-      "help": "Fit the whole QR code in the frame. In low light, turn on the flash.",
+      "help": "Fit the whole QR code in the frame. Zoom in if it is far, and turn on the flash in low light.",
       "starting": "Starting the camera…",
       "denied": "The camera is blocked. Allow it in your browser settings, then try again.",
       "noCamera": "No camera found on this device.",
@@ -850,7 +850,9 @@
       "retry": "Try again",
       "close": "Close",
       "flashOn": "Turn the flash on",
-      "flashOff": "Turn the flash off"
+      "flashOff": "Turn the flash off",
+      "zoom": "Zoom",
+      "flashUnavailable": "This phone or browser does not allow the flash."
     },
     "checkin": {
       "title": "Check-in",
