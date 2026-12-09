@@ -841,14 +841,16 @@
       "fab": "Scan to check in",
       "short": "Scan",
       "title": "Scan the door QR",
-      "help": "Point the camera at the QR code on the screen at the entrance.",
+      "help": "Fit the whole QR code in the frame. In low light, turn on the flash.",
       "starting": "Starting the camera…",
       "denied": "The camera is blocked. Allow it in your browser settings, then try again.",
       "noCamera": "No camera found on this device.",
       "unsupported": "This browser cannot scan QR codes. Use your phone camera instead.",
       "notDoor": "That is not a 360 Space check-in code.",
       "retry": "Try again",
-      "close": "Close"
+      "close": "Close",
+      "flashOn": "Turn the flash on",
+      "flashOff": "Turn the flash off"
     },
     "checkin": {
       "title": "Check-in",

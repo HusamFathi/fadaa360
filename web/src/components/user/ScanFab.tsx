@@ -72,7 +72,7 @@ export function ScanFab({ variant }: { variant: 'fab' | 'rail' }) {
       )}
 
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-sm">
+        <DialogContent className="max-w-[calc(100%-1rem)] gap-3 p-3 sm:max-w-lg sm:p-4">
           <DialogHeader>
             <DialogTitle>{t('user.scan.title')}</DialogTitle>
             <DialogDescription>{t('user.scan.help')}</DialogDescription>
