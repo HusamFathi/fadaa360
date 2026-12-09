@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate } from 'react-router'
 import { AuthLayout } from '@/components/AuthLayout'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { FormFieldset, FormLoading, FormMessage, SubmitButton } from '@/components/auth/FormState'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -25,6 +25,7 @@ export default function AdminMfa() {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const started = useRef(false)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     if (started.current) return
@@ -53,7 +54,14 @@ export default function AdminMfa() {
       setSecret(enrolled.data.totp.secret)
       setMode('enroll')
     })()
-  }, [])
+  }, [attempt])
+
+  function retry() {
+    // Run the load again (the guard above only stops the double run of React's dev mode)
+    started.current = false
+    setMode('loading')
+    setAttempt((n) => n + 1)
+  }
 
   // Only admins need this step, and it is done once the session is at the second level
   if (staff && (staff.team_role !== 'admin' || aal === 'aal2')) return <Navigate to="/admin" replace />
@@ -82,14 +90,18 @@ export default function AdminMfa() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {mode === 'loading' && <p className="text-sm text-muted-foreground">{t('admin.mfa.loading')}</p>}
+          {mode === 'loading' && <FormLoading label={t('admin.mfa.loading')} />}
           {mode === 'error' && (
-            <Alert variant="destructive">
-              <AlertDescription>{t('admin.mfa.error.load')}</AlertDescription>
-            </Alert>
+            <div className="space-y-3">
+              <FormMessage type="error">{t('admin.mfa.error.load')}</FormMessage>
+              <Button type="button" variant="outline" className="w-full" onClick={retry}>
+                {t('auth.state.retry')}
+              </Button>
+            </div>
           )}
           {(mode === 'enroll' || mode === 'verify') && (
-            <form onSubmit={onSubmit} className="space-y-4">
+            <form onSubmit={onSubmit}>
+             <FormFieldset busy={busy}>
               {mode === 'enroll' && (
                 <div className="space-y-3">
                   <img src={qr} alt="" className="mx-auto size-44 rounded-md border bg-white p-2" />
@@ -99,11 +111,7 @@ export default function AdminMfa() {
                   </p>
                 </div>
               )}
-              {error && (
-                <Alert variant="destructive">
-                  <AlertDescription>{t(error)}</AlertDescription>
-                </Alert>
-              )}
+              {error && <FormMessage type="error">{t(error)}</FormMessage>}
               <div className="space-y-2">
                 <Label htmlFor="code">{t('admin.mfa.code')}</Label>
                 <Input
@@ -118,9 +126,10 @@ export default function AdminMfa() {
                   autoFocus
                 />
               </div>
-              <Button type="submit" className="w-full" disabled={busy || code.length !== 6}>
-                {busy ? t('admin.mfa.submitting') : t('admin.mfa.submit')}
-              </Button>
+              <SubmitButton loading={busy} loadingLabel={t('admin.mfa.submitting')} disabled={code.length !== 6}>
+                {t('admin.mfa.submit')}
+              </SubmitButton>
+             </FormFieldset>
             </form>
           )}
           <Button variant="link" className="mt-2 w-full" onClick={() => void signOut()}>

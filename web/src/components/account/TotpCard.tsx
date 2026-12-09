@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { FormFieldset, FormLoading, FormMessage, SubmitButton } from '@/components/auth/FormState'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -19,6 +19,8 @@ export function TotpCard({ userId }: { userId: string }) {
   const [code, setCode] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  // What just worked, shown until the next action
+  const [done, setDone] = useState<string | null>(null)
 
   const factors = useQuery({
     queryKey: ['mfa-factors', userId],
@@ -32,6 +34,7 @@ export function TotpCard({ userId }: { userId: string }) {
 
   async function start() {
     setError(null)
+    setDone(null)
     setBusy(true)
     // Remove half-finished setups from an earlier visit first
     for (const f of factors.data?.all ?? []) {
@@ -59,17 +62,20 @@ export function TotpCard({ userId }: { userId: string }) {
     setSetup(null)
     setCode('')
     await qc.invalidateQueries({ queryKey: ['mfa-factors', userId] })
+    setDone('auth.totp.enabled')
   }
 
   async function turnOff() {
     const factor = factors.data?.totp[0]
     if (!factor) return
     setError(null)
+    setDone(null)
     setBusy(true)
     const { error: offError } = await supabase.auth.mfa.unenroll({ factorId: factor.id })
     setBusy(false)
     if (offError) return setError('auth.totp.error.stop')
     await qc.invalidateQueries({ queryKey: ['mfa-factors', userId] })
+    setDone('auth.totp.disabled')
   }
 
   return (
@@ -84,13 +90,20 @@ export function TotpCard({ userId }: { userId: string }) {
         <CardDescription>{t('auth.totp.help')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {error && (
-          <Alert variant="destructive">
-            <AlertDescription>{t(error)}</AlertDescription>
-          </Alert>
-        )}
-        {setup ? (
-          <form onSubmit={confirm} className="space-y-4">
+        {error && <FormMessage type="error">{t(error)}</FormMessage>}
+        {done && !error && <FormMessage type="success">{t(done)}</FormMessage>}
+        {factors.isPending ? (
+          <FormLoading label={t('admin.mfa.loading')} />
+        ) : factors.isError ? (
+          <div className="space-y-3">
+            <FormMessage type="error">{t('admin.mfa.error.load')}</FormMessage>
+            <Button type="button" variant="outline" className="w-full" onClick={() => void factors.refetch()}>
+              {t('auth.state.retry')}
+            </Button>
+          </div>
+        ) : setup ? (
+          <form onSubmit={confirm}>
+           <FormFieldset busy={busy}>
             <img src={setup.qr} alt="" className="mx-auto size-44 rounded-md border bg-white p-2" />
             <p className="text-center text-xs text-muted-foreground">{t('admin.mfa.secretHelp')}</p>
             <p dir="ltr" className="break-all rounded-md bg-muted p-2 text-center font-mono text-xs">
@@ -110,22 +123,23 @@ export function TotpCard({ userId }: { userId: string }) {
               />
             </div>
             <div className="flex gap-2">
-              <Button type="submit" className="flex-1" disabled={busy || code.length !== 6}>
+              <SubmitButton className="flex-1" loading={busy} loadingLabel={t('auth.state.saving')} disabled={code.length !== 6}>
                 {t('auth.totp.confirm')}
-              </Button>
+              </SubmitButton>
               <Button type="button" variant="outline" onClick={() => setSetup(null)}>
                 {t('auth.totp.cancel')}
               </Button>
             </div>
+           </FormFieldset>
           </form>
         ) : enabled ? (
-          <Button variant="outline" className="w-full" disabled={busy} onClick={() => void turnOff()}>
+          <SubmitButton type="button" variant="outline" loading={busy} loadingLabel={t('auth.state.working')} onClick={() => void turnOff()}>
             {t('auth.totp.turnOff')}
-          </Button>
+          </SubmitButton>
         ) : (
-          <Button variant="outline" className="w-full" disabled={busy || !factors.isSuccess} onClick={() => void start()}>
+          <SubmitButton type="button" variant="outline" loading={busy} loadingLabel={t('auth.state.working')} onClick={() => void start()}>
             {t('auth.totp.turnOn')}
-          </Button>
+          </SubmitButton>
         )}
       </CardContent>
     </Card>

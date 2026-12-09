@@ -5,8 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { z } from 'zod'
 import { AuthLayout } from '@/components/AuthLayout'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
+import { FormFieldset, FormMessage, SubmitButton } from '@/components/auth/FormState'
+import { PasswordInput } from '@/components/auth/PasswordInput'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -51,17 +51,12 @@ export default function AdminLogin() {
           <CardDescription>{t('admin.login.subtitle')}</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+          <form onSubmit={handleSubmit(onSubmit)} noValidate>
+           <FormFieldset busy={isSubmitting}>
             {notice === 'passwordReset' && !formError && (
-              <Alert>
-                <AlertDescription>{t('admin.login.passwordResetDone')}</AlertDescription>
-              </Alert>
+              <FormMessage type="success">{t('admin.login.passwordResetDone')}</FormMessage>
             )}
-            {formError && (
-              <Alert variant="destructive">
-                <AlertDescription>{t(formError)}</AlertDescription>
-              </Alert>
-            )}
+            {formError && <FormMessage type="error">{t(formError)}</FormMessage>}
             <div className="space-y-2">
               <Label htmlFor="email">{t('admin.login.email')}</Label>
               <Input
@@ -76,24 +71,23 @@ export default function AdminLogin() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">{t('admin.login.password')}</Label>
-              <Input
+              <PasswordInput
                 id="password"
-                type="password"
                 autoComplete="current-password"
-                dir="ltr"
                 aria-invalid={!!errors.password}
                 {...register('password')}
               />
               {errors.password && <p className="text-sm text-destructive">{t(errors.password.message ?? '')}</p>}
             </div>
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
-              {isSubmitting ? t('admin.login.submitting') : t('admin.login.submit')}
-            </Button>
+            <SubmitButton loading={isSubmitting} loadingLabel={t('admin.login.submitting')}>
+              {t('admin.login.submit')}
+            </SubmitButton>
             <div className="text-center">
               <Link to="/admin/forgot-password" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
                 {t('admin.login.forgot')}
               </Link>
             </div>
+           </FormFieldset>
           </form>
         </CardContent>
       </Card>

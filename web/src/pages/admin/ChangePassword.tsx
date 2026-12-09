@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
+import { toast } from 'sonner'
 import { AuthLayout } from '@/components/AuthLayout'
 import { NewPasswordForm } from '@/components/NewPasswordForm'
 import { Button } from '@/components/ui/button'
@@ -26,6 +27,7 @@ export default function ChangePassword() {
       if (flagError) return 'admin.password.error.generic'
     }
     await refresh()
+    toast.success(t('auth.state.passwordChanged'))
     navigate('/admin', { replace: true })
     return null
   }

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { z } from 'zod'
 import { AuthLayout } from '@/components/AuthLayout'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { FormFieldset, FormMessage, SubmitButton } from '@/components/auth/FormState'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -49,16 +49,11 @@ export default function ForgotPassword({ area = 'admin' }: { area?: 'admin' | 'u
         </CardHeader>
         <CardContent className="space-y-4">
           {sent ? (
-            <Alert>
-              <AlertDescription>{t(isUser ? 'auth.forgot.sent' : 'admin.forgot.sent')}</AlertDescription>
-            </Alert>
+            <FormMessage type="success">{t(isUser ? 'auth.forgot.sent' : 'admin.forgot.sent')}</FormMessage>
           ) : (
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-              {formError && (
-                <Alert variant="destructive">
-                  <AlertDescription>{t(formError)}</AlertDescription>
-                </Alert>
-              )}
+            <form onSubmit={handleSubmit(onSubmit)} noValidate>
+             <FormFieldset busy={isSubmitting}>
+              {formError && <FormMessage type="error">{t(formError)}</FormMessage>}
               <div className="space-y-2">
                 <Label htmlFor="email">{t('admin.login.email')}</Label>
                 <Input
@@ -71,9 +66,10 @@ export default function ForgotPassword({ area = 'admin' }: { area?: 'admin' | 'u
                 />
                 {errors.email && <p className="text-sm text-destructive">{t(errors.email.message ?? '')}</p>}
               </div>
-              <Button type="submit" className="w-full" disabled={isSubmitting}>
-                {isSubmitting ? t('admin.forgot.submitting') : t('admin.forgot.submit')}
-              </Button>
+              <SubmitButton loading={isSubmitting} loadingLabel={t('admin.forgot.submitting')}>
+                {t('admin.forgot.submit')}
+              </SubmitButton>
+             </FormFieldset>
             </form>
           )}
           {!isUser && <p className="text-center text-sm text-muted-foreground">{t('admin.forgot.askAdmin')}</p>}

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { AuthLayout } from '@/components/AuthLayout'
 import { NewPasswordForm } from '@/components/NewPasswordForm'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { FormLoading, FormMessage } from '@/components/auth/FormState'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { supabase } from '@/lib/supabase'
@@ -51,12 +51,10 @@ export default function ResetPassword({ area = 'admin' }: { area?: 'admin' | 'us
           <CardDescription>{t('admin.reset.subtitle')}</CardDescription>
         </CardHeader>
         <CardContent>
-          {state === 'checking' && <p className="text-sm text-muted-foreground">{t('admin.mfa.loading')}</p>}
+          {state === 'checking' && <FormLoading label={t('admin.mfa.loading')} />}
           {state === 'invalid' && (
             <div className="space-y-3">
-              <Alert variant="destructive">
-                <AlertDescription>{t('admin.reset.invalid')}</AlertDescription>
-              </Alert>
+              <FormMessage type="error">{t('admin.reset.invalid')}</FormMessage>
               <Button asChild variant="outline" className="w-full">
                 <Link to={`${base}/forgot-password`}>{t('admin.reset.askAgain')}</Link>
               </Button>

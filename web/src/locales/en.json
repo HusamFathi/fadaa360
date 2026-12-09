@@ -14,7 +14,7 @@
       "discussion": "Open discussion"
     },
     "footer": "© {{year}} Tanmia 360. 360 Space, Al-Rahba, Benghazi.",
-    "createAccount": "Create free account",
+    "bookNow": "Book a space now",
     "signIn": "Sign in"
   },
   "admin": {
@@ -614,7 +614,9 @@
       "error": {
         "start": "Could not start the setup. Try again",
         "stop": "Could not turn it off. Try again"
-      }
+      },
+      "enabled": "2-step login is now on",
+      "disabled": "2-step login is now off"
     },
     "backHome": "Back to home",
     "tabs": {
@@ -637,7 +639,20 @@
         "unavailable": "Sign-in with a mobile number is not available right now. Use your email instead"
       }
     },
-    "footer": "Tanmia 360 · 360 Space, Al-Rahba, Benghazi"
+    "footer": "Tanmia 360 · 360 Space, Al-Rahba, Benghazi",
+    "state": {
+      "signingIn": "Signing in…",
+      "creating": "Creating your account…",
+      "saving": "Saving…",
+      "working": "Please wait…",
+      "google": "Opening Google…",
+      "retry": "Try again",
+      "passwordChanged": "Your password was changed"
+    },
+    "password": {
+      "show": "Show password",
+      "hide": "Hide password"
+    }
   },
   "user": {
     "setup": {

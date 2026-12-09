@@ -1,3 +1,4 @@
+import { Loader2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
@@ -44,9 +45,9 @@ export function GoogleButton({ onError }: { onError: (messageKey: string) => voi
   }
 
   return (
-    <Button type="button" variant="outline" className="h-10 w-full" disabled={busy} onClick={() => void start()}>
-      <GoogleMark />
-      {t('auth.google.button')}
+    <Button type="button" variant="outline" className="h-10 w-full" disabled={busy} aria-busy={busy} onClick={() => void start()}>
+      {busy ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden /> : <GoogleMark />}
+      {busy ? t('auth.state.google') : t('auth.google.button')}
     </Button>
   )
 }

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import logo from '@/assets/tanmia360-logo.jpg'
 import { type AuthMode, MethodTabs, type Sent } from '@/components/auth/AuthMethods'
 import { GoogleButton } from '@/components/GoogleButton'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { FormMessage } from '@/components/auth/FormState'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 
@@ -44,15 +44,9 @@ export function AuthCard({
           {t('auth.or')}
           <Separator className="flex-1" />
         </div>
-        {error && (
-          <Alert variant="destructive">
-            <AlertDescription>{t(error)}</AlertDescription>
-          </Alert>
-        )}
+        {error && <FormMessage type="error">{t(error)}</FormMessage>}
         {sent ? (
-          <Alert>
-            <AlertDescription>{t(sent.key, { email: sent.email })}</AlertDescription>
-          </Alert>
+          <FormMessage type="success">{t(sent.key, { email: sent.email })}</FormMessage>
         ) : (
           <MethodTabs mode={mode} onError={setError} onSent={setSent} />
         )}

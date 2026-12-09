@@ -4,8 +4,7 @@ import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
+import { FormFieldset, FormMessage, SubmitButton } from '@/components/auth/FormState'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -103,12 +102,9 @@ export function ProfileSetupForm({
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-      {formError && (
-        <Alert variant="destructive">
-          <AlertDescription>{t(formError)}</AlertDescription>
-        </Alert>
-      )}
+    <form onSubmit={handleSubmit(onSubmit)} noValidate>
+     <FormFieldset busy={isSubmitting}>
+      {formError && <FormMessage type="error">{t(formError)}</FormMessage>}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
@@ -238,9 +234,10 @@ export function ProfileSetupForm({
         </div>
       )}
 
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
-        {isSubmitting ? t('auth.profile.saving') : submitLabel}
-      </Button>
+      <SubmitButton loading={isSubmitting} loadingLabel={t('auth.profile.saving')}>
+        {submitLabel}
+      </SubmitButton>
+     </FormFieldset>
     </form>
   )
 }

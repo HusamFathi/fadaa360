@@ -29,7 +29,7 @@ export default function Login() {
           <>
             {t('auth.login.noAccount')}{' '}
             <Link to="/signup" className="font-medium text-foreground underline-offset-4 hover:underline">
-              {t('landing.createAccount')}
+              {t('landing.bookNow')}
             </Link>
           </>
         }

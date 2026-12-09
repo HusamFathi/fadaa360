@@ -37,7 +37,7 @@ export default function Landing() {
             <Link to="/login">{t('landing.signIn')}</Link>
           </Button>
           <Button size="lg" className="max-sm:hidden" asChild>
-            <Link to="/signup">{t('landing.createAccount')}</Link>
+            <Link to="/signup">{t('landing.bookNow')}</Link>
           </Button>
         </div>
       </header>
@@ -57,7 +57,7 @@ export default function Landing() {
             <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
               <Button size="lg" className="h-11 px-5 text-base" asChild>
                 <Link to="/signup">
-                  {t('landing.createAccount')}
+                  {t('landing.bookNow')}
                   <ArrowRight data-icon="inline-end" className="rtl:rotate-180" />
                 </Link>
               </Button>
