@@ -1,6 +1,7 @@
 // Quick answers for the landing-page chat. They are used when the AI assistant (Edge Function chat-support)
 // cannot answer: no API key yet, the daily limit is reached, the service is busy, or there is no connection.
-// So the chat always gives an answer. Only facts that are true in the app today go in here.
+// So the chat always gives an answer. Only facts that are true today go in here: how the app works, and what
+// tanmia360.org says about the organization (contact details, programs, numbers, partners).
 //
 // The answer is in the language the visitor writes in (Arabic letters -> Arabic, Latin letters -> English).
 // If the message gives no clue, the language of the page is used.
@@ -12,11 +13,26 @@ type Topic = {
   // Words and phrases that point to this topic, in both languages. "=word" must match a whole word.
   words: string[]
   answer: Record<FaqLang, string>
+  // The answer already invites the visitor to create an account, so it gets no closing invitation
+  noCta?: boolean
+}
+
+// Contact details as printed on tanmia360.org. In Arabic text the phone number and the email are isolated
+// so that the + sign and the dots stay where they belong.
+// (non-breaking spaces keep the number on one line)
+const PHONE = '+218\u00A091\u00A0866\u00A06360'
+const EMAIL = 'info@tanmia360.org'
+const isolate = (text: string) => `\u2066${text}\u2069`
+
+// Said at the end of an answer to motivate the visitor to create an account and start booking
+const CTA: Record<FaqLang, string> = {
+  en: 'Ready to start? Create your free account with “Book a space now” and start booking.',
+  ar: 'جاهز للبدء؟ أنشئ حسابك المجاني عبر «احجز مساحتك الآن» وابدأ الحجز.',
 }
 
 const OTHER_HELP = {
-  en: 'Please ask the reception team at 360 Space.',
-  ar: 'اسأل فريق الاستقبال في 360 Space.',
+  en: `Please contact the team at 360 Space: ${PHONE} or ${EMAIL}.`,
+  ar: `تواصل مع فريق 360 Space: ${isolate(PHONE)} أو ${isolate(EMAIL)}.`,
 }
 
 // Order matters only when two topics score the same: the first one wins
@@ -60,9 +76,9 @@ const TOPICS: Topic[] = [
   {
     id: 'sessions',
     words: [
-      'session', 'sessions', 'workshop', 'workshops', 'training', '=course', '=courses', '=program', '=programs', '=event', '=events',
+      'session', 'sessions', 'workshop', 'workshops', 'training', '=course', '=courses',
       'registration', 'register for', 'my registrations', 'upcoming',
-      'جلسه', 'جلسات', 'ورشه', 'ورش', 'تدريب', 'دوره', 'دورات', 'برنامج', 'برامج', 'فعاليه', 'فعاليات', 'التسجيل في', 'تسجيلاتي', 'القادمه',
+      'جلسه', 'جلسات', 'ورشه', 'ورش', 'تدريب', 'دوره', 'دورات', 'التسجيل في', 'تسجيلاتي', 'القادمه',
     ],
     answer: {
       en: 'After you sign in, your Home page shows the upcoming sessions at 360 Space (some need approval) and your registrations with their status. How a person joins a particular session is arranged with the team, so please ask the team at 360 Space.',
@@ -71,6 +87,7 @@ const TOPICS: Topic[] = [
   },
   {
     id: 'book',
+    noCta: true,
     words: [
       'book a', 'book', 'booking', 'reserve', 'reservation', '=rent', '=rental', '=hire', 'organization', 'organisation',
       'احجز', 'حجز', 'حجوزات', 'استاجر', 'استئجار', 'ايجار', 'تاجير', 'منظمه', 'مؤسسه', 'مؤسساتي',
@@ -82,6 +99,7 @@ const TOPICS: Topic[] = [
   },
   {
     id: 'signup',
+    noCta: true,
     words: [
       'sign up', 'signup', 'create account', 'create an account', 'new account', 'open an account', 'register', 'join', 'account', 'google',
       'انشاء حساب', 'إنشاء حساب', 'حساب جديد', 'افتح حساب', 'فتح حساب', 'سجل حساب', 'اشتراك', 'اشترك', 'انضم', 'حساب',
@@ -93,6 +111,7 @@ const TOPICS: Topic[] = [
   },
   {
     id: 'signin',
+    noCta: true,
     words: [
       'sign in', 'signin', 'log in', 'login', 'password', 'forgot', 'reset',
       'تسجيل الدخول', 'سجل دخول', 'دخول', 'رمز المرور', 'كلمه المرور', 'كلمه السر', 'نسيت', 'اعاده تعيين',
@@ -105,12 +124,12 @@ const TOPICS: Topic[] = [
   {
     id: 'where',
     words: [
-      'where is', 'where are', 'where can', 'address', 'directions', '=map', 'how to get', 'how do i get', 'located', 'find you', 'benghazi', 'rahba',
+      'where is', 'where are', 'where can', 'where exactly', 'exact location', 'address', 'directions', '=map', 'how to get', 'how do i get', 'located', 'find you', 'benghazi', 'rahba',
       '=اين', '=وين', 'عنوان', 'موقعكم', 'مكانكم', 'موقع المكان', 'خريطه', 'كيف اوصل', 'الرحبه', 'بنغازي',
     ],
     answer: {
-      en: '360 Space is in Al-Rahba, Benghazi. I do not have a street address or a map here, so please ask the team at 360 Space for directions.',
-      ar: 'يقع 360 Space في الرحبة، بنغازي. لا أملك عنوانًا تفصيليًا أو خريطة هنا، لذا اسأل فريق 360 Space عن الاتجاهات.',
+      en: '360 Space is in Al-Rahba (Bin Ali Land), next to the 3rd Ring Road and next to Berenice University, in Benghazi. For directions, call the team on ' + PHONE + '.',
+      ar: 'يقع 360 Space في الرحبة (أرض بن علي)، بجوار الطريق الدائري الثالث وبجوار جامعة برنيق، في بنغازي. للاتجاهات اتصل بالفريق على ' + isolate(PHONE) + '.',
     },
   },
   {
@@ -149,12 +168,12 @@ const TOPICS: Topic[] = [
   {
     id: 'contact',
     words: [
-      'contact', 'phone number', 'phone', 'whatsapp', 'email address', 'your email', 'call you', '=call', 'reach you', 'support', 'reception', 'human', 'talk to', 'speak to', 'staff',
-      'تواصل', 'رقم', 'هاتف', 'واتساب', 'اتصال', 'اتصل', 'ايميل', 'استقبال', 'دعم', 'موظف', 'شخص حقيقي',
+      'contact', 'phone number', 'phone', 'whatsapp', 'email address', 'your email', '=email', 'call you', '=call', 'reach you', 'support', 'reception', 'human', 'talk to', 'speak to', 'staff', 'facebook', 'instagram', 'twitter', 'linkedin', 'social media', 'website',
+      'فيسبوك', 'انستقرام', 'لينكدان', 'تويتر', 'موقعكم الالكتروني', 'تواصل', 'رقم', 'هاتف', 'واتساب', 'اتصال', 'اتصل', 'ايميل', 'استقبال', 'دعم', 'موظف', 'شخص حقيقي',
     ],
     answer: {
-      en: 'I do not have a phone number or an email address here. You can visit the reception team at 360 Space in Al-Rahba, Benghazi.',
-      ar: 'لا أملك رقم هاتف أو بريدًا للتواصل هنا. يمكنك زيارة فريق الاستقبال في 360 Space في الرحبة، بنغازي.',
+      en: 'You can reach Tanmia 360 on ' + PHONE + ' or at ' + EMAIL + ', on Facebook (Tanmia360), Instagram (tanmia360) and LinkedIn, or visit the team at 360 Space in Al-Rahba, Benghazi.',
+      ar: 'يمكنك التواصل مع تنمية 360 على ' + isolate(PHONE) + ' أو عبر البريد ' + isolate(EMAIL) + '، أو على فيسبوك (Tanmia360) وإنستغرام (tanmia360) ولينكدإن، أو زيارة الفريق في 360 Space في الرحبة، بنغازي.',
     },
   },
   {
@@ -168,12 +187,67 @@ const TOPICS: Topic[] = [
   {
     id: 'about',
     words: [
-      'who are you', 'what do you do', 'what is tanmia', 'tanmia', 'non profit', 'nonprofit', 'founded', 'about you', 'about us',
+      'who are you', 'what do you do', 'what is tanmia', 'tanmia', 'non profit', 'nonprofit', 'founded', '=about you', '=about us',
       'من انتم', 'من انت', 'ماذا تفعلون', 'تنميه', 'منظمه غير ربحيه', 'تاسست', 'عنكم',
     ],
     answer: {
-      en: 'Tanmia 360 is a Libyan non-profit organization founded in Benghazi in 2018. 360 Space, in Al-Rahba, hosts its training programs, workshops and community events, and has rooms and meeting rooms.',
-      ar: 'تنمية 360 منظمة ليبية غير ربحية تأسست في بنغازي عام 2018. يستضيف 360 Space في الرحبة برامجها التدريبية وورش العمل والفعاليات المجتمعية، وفيه قاعات وغرف اجتماعات.',
+      en: 'Tanmia 360 is a Libyan non-governmental organization based in Benghazi. It was founded in 2018 and is led by a group of young professionals under the oversight of a Board of Trustees. It runs youth-led programs, trainings and events for the development of the community. 360 Space, in Al-Rahba, is its home.',
+      ar: 'تنمية 360 منظمة ليبية غير حكومية مقرها بنغازي، تأسست عام 2018 ويقودها مجموعة من الشباب المهنيين تحت إشراف مجلس أمناء. تنفّذ برامج وتدريبات وفعاليات يقودها الشباب لتنمية المجتمع. ومقرها 360 Space في الرحبة.',
+    },
+  },
+  {
+    id: 'mission',
+    words: [
+      'mission', 'vision', 'values', 'goal', 'goals', 'what does 360 mean', 'meaning of 360', 'principles',
+      'رؤيه', 'رؤيتكم', 'رؤيتنا', 'رسالتكم', 'رساله', 'قيم', 'اهداف', 'هدفكم', 'ماذا يعني 360', 'مبادئ',
+    ],
+    answer: {
+      en: 'Vision: comprehensive development in the community (this is what “360” stands for). Mission: to support it with sustainable, youth-led programs that address the community’s real needs. Values: integrity, credibility, partnership, transparency, professionalism and objectivity.',
+      ar: 'الرؤية: تحقيق تنمية شاملة في المجتمع (وهذا هو معنى «360»). الرسالة: دعم هذه التنمية ببرامج مستدامة يقودها الشباب وتلبّي احتياجات المجتمع فعليًا. القيم: النزاهة والمصداقية والشراكة والشفافية والمهنية والموضوعية.',
+    },
+  },
+  {
+    id: 'programs',
+    words: [
+      '=program', '=programs', '=event', '=events', 'initiative', 'initiatives', 'projects', 'urban forum', 'edrak', 'riada', 'jadwa', 'hanging garden', 'very verified', 'what do you offer', 'what do you do', 'entrepreneur', 'entrepreneurship',
+      'برنامج', 'برامج', 'فعاليه', 'فعاليات', 'مبادره', 'مبادرات', 'مشاريع', 'المنتدى الحضري', 'ادراك', 'ريادة', 'جدوى', 'الحديقه المعلقه', 'ماذا تقدمون',
+    ],
+    answer: {
+      en: 'Tanmia 360 programs include Edrak 360 Youth (Tripoli), Riada 360 Jadwa (feasibility studies), the Tanmia Urban Forum: The Road to Benghazi 2033, the Hanging Garden and Libya Very Verified. Past events include the Libyan Entrepreneurs vs. Covid-19 Conference (2020), Chevening Scholarship Awareness (2022) and the Tanmia Urban Forum (2023). It also trained young entrepreneurs in Benghazi in design thinking, strategic planning and business development, in an IOM project funded by the EU. For what is on now, ask the team at 360 Space.',
+      ar: 'من برامج تنمية 360: إدراك 360 للشباب (طرابلس)، ريادة 360 جدوى (دراسات الجدوى)، المنتدى الحضري «الطريق إلى بنغازي 2033»، الحديقة المعلّقة، وبرنامج ليبيا فيري فايد. ومن فعالياتها السابقة: مؤتمر رواد الأعمال الليبيين في مواجهة كوفيد-19 (2020)، والتوعية بمنحة تشيفنينغ (2022)، والمنتدى الحضري (2023). كما درّبت رواد أعمال شبابًا في بنغازي على التفكير التصميمي والتخطيط الاستراتيجي وتطوير الأعمال ضمن مشروع للمنظمة الدولية للهجرة بتمويل من الاتحاد الأوروبي. وللاطلاع على ما هو متاح الآن اسأل فريق 360 Space.',
+    },
+  },
+  {
+    id: 'impact',
+    words: [
+      'how many', 'numbers', 'statistics', 'impact', 'beneficiaries', 'achievements', 'track record', 'training hours',
+      'كم عدد', 'ارقام', 'احصائيات', 'تاثير', 'مستفيد', 'مستفيدين', 'انجازات', 'ساعات تدريب',
+    ],
+    answer: {
+      en: 'Tanmia 360 reports more than 6,000 training hours, more than 1,700 projects and programs, more than 2,000 direct and 1,000 indirect beneficiaries, and more than 3,500 people registered in its programs.',
+      ar: 'تذكر تنمية 360 أنها نفّذت أكثر من 6000 ساعة تدريب وأكثر من 1700 مشروع وبرنامج، واستفاد منها أكثر من 2000 مستفيد مباشر و1000 مستفيد غير مباشر، وسجّل في برامجها أكثر من 3500 شخص.',
+    },
+  },
+  {
+    id: 'partners',
+    words: [
+      'partner', 'partners', 'partnership', 'donor', 'donors', 'funded', 'funding', 'sponsor', 'sponsors', 'european union', 'undp', 'iom', 'usaid', 'world bank', 'british council', 'municipality',
+      'شريك', 'شركاء', 'شركاؤكم', 'ممول', 'تمويل', 'راعي', 'الاتحاد الاوروبي', 'البنك الدولي', 'المجلس الثقافي البريطاني', 'بلديه',
+    ],
+    answer: {
+      en: 'Tanmia 360 works with partners such as the European Union, IOM, UNDP, the World Bank, USAID, the British Council, the Municipality of Benghazi and Chevening Alumni Libya. If you would like to work with us, write to ' + EMAIL + '.',
+      ar: 'تعمل تنمية 360 مع شركاء منهم الاتحاد الأوروبي والمنظمة الدولية للهجرة وبرنامج الأمم المتحدة الإنمائي والبنك الدولي والوكالة الأمريكية للتنمية الدولية والمجلس الثقافي البريطاني وبلدية بنغازي وخريجو تشيفنينغ ليبيا. وإن رغبت في التعاون معنا فراسلنا على ' + isolate(EMAIL) + '.',
+    },
+  },
+  {
+    id: 'volunteer',
+    words: [
+      'volunteer', 'volunteering', 'intern', 'internship', 'join the team', 'job', 'jobs', 'career', 'careers', 'work with you', 'work with us', 'be part of',
+      'تطوع', 'متطوع', 'وظيفه', 'وظائف', 'عمل معكم', 'الانضمام الى الفريق', 'انضم الى الفريق', 'تدريب تعاوني',
+    ],
+    answer: {
+      en: 'You can be part of the Tanmia 360 community by taking part in its programs and activities, or by joining as an intern or a volunteer. To ask about it, write to ' + EMAIL + ' or message Tanmia 360 on social media.',
+      ar: 'يمكنك أن تكون جزءًا من مجتمع تنمية 360 بالمشاركة في برامجها وأنشطتها أو بالانضمام كمتدرّب أو متطوع. وللاستفسار راسل ' + isolate(EMAIL) + ' أو تواصل مع تنمية 360 على مواقع التواصل.',
     },
   },
   {
@@ -256,5 +330,6 @@ export function quickAnswer(text: string, pageLang: FaqLang): string {
   const lang = languageOf(text, pageLang)
   const id = matchTopic(text)
   const topic = TOPICS.find((t) => t.id === id)
-  return topic ? topic.answer[lang] : NOT_FOUND[lang]
+  const answer = topic ? topic.answer[lang] : NOT_FOUND[lang]
+  return topic?.noCta ? answer : `${answer} ${CTA[lang]}`
 }

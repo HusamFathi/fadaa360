@@ -34,7 +34,8 @@
         "refused": "I can’t help with that. Please ask something about 360 Space."
       },
       "close": "Close chat",
-      "disclaimerFaq": "These are quick answers, not a live assistant. Never share passwords or ID numbers here."
+      "disclaimerFaq": "These are quick answers, not a live assistant. Never share passwords or ID numbers here.",
+      "cta": "Create a free account to start booking"
     }
   },
   "admin": {

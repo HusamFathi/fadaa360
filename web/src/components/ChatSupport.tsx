@@ -1,7 +1,8 @@
-import { MessageCircle, SendHorizontal, X } from 'lucide-react'
+import { ArrowRight, MessageCircle, SendHorizontal, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -140,6 +141,15 @@ export function ChatSupport() {
               <Alert variant="destructive">
                 <AlertDescription>{t(`landing.chat.errors.${error}`)}</AlertDescription>
               </Alert>
+            )}
+            {/* Under every answer: the next step is to create the free account and start booking */}
+            {!pending && (
+              <Button asChild className="h-auto w-full whitespace-normal py-2">
+                <Link to="/signup">
+                  {t('landing.chat.cta')}
+                  <ArrowRight className="rtl:rotate-180" />
+                </Link>
+              </Button>
             )}
             <div ref={endRef} />
           </div>
