@@ -259,7 +259,7 @@ export default function AdminDesk() {
                     <RadioGroup
                       value={method}
                       onValueChange={(v) => setMethod(v as DeskMethod)}
-                      className="grid-cols-2"
+                      className="grid-cols-1 sm:grid-cols-2"
                     >
                       {(['cash', 'transfer'] as const).map((m) => (
                         <Label
