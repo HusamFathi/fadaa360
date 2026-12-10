@@ -1,0 +1,33 @@
+# Git hooks (lefthook). Installed automatically by `npm install` in web/ (lefthook's postinstall).
+# Skip once with:  LEFTHOOK=0 git commit / git push     Run by hand:  npx lefthook run pre-push   (from web/)
+# The same checks run in CI (.github/workflows/ci.yml), so a push that passes here passes there.
+
+pre-commit:
+  jobs:
+    - name: format
+      root: "web/"
+      glob: "*.{ts,tsx,mjs,css}"
+      run: npx oxfmt {staged_files}
+      stage_fixed: true
+    - name: i18n
+      root: "web/"
+      glob: "src/locales/*.json"
+      run: npm run check:i18n
+
+pre-push:
+  parallel: true
+  jobs:
+    - name: format
+      root: "web/"
+      run: npm run format:check
+    - name: lint
+      root: "web/"
+      run: npm run lint
+    - name: typecheck
+      root: "web/"
+      run: npm run typecheck
+    - name: i18n
+      root: "web/"
+      run: npm run check:i18n
+    - name: env
+      run: cd web && npm run check:env

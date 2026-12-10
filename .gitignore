@@ -2,6 +2,7 @@
 supabase/.temp/
 .env
 .env.*
+!.env.example
 .playwright-mcp/
 .firebase/
 firebase-debug.log

@@ -1,0 +1,174 @@
+# CI/CD for the web app.
+#
+#   feature branch -> merge/push to `dev`
+#   dev:   checks run -> all green -> `main` is fast-forwarded to the exact commit that was tested -> deployed
+#   main:  a direct push to main (hotfix) runs the same checks, then deploys
+#   PRs:   checks only
+#
+# Only Firebase Hosting is deployed here. Supabase migrations and edge functions are NOT touched by CI:
+# they stay manual (`supabase db push`, `supabase functions deploy`) when you decide.
+#
+# Why deploy is in this same workflow: a push made with the built-in GITHUB_TOKEN (the promote step) does not
+# start other workflows, so a separate "on push to main" deploy workflow would never fire after a promotion.
+name: CI
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Never cancel a run on dev/main halfway through promoting or deploying.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/dev' && github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: Web (format, lint, types, i18n, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - name: Format
+        run: npm run format:check
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Translations (en/ar keys, placeholders, keys used in code)
+        run: npm run check:i18n
+      - name: Env variables (declared, used and documented in .env.example files)
+        run: npm run check:env
+      - name: Build
+        run: npx vite build
+        env:
+          # Placeholders: this build only proves the app compiles. The real deploy build is in the deploy job.
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
+
+  edge-functions:
+    name: Edge functions (deno check + lint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check every function
+        run: deno check supabase/functions/*/index.ts
+      - name: Lint
+        run: deno lint supabase/functions
+
+  security:
+    name: Security (secrets, dependencies)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # gitleaks scans history, not just the last commit
+      - name: Scan for committed secrets
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - name: Audit dependencies (fails on high or critical)
+        working-directory: web
+        run: npm audit --audit-level=high
+
+  # dev only: after every check passed, move main to the commit that was just tested.
+  promote:
+    name: Promote dev to main
+    needs: [web, edge-functions, security]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fast-forward main to this commit
+        if: github.ref == 'refs/heads/dev'
+        run: |
+          git fetch origin main
+          if ! git merge-base --is-ancestor origin/main HEAD; then
+            echo "::error::main has commits that dev does not have. Merge main into dev, push, and let CI run again."
+            exit 1
+          fi
+          git push origin HEAD:refs/heads/main
+
+  deploy:
+    name: Deploy to Firebase Hosting
+    needs: promote
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      checks: write # lets the Firebase action report its result
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Check deploy secrets exist
+        env:
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          for name in SUPABASE_URL SUPABASE_KEY FIREBASE_SA; do
+            if [ -z "${!name}" ]; then echo "::error::Missing repository secret for $name (see the setup list in .github/workflows/ci.yml)"; exit 1; fi
+          done
+      - name: Validate the real values (shape, not a placeholder, no secret key in a VITE_ variable)
+        working-directory: web
+        run: npm run check:env:values
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      - name: Build with the real environment
+        working-directory: web
+        run: |
+          npm ci
+          npx vite build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      - name: Deploy (live channel)
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: space360-8d911
+          channelId: live
+
+# One-time setup (repo Settings > Secrets and variables > Actions > New repository secret):
+#   VITE_SUPABASE_URL                the project URL used by the app
+#   VITE_SUPABASE_PUBLISHABLE_KEY    the publishable (anon) key, never the service role key
+#   FIREBASE_SERVICE_ACCOUNT         JSON key of a service account with the "Firebase Hosting Admin" role
+#                                    (easiest: run `firebase init hosting:github` once and answer "no" to
+#                                    overwriting workflow files; or create the key in Google Cloud IAM)
+# Also: if `main` has branch protection that requires pull requests, allow GitHub Actions to push to it,
+# otherwise the promote step is rejected.
