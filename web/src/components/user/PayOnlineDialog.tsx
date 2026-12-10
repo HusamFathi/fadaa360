@@ -168,9 +168,9 @@ export function PayOnlineDialog({
 
   return (
     <>
-      {/* 1. The list of methods */}
+      {/* 1. The methods: one per row on mobile, two columns from sm up */}
       <Dialog open={!!target} onOpenChange={(open) => !open && !busy && closeAll()}>
-        <DialogContent className="flex max-h-[90svh] flex-col sm:max-w-md">
+        <DialogContent className="flex max-h-[90svh] flex-col sm:max-w-lg">
           {target && (
             <>
               <DialogHeader>
@@ -182,7 +182,7 @@ export function PayOnlineDialog({
               </DialogHeader>
 
               <p className="text-sm font-medium">{t('pay.chooseMethod')}</p>
-              <ul className="-mx-1 space-y-2 overflow-y-auto px-1 pb-1">
+              <ul className="-mx-1 grid grid-cols-1 gap-2 overflow-y-auto px-1 pb-1 sm:grid-cols-2">
                 {PROVIDERS.map((p) => (
                   <li key={p.id}>
                     <Button
@@ -193,7 +193,7 @@ export function PayOnlineDialog({
                     >
                       <ProviderLogo id={p.id} className="h-10 w-28" />
                       <span className="text-sm font-medium">{t(`pay.providers.${p.id}`)}</span>
-                      <ChevronRight className="absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground rtl:rotate-180" />
+                      <ChevronRight className="absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground sm:hidden rtl:rotate-180" />
                     </Button>
                   </li>
                 ))}
