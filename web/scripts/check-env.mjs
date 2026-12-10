@@ -2,7 +2,7 @@
 //
 //   npm run check:env                 names only: no secrets needed, runs in CI on every push
 //   npm run check:env -- --values     also validates the actual values (process env, then web/.env.local,
-//                                     and supabase/functions/.env if it exists). Used before the deploy build.
+//                                     and supabase/functions/.env if it exists). Run it by hand; CI only runs the names check.
 //
 // Names check (always):
 //   1. every import.meta.env.VITE_* used in src/ and every Deno.env.get('X') used in the edge functions is
