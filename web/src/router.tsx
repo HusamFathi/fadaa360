@@ -26,6 +26,7 @@ import AdminMfa from '@/pages/admin/AdminMfa'
 import AdminOrganizations from '@/pages/admin/AdminOrganizations'
 import AdminSpaces from '@/pages/admin/AdminSpaces'
 import AdminStaff from '@/pages/admin/AdminStaff'
+import AdminStats from '@/pages/admin/AdminStats'
 import AdminUsers from '@/pages/admin/AdminUsers'
 import ChangePassword from '@/pages/admin/ChangePassword'
 import ForgotPassword from '@/pages/admin/ForgotPassword'
@@ -49,6 +50,9 @@ const doorHandle: RouteHandle = {
 }
 const attendanceHandle: RouteHandle = {
   crumbs: [{ key: 'admin.nav.overview', to: '/admin' }, { key: 'admin.nav.attendance' }],
+}
+const statsHandle: RouteHandle = {
+  crumbs: [{ key: 'admin.nav.overview', to: '/admin' }, { key: 'admin.nav.stats' }],
 }
 const staffHandle: RouteHandle = {
   crumbs: [{ key: 'admin.nav.overview', to: '/admin' }, { key: 'admin.nav.staff' }],
@@ -122,6 +126,7 @@ export const router = createBrowserRouter([
               { path: '/admin/door', Component: AdminDoor, handle: doorHandle },
               { path: '/admin/attendance', Component: AdminAttendance, handle: attendanceHandle },
               { path: '/admin/users', Component: AdminUsers, handle: usersHandle },
+              { path: '/admin/stats', Component: AdminStats, handle: statsHandle },
               { path: '/admin/staff', Component: AdminStaff, handle: staffHandle },
             ],
           },

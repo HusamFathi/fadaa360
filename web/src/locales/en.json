@@ -148,7 +148,21 @@
       "door": "Door QR",
       "attendance": "Attendance",
       "organizations": "Organizations",
-      "desk": "Desk payments"
+      "desk": "Desk payments",
+      "stats": "Statistics"
+    },
+    "stats": {
+      "title": "Statistics",
+      "cardTitle": "Impact figures on the landing page",
+      "help": "These are Tanmia 360's own figures since 2018. Visitors see each one on the landing page as \"number+\". A figure set to 0 is hidden.",
+      "preview": "Shown as {{value}}+",
+      "invalid": "Enter a whole number, 0 or more",
+      "save": "Save",
+      "saved": "Statistics saved",
+      "error": {
+        "load": "Could not load the statistics",
+        "save": "Could not save the statistics. Try again."
+      }
     },
     "menu": {
       "changePassword": "Change password"
