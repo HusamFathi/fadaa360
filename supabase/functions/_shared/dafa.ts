@@ -49,7 +49,7 @@ export class DafaError extends Error {
   }
 }
 
-async function request<T>(method: 'GET' | 'POST', path: string, body?: Record<string, unknown>): Promise<T> {
+async function request(method: 'GET' | 'POST', path: string, body?: Record<string, unknown>): Promise<DafaPayment> {
   const key = Deno.env.get('DAFA_API_KEY')
   if (!key) throw new DafaError('not_configured')
 
@@ -96,12 +96,12 @@ export type InitiateInput = {
 }
 
 export const initiatePayment = (input: InitiateInput) =>
-  request<DafaPayment>('POST', '/payments/initiate', input as unknown as Record<string, unknown>)
+  request('POST', '/payments/initiate', input as unknown as Record<string, unknown>)
 
 export const confirmPayment = (id: string, otp: string) =>
-  request<DafaPayment>('POST', `/payments/${encodeURIComponent(id)}/confirm`, { otp })
+  request('POST', `/payments/${encodeURIComponent(id)}/confirm`, { otp })
 
-export const getPayment = (id: string) => request<DafaPayment>('GET', `/payments/${encodeURIComponent(id)}`)
+export const getPayment = (id: string) => request('GET', `/payments/${encodeURIComponent(id)}`)
 
 // Amounts are compared as numbers with three decimals so "50", "50.0" and "50.000" are the same
 export const sameAmount = (a: number | string, b: number | string) => Number(a).toFixed(3) === Number(b).toFixed(3)
