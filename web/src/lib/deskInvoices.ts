@@ -41,7 +41,7 @@ export type DeskInvoice = {
   starts_at: string
   ends_at: string
   hold_expires_at: string
-  payment_method: DeskMethod | null
+  payment_method: DeskMethod | 'online' | null
   paid_at: string | null
   space: string | null
   person: string | null

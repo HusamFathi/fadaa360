@@ -1,4 +1,4 @@
-import { Check, Copy, ReceiptText } from 'lucide-react'
+import { Check, Copy, CreditCard, ReceiptText } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -12,11 +12,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { PayOnlineDialog, type PayTarget } from '@/components/user/PayOnlineDialog'
+import type { InvoiceKind } from '@/lib/dafaPay'
 import { formatDateTime, formatMoney, formatNumber } from '@/lib/format'
 import { formatInvoiceNo } from '@/lib/seatBookings'
 
 // What the dialog needs from either kind of invoice. A seat has a time range; a room request has a number of days.
 export type InvoiceInfo = {
+  // Which invoice this is, so it can be paid online
+  id?: string
+  kind?: InvoiceKind
   invoice_no: string
   total: number
   hold_expires_at: string
@@ -38,6 +43,7 @@ export function InvoiceDialog({
   const { t, i18n } = useTranslation()
   const lang = i18n.language
   const [copied, setCopied] = useState(false)
+  const [paying, setPaying] = useState<PayTarget | null>(null)
 
   async function copy() {
     if (!invoice) return
@@ -51,7 +57,8 @@ export function InvoiceDialog({
   }
 
   return (
-    <Dialog open={!!invoice} onOpenChange={(open) => !open && onClose()}>
+    <>
+    <Dialog open={!!invoice && !paying} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-md">
         {invoice && (
           <>
@@ -113,11 +120,27 @@ export function InvoiceDialog({
               <Button asChild variant="outline">
                 <Link to="/app/bookings">{t('user.bookings.myBookings')}</Link>
               </Button>
-              <Button onClick={onClose}>{t('user.bookings.done')}</Button>
+              {/* Pay online takes the place of Done; the X in the corner still closes the dialog */}
+              {invoice.id && invoice.kind ? (
+                <Button
+                  onClick={() =>
+                    setPaying({ kind: invoice.kind!, id: invoice.id!, invoiceNo: invoice.invoice_no, amount: invoice.total })
+                  }
+                >
+                  <CreditCard />
+                  {t('user.bookings.payOnline')}
+                </Button>
+              ) : (
+                <Button onClick={onClose}>{t('user.bookings.done')}</Button>
+              )}
             </DialogFooter>
           </>
         )}
       </DialogContent>
     </Dialog>
+
+    {/* Paid here: the booking is confirmed, so the invoice box has nothing left to say */}
+    <PayOnlineDialog key={paying?.id ?? 'none'} target={paying} onClose={() => setPaying(null)} onPaid={onClose} />
+    </>
   )
 }

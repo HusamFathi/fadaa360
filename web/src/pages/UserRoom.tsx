@@ -173,6 +173,8 @@ function RoomBooking({ room }: { room: Space }) {
     onSuccess: (created) => {
       setFailure(null)
       setInvoice({
+        id: created.id,
+        kind: 'room',
         invoice_no: created.invoice_no,
         total: Number(created.total),
         hold_expires_at: created.hold_expires_at,

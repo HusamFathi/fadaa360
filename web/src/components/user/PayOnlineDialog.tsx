@@ -27,9 +27,22 @@ export type PayTarget = { kind: InvoiceKind; id: string; invoiceNo: string; amou
 // The messages we have a sentence for; anything else gets the general one
 const KNOWN_ERRORS = ['not_configured', 'payment_rejected', 'invoice_expired', 'not_pending', 'unreachable', 'invalid_input', 'not_found']
 
+// The logos are saved in public/payment-logos (one SVG per method); the name is always shown next to it
+function ProviderLogo({ id, className }: { id: ProviderId; className?: string }) {
+  return <img src={`/payment-logos/${id}.svg`} alt="" loading="lazy" className={`object-contain ${className ?? ''}`} />
+}
+
 // Pay one invoice online: pick a method, give the number, then the code the person receives by SMS.
 // Bank cards go to Dafa's secure page instead and come back to "My bookings".
-export function PayOnlineDialog({ target, onClose }: { target: PayTarget | null; onClose: () => void }) {
+export function PayOnlineDialog({
+  target,
+  onClose,
+  onPaid,
+}: {
+  target: PayTarget | null
+  onClose: () => void
+  onPaid?: () => void
+}) {
   const { t, i18n } = useTranslation()
   const queryClient = useQueryClient()
 
@@ -51,7 +64,10 @@ export function PayOnlineDialog({ target, onClose }: { target: PayTarget | null;
 
   function close() {
     // After a payment the lists must show it, whichever way the dialog is closed
-    if (done?.paid) refresh()
+    if (done?.paid) {
+      refresh()
+      onPaid?.()
+    }
     onClose()
   }
 
@@ -152,6 +168,7 @@ export function PayOnlineDialog({ target, onClose }: { target: PayTarget | null;
             ) : paymentId ? (
               <>
                 <div className="space-y-2">
+                  <ProviderLogo id={provider} className="mx-auto mb-2 h-10 w-28" />
                   <Label htmlFor="pay-otp">{t('user.pay.otpLabel')}</Label>
                   <Input
                     id="pay-otp"
@@ -188,10 +205,11 @@ export function PayOnlineDialog({ target, onClose }: { target: PayTarget | null;
                       <Label
                         key={p.id}
                         htmlFor={`pay-${p.id}`}
-                        className="flex cursor-pointer items-center gap-2 rounded-lg border p-3 has-data-checked:border-primary has-data-checked:bg-accent/50"
+                        className="relative flex cursor-pointer flex-col items-center gap-2 rounded-lg border p-3 pt-5 has-data-checked:border-primary has-data-checked:bg-accent/50"
                       >
-                        <RadioGroupItem id={`pay-${p.id}`} value={p.id} />
-                        {t(`user.pay.providers.${p.id}`)}
+                        <RadioGroupItem id={`pay-${p.id}`} value={p.id} className="absolute top-2 start-2" />
+                        <ProviderLogo id={p.id} className="h-9 w-24" />
+                        <span className="text-xs font-medium">{t(`user.pay.providers.${p.id}`)}</span>
                       </Label>
                     ))}
                   </RadioGroup>

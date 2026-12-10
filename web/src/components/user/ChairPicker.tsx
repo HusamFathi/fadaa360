@@ -281,7 +281,7 @@ function PickerForm({ space }: { space: SharedSpace }) {
           )}
         </div>
       </CardContent>
-      <InvoiceDialog invoice={invoice} spaceName={space.name} onClose={() => setInvoice(null)} />
+      <InvoiceDialog invoice={invoice && { ...invoice, kind: 'seat' }} spaceName={space.name} onClose={() => setInvoice(null)} />
     </Card>
   )
 }
