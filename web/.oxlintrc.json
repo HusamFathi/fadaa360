@@ -1,8 +1,54 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
+  "plugins": ["react", "typescript", "oxc", "jsx-a11y", "promise"],
+  // Bug-finding groups are errors, so CI fails on them. Style and pedantic groups are not enabled.
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
+  },
   "rules": {
     "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
+    "react/only-export-components": ["warn", { "allowConstantExport": true }],
+
+    // Needs types (npm run lint runs with --type-aware). A promise nobody awaits swallows its error.
+    // Write `void doIt()` when ignoring it on purpose. Async onClick/onSubmit handlers are fine.
+    "typescript/no-floating-promises": "error",
+    "typescript/await-thenable": "error",
+    "typescript/no-misused-promises": ["error", { "checksVoidReturn": { "attributes": false } }],
+
+    // Switched off on purpose
+    "react/react-in-jsx-scope": "off", // React 19 automatic JSX runtime
+    "react/set-state-in-effect": "off", // React Compiler advice, the compiler is not used
+    "react/incompatible-library": "off", // same
+    "eslint/no-shadow": "off",
+    "eslint/no-await-in-loop": "off", // the sequential awaits in src/lib are deliberate
+    "oxc/no-map-spread": "off", // arr.map(x => ({ ...x, extra })) is the normal pattern
+    "promise/always-return": "off",
+    // Type-aware rules that only flag style (casts on Supabase rows are everywhere), not bugs
+    "typescript/no-unsafe-type-assertion": "off",
+    "typescript/no-unnecessary-type-assertion": "off",
+    "typescript/no-unnecessary-type-conversion": "off",
+    "typescript/restrict-template-expressions": "off",
+    "typescript/no-base-to-string": "off",
+    "typescript/consistent-return": "off",
+    "jsx-a11y/no-autofocus": "off", // dialogs and code inputs focus on purpose
+    "jsx-a11y/prefer-tag-over-role": "off"
+  },
+  "overrides": [
+    {
+      // shadcn files are generated and overwritten by `shadcn add`, so only the bug-class rules apply there
+      "files": ["src/components/ui/**"],
+      "rules": {
+        "react/no-array-index-key": "off",
+        "react/no-unstable-nested-components": "off",
+        "react/jsx-no-constructed-context-values": "off",
+        "react/only-export-components": "off",
+        "jsx-a11y/anchor-has-content": "off",
+        "jsx-a11y/click-events-have-key-events": "off",
+        "jsx-a11y/no-noninteractive-element-interactions": "off",
+        "eslint/no-underscore-dangle": "off"
+      }
+    }
+  ]
 }

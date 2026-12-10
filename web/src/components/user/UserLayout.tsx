@@ -23,9 +23,9 @@ import { useAuth } from '@/lib/auth'
 import { initials } from '@/lib/format'
 import { setViewingAsAttendee } from '@/lib/viewMode'
 
-function backToAdmin(navigate: (to: string) => void) {
+function backToAdmin(navigate: (to: string) => void | Promise<void>) {
   setViewingAsAttendee(false)
-  navigate('/admin')
+  void navigate('/admin')
 }
 
 function AccountMenu({ side }: { side: 'top' | 'bottom' }) {
@@ -78,7 +78,7 @@ export function UserLayout() {
   // the gate leaves the link here and we carry on to the check-in page
   useEffect(() => {
     const next = takePendingCheckIn()
-    if (next) navigate(next, { replace: true })
+    if (next) void navigate(next, { replace: true })
   }, [navigate])
 
   return (

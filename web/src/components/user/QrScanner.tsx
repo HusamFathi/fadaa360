@@ -152,6 +152,7 @@ export function QrScanner({ onText }: { onText: (text: string) => boolean }) {
       trackRef.current = null
       stream?.getTracks().forEach((track) => track.stop())
     }
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- `attempt` is a retry counter that only re-runs this effect
   }, [attempt])
 
   async function toggleTorch() {

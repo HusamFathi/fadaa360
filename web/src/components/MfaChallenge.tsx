@@ -21,6 +21,7 @@ export function MfaChallenge({ onDone, onCancel }: { onDone: () => void; onCance
       setError(null)
       setFactorId(data.totp[0].id)
     })
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- `attempt` is a retry counter that only re-runs this effect
   }, [attempt])
 
   async function onSubmit(e: React.FormEvent) {

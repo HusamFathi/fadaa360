@@ -5,7 +5,7 @@ import en from './locales/en.json'
 
 const saved = localStorage.getItem('lang')
 
-i18n.use(initReactI18next).init({
+void i18n.use(initReactI18next).init({
   resources: { ar: { translation: ar }, en: { translation: en } },
   lng: saved === 'en' ? 'en' : 'ar',
   fallbackLng: 'ar',

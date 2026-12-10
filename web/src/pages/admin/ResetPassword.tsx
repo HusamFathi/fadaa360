@@ -39,7 +39,7 @@ export default function ResetPassword({ area = 'admin' }: { area?: 'admin' | 'us
       return error.code === 'same_password' ? 'admin.password.error.same' : 'admin.password.error.generic'
     }
     await supabase.auth.signOut()
-    navigate(`${base}/login`, { replace: true, state: { notice: 'passwordReset' } })
+    void navigate(`${base}/login`, { replace: true, state: { notice: 'passwordReset' } })
     return null
   }
 

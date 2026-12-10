@@ -28,7 +28,7 @@ export default function ChangePassword() {
     }
     await refresh()
     toast.success(t('auth.state.passwordChanged'))
-    navigate('/admin', { replace: true })
+    void navigate('/admin', { replace: true })
     return null
   }
 

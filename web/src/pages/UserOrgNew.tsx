@@ -139,7 +139,7 @@ export default function UserOrgNew() {
     if (result) return setFailure(`user.org.errors.${result}`)
     await qc.invalidateQueries({ queryKey: ['my-orgs', me.id] })
     toast.success(t('user.org.added'))
-    navigate('/app/profile/org', { replace: true })
+    void navigate('/app/profile/org', { replace: true })
   }
 
   const err = (name: keyof Values) => {

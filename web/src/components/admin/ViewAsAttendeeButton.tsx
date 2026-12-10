@@ -14,7 +14,7 @@ export function ViewAsAttendeeButton() {
       size="sm"
       onClick={() => {
         setViewingAsAttendee(true)
-        navigate('/app')
+        void navigate('/app')
       }}
     >
       <UserRound />

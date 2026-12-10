@@ -54,6 +54,7 @@ export default function AdminMfa() {
       setSecret(enrolled.data.totp.secret)
       setMode('enroll')
     })()
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- `attempt` is a retry counter that only re-runs this effect
   }, [attempt])
 
   function retry() {
@@ -77,7 +78,7 @@ export default function AdminMfa() {
       return
     }
     await refresh()
-    navigate('/admin', { replace: true })
+    void navigate('/admin', { replace: true })
   }
 
   return (

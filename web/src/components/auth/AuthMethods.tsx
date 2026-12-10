@@ -135,7 +135,7 @@ function EmailPasswordForm({ mode, onError, onSent }: FormProps) {
     }
     // "Confirm email" on: no session yet, the person must open the link first
     if (!data.session) return onSent({ key: 'auth.signup.checkEmail', email: values.email })
-    navigate('/app', { replace: true })
+    void navigate('/app', { replace: true })
   }
 
   return (
@@ -280,7 +280,7 @@ function PhoneForm({ mode, onError }: FormProps) {
     }
     // No session after sign-up means the project still asks for an SMS code, which we do not use
     if (!data.session) return onError('auth.phone.error.unavailable')
-    navigate('/app', { replace: true })
+    void navigate('/app', { replace: true })
   }
 
   return (

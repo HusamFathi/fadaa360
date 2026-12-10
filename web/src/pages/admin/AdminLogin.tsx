@@ -37,7 +37,7 @@ export default function AdminLogin() {
     setFormError(null)
     const result = await signIn(values.email, values.password)
     if (result === 'ok') {
-      navigate('/admin', { replace: true })
+      void navigate('/admin', { replace: true })
     } else {
       setFormError(`admin.login.error.${result}`)
     }
