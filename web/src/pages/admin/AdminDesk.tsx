@@ -211,8 +211,17 @@ export default function AdminDesk() {
                       <span>
                         {formatDate(d.starts_at, lang)} ·{' '}
                         <span dir="ltr">
-                          {new Date(d.starts_at).toLocaleTimeString(locale(lang), { hour: '2-digit', minute: '2-digit', hour12: false })} –{' '}
-                          {new Date(d.ends_at).toLocaleTimeString(locale(lang), { hour: '2-digit', minute: '2-digit', hour12: false })}
+                          {new Date(d.starts_at).toLocaleTimeString(locale(lang), {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            hour12: false,
+                          })}{' '}
+                          –{' '}
+                          {new Date(d.ends_at).toLocaleTimeString(locale(lang), {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            hour12: false,
+                          })}
                         </span>
                       </span>
                       <span className="tabular-nums text-muted-foreground">{formatMoney(Number(d.amount), lang)}</span>
@@ -259,7 +268,11 @@ export default function AdminDesk() {
                           className="flex cursor-pointer items-center gap-3 rounded-lg border p-3 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-accent"
                         >
                           <RadioGroupItem id={`method-${m}`} value={m} />
-                          {m === 'cash' ? <Banknote className="size-4" aria-hidden /> : <Landmark className="size-4" aria-hidden />}
+                          {m === 'cash' ? (
+                            <Banknote className="size-4" aria-hidden />
+                          ) : (
+                            <Landmark className="size-4" aria-hidden />
+                          )}
                           {t(`admin.desk.method.${m}`)}
                         </Label>
                       ))}

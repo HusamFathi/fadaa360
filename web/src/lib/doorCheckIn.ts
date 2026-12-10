@@ -118,7 +118,8 @@ export function parseCheckInLink(text: string): ScannedLink {
   } catch {
     return { ok: false, why: 'not_a_link' }
   }
-  if (url.origin !== window.location.origin && !KNOWN_ORIGINS.includes(url.origin)) return { ok: false, why: 'other_site' }
+  if (url.origin !== window.location.origin && !KNOWN_ORIGINS.includes(url.origin))
+    return { ok: false, why: 'other_site' }
   if (url.pathname !== CHECK_IN_PATH) return { ok: false, why: 'other_site' }
   const spaceId = url.searchParams.get('sp') ?? ''
   const code = url.searchParams.get('c') ?? ''

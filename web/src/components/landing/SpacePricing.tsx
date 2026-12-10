@@ -102,7 +102,8 @@ function RoomCard({ room }: { room: Space }) {
   const lang = i18n.language
   const floor = floorKey(room.floor)
   const prices = Object.fromEntries(room.prices.map((p) => [p.period, p.amount])) as Partial<Record<Period, number>>
-  const hours = room.opens_at && room.closes_at ? t('landing.pricing.hours', { from: room.opens_at, to: room.closes_at }) : ''
+  const hours =
+    room.opens_at && room.closes_at ? t('landing.pricing.hours', { from: room.opens_at, to: room.closes_at }) : ''
 
   const facts = [
     { icon: Users, text: t('landing.pricing.people', { formatted: formatNumber(room.capacity, lang) }) },

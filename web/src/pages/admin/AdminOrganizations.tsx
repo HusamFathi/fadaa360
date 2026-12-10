@@ -32,13 +32,18 @@ export default function AdminOrganizations() {
   const [params] = useSearchParams()
 
   const initialTab = params.get('tab')
-  const [tab, setTab] = useState<OrgStatus>(ORG_TABS.includes(initialTab as OrgStatus) ? (initialTab as OrgStatus) : 'pending')
+  const [tab, setTab] = useState<OrgStatus>(
+    ORG_TABS.includes(initialTab as OrgStatus) ? (initialTab as OrgStatus) : 'pending',
+  )
   const [searchText, setSearchText] = useState('')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(0)
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
-  const list = useQuery({ queryKey: ['admin-orgs', tab, search, page], queryFn: () => listAdminOrgs(tab, search, page) })
+  const list = useQuery({
+    queryKey: ['admin-orgs', tab, search, page],
+    queryFn: () => listAdminOrgs(tab, search, page),
+  })
   const counts = useQuery({ queryKey: ['admin-org-counts'], queryFn: countAdminOrgs })
 
   const rows = list.data?.rows ?? []
@@ -72,7 +77,10 @@ export default function AdminOrganizations() {
             <TabsTrigger key={x} value={x}>
               {t(`admin.orgs.tabs.${x}`)}
               {counts.data && (
-                <Badge variant={x === 'pending' && counts.data.pending > 0 ? 'default' : 'secondary'} className="ms-1.5 tabular-nums">
+                <Badge
+                  variant={x === 'pending' && counts.data.pending > 0 ? 'default' : 'secondary'}
+                  className="ms-1.5 tabular-nums"
+                >
                   {formatNumber(counts.data[x], lang)}
                 </Badge>
               )}
@@ -175,15 +183,23 @@ export default function AdminOrganizations() {
                       </button>
                     </div>
                   </TableCell>
-                  <TableCell className="hidden md:table-cell">{o.org_type ? t(`user.org.types.${o.org_type}`) : '—'}</TableCell>
+                  <TableCell className="hidden md:table-cell">
+                    {o.org_type ? t(`user.org.types.${o.org_type}`) : '—'}
+                  </TableCell>
                   <TableCell className="hidden lg:table-cell">
                     {o.industry ? t(`user.org.industries.${o.industry}`, { defaultValue: o.industry }) : '—'}
                   </TableCell>
                   <TableCell>{o.creator?.full_name ?? '—'}</TableCell>
-                  <TableCell className="hidden tabular-nums sm:table-cell">{formatNumber(o.org_members.length, lang)}</TableCell>
+                  <TableCell className="hidden tabular-nums sm:table-cell">
+                    {formatNumber(o.org_members.length, lang)}
+                  </TableCell>
                   <TableCell className="whitespace-nowrap">{formatDate(o.created_at, lang)}</TableCell>
                   <TableCell onClick={(e) => e.stopPropagation()}>
-                    <Button size="sm" variant={o.status === 'pending' ? 'default' : 'outline'} onClick={() => setSelectedId(o.id)}>
+                    <Button
+                      size="sm"
+                      variant={o.status === 'pending' ? 'default' : 'outline'}
+                      onClick={() => setSelectedId(o.id)}
+                    >
                       {t(o.status === 'pending' ? 'admin.orgs.review' : 'admin.orgs.view')}
                     </Button>
                   </TableCell>

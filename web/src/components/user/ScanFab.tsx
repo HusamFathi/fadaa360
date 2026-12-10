@@ -79,13 +79,24 @@ export function ScanFab({ variant }: { variant: 'fab' | 'rail' }) {
             <DialogDescription>{t('user.scan.help')}</DialogDescription>
           </DialogHeader>
           {state ? (
-            <CheckInResult state={state} onScanAgain={scanAgain} onHome={() => onOpenChange(false)} homeLabel={t('user.scan.close')} />
+            <CheckInResult
+              state={state}
+              onScanAgain={scanAgain}
+              onHome={() => onOpenChange(false)}
+              homeLabel={t('user.scan.close')}
+            />
           ) : (
             <div className="space-y-3">
               <QrScanner onText={onText} />
               {notDoor && (
                 <p className="text-center text-sm text-destructive" role="alert">
-                  {t(notDoor === 'old' ? 'user.scan.notDoorOld' : notDoor === 'other_site' ? 'user.scan.notDoorSite' : 'user.scan.notDoor')}
+                  {t(
+                    notDoor === 'old'
+                      ? 'user.scan.notDoorOld'
+                      : notDoor === 'other_site'
+                        ? 'user.scan.notDoorSite'
+                        : 'user.scan.notDoor',
+                  )}
                 </p>
               )}
             </div>

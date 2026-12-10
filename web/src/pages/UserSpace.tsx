@@ -126,11 +126,11 @@ export default function UserSpace() {
                 <Sofa />
                 {t(`admin.spaces.seatTypes.${space.seat_type}`)}
               </Badge>
-              <Badge variant="outline">{t('user.spaces.seats', { formatted: formatNumber(space.seat_count, lang) })}</Badge>
+              <Badge variant="outline">
+                {t('user.spaces.seats', { formatted: formatNumber(space.seat_count, lang) })}
+              </Badge>
             </div>
-            <p className="text-sm text-muted-foreground">
-              {t(`admin.spaces.seatTypesHelp.${space.seat_type}`)}
-            </p>
+            <p className="text-sm text-muted-foreground">{t(`admin.spaces.seatTypesHelp.${space.seat_type}`)}</p>
           </div>
 
           {space.amenities.length > 0 && (

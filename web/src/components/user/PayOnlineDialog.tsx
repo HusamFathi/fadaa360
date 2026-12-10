@@ -4,7 +4,14 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -24,7 +31,15 @@ import { formatInvoiceNo } from '@/lib/seatBookings'
 export type PayTarget = { kind: InvoiceKind; id: string; invoiceNo: string; amount: number }
 
 // The messages we have a sentence for; anything else gets the general one
-const KNOWN_ERRORS = ['not_configured', 'payment_rejected', 'invoice_expired', 'not_pending', 'unreachable', 'invalid_input', 'not_found']
+const KNOWN_ERRORS = [
+  'not_configured',
+  'payment_rejected',
+  'invoice_expired',
+  'not_pending',
+  'unreachable',
+  'invalid_input',
+  'not_found',
+]
 
 // The logos are saved in public/payment-logos (one SVG per method); the name is always shown with it
 function ProviderLogo({ id, className }: { id: ProviderId; className?: string }) {

@@ -6,7 +6,18 @@ export const CONSENT_VERSION = 'v1'
 // Choices on the profile form. The values are what is stored; the labels live in the locale files.
 export const GENDERS = ['male', 'female'] as const
 export const AGE_GROUPS = ['18-24', '25-34', '35-44', '45+'] as const
-export const CITIES = ['Benghazi', 'Tripoli', 'Misrata', 'Tobruk', 'Derna', 'Al Bayda', 'Ajdabiya', 'Sirte', 'Sabha', 'Zawiya'] as const
+export const CITIES = [
+  'Benghazi',
+  'Tripoli',
+  'Misrata',
+  'Tobruk',
+  'Derna',
+  'Al Bayda',
+  'Ajdabiya',
+  'Sirte',
+  'Sabha',
+  'Zawiya',
+] as const
 
 export type MyProfile = {
   id: string

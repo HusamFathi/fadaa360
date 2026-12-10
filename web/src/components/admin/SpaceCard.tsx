@@ -25,7 +25,19 @@ type Props = {
 
 // One space as a card. The card grows with its content; the grid (auto-rows-fr) makes every card as tall
 // as the tallest one, so rooms and shared spaces line up.
-export function SpaceCard({ image, name, subtitle, count, chips, meta, active, busy, switchLabel, onToggle, onEdit }: Props) {
+export function SpaceCard({
+  image,
+  name,
+  subtitle,
+  count,
+  chips,
+  meta,
+  active,
+  busy,
+  switchLabel,
+  onToggle,
+  onEdit,
+}: Props) {
   const { t } = useTranslation()
   const metaLines = meta.filter(Boolean)
 

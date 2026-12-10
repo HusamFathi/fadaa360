@@ -103,41 +103,58 @@ export function TotpCard({ userId }: { userId: string }) {
           </div>
         ) : setup ? (
           <form onSubmit={confirm}>
-           <FormFieldset busy={busy}>
-            <img src={setup.qr} alt="" className="mx-auto size-44 rounded-md border bg-white p-2" />
-            <p className="text-center text-xs text-muted-foreground">{t('admin.mfa.secretHelp')}</p>
-            <p dir="ltr" className="break-all rounded-md bg-muted p-2 text-center font-mono text-xs">
-              {setup.secret}
-            </p>
-            <div className="space-y-2">
-              <Label htmlFor="totp-code">{t('admin.mfa.code')}</Label>
-              <Input
-                id="totp-code"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                dir="ltr"
-                className="text-center font-mono text-lg tracking-widest"
-                value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-              />
-            </div>
-            <div className="flex gap-2">
-              <SubmitButton className="flex-1" loading={busy} loadingLabel={t('auth.state.saving')} disabled={code.length !== 6}>
-                {t('auth.totp.confirm')}
-              </SubmitButton>
-              <Button type="button" variant="outline" onClick={() => setSetup(null)}>
-                {t('auth.totp.cancel')}
-              </Button>
-            </div>
-           </FormFieldset>
+            <FormFieldset busy={busy}>
+              <img src={setup.qr} alt="" className="mx-auto size-44 rounded-md border bg-white p-2" />
+              <p className="text-center text-xs text-muted-foreground">{t('admin.mfa.secretHelp')}</p>
+              <p dir="ltr" className="break-all rounded-md bg-muted p-2 text-center font-mono text-xs">
+                {setup.secret}
+              </p>
+              <div className="space-y-2">
+                <Label htmlFor="totp-code">{t('admin.mfa.code')}</Label>
+                <Input
+                  id="totp-code"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  dir="ltr"
+                  className="text-center font-mono text-lg tracking-widest"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+                />
+              </div>
+              <div className="flex gap-2">
+                <SubmitButton
+                  className="flex-1"
+                  loading={busy}
+                  loadingLabel={t('auth.state.saving')}
+                  disabled={code.length !== 6}
+                >
+                  {t('auth.totp.confirm')}
+                </SubmitButton>
+                <Button type="button" variant="outline" onClick={() => setSetup(null)}>
+                  {t('auth.totp.cancel')}
+                </Button>
+              </div>
+            </FormFieldset>
           </form>
         ) : enabled ? (
-          <SubmitButton type="button" variant="outline" loading={busy} loadingLabel={t('auth.state.working')} onClick={() => void turnOff()}>
+          <SubmitButton
+            type="button"
+            variant="outline"
+            loading={busy}
+            loadingLabel={t('auth.state.working')}
+            onClick={() => void turnOff()}
+          >
             {t('auth.totp.turnOff')}
           </SubmitButton>
         ) : (
-          <SubmitButton type="button" variant="outline" loading={busy} loadingLabel={t('auth.state.working')} onClick={() => void start()}>
+          <SubmitButton
+            type="button"
+            variant="outline"
+            loading={busy}
+            loadingLabel={t('auth.state.working')}
+            onClick={() => void start()}
+          >
             {t('auth.totp.turnOn')}
           </SubmitButton>
         )}

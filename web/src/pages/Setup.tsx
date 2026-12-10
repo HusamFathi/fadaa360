@@ -61,7 +61,11 @@ export default function Setup() {
             existing={profile}
             needsConsent
             submitLabel={t('user.setup.submit')}
-            onSaved={() => void qc.invalidateQueries({ queryKey: ['my-profile', user.id] }).then(() => navigate('/app', { replace: true }))}
+            onSaved={() =>
+              void qc
+                .invalidateQueries({ queryKey: ['my-profile', user.id] })
+                .then(() => navigate('/app', { replace: true }))
+            }
           />
         </div>
       </Card>

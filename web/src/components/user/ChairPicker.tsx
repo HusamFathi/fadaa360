@@ -64,7 +64,10 @@ function PickerForm({ space }: { space: SharedSpace }) {
   const earliest = date === today ? Math.max(opens, nowHour + 1) : opens
   const startOptions = Array.from({ length: Math.max(0, closes - earliest) }, (_, i) => earliest + i)
   const start = startHour !== null && startOptions.includes(startHour) ? startHour : startOptions[0]
-  const hoursOptions = Array.from({ length: Math.min(MAX_HOURS, Math.max(0, closes - (start ?? closes))) }, (_, i) => i + 1)
+  const hoursOptions = Array.from(
+    { length: Math.min(MAX_HOURS, Math.max(0, closes - (start ?? closes))) },
+    (_, i) => i + 1,
+  )
   const hoursValue = Math.min(hours, hoursOptions.length || 1)
 
   const quantity = period === 'hour' ? hoursValue : period === 'day' ? days : months
@@ -106,7 +109,8 @@ function PickerForm({ space }: { space: SharedSpace }) {
       void queryClient.invalidateQueries({ queryKey: ['seat-quote'] })
     },
   })
-  const canBook = status === 'bookable' && !noSlots && !problem && freeSeats !== undefined && freeSeats > 0 && !book.isPending
+  const canBook =
+    status === 'bookable' && !noSlots && !problem && freeSeats !== undefined && freeSeats > 0 && !book.isPending
   const buttonKey = status === 'bookable' && freeSeats === 0 ? 'full' : status
   const shownError = bookError ?? problem ?? null
   const when = formatDate(`${date}T00:00:00`, lang)
@@ -144,7 +148,9 @@ function PickerForm({ space }: { space: SharedSpace }) {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="pick-date">{t(period === 'hour' ? 'user.spaces.pick.date' : 'user.spaces.pick.startDate')}</Label>
+            <Label htmlFor="pick-date">
+              {t(period === 'hour' ? 'user.spaces.pick.date' : 'user.spaces.pick.startDate')}
+            </Label>
             <Input
               id="pick-date"
               type="date"
@@ -281,7 +287,11 @@ function PickerForm({ space }: { space: SharedSpace }) {
           )}
         </div>
       </CardContent>
-      <InvoiceDialog invoice={invoice && { ...invoice, kind: 'seat' }} spaceName={space.name} onClose={() => setInvoice(null)} />
+      <InvoiceDialog
+        invoice={invoice && { ...invoice, kind: 'seat' }}
+        spaceName={space.name}
+        onClose={() => setInvoice(null)}
+      />
     </Card>
   )
 }

@@ -53,7 +53,11 @@ async function call<T>(body: Record<string, unknown>): Promise<Result<T>> {
 // Phones are typed as 09XXXXXXXX or +2189XXXXXXXX; Dafa wants 9XXXXXXXX
 export function dafaPhone(input: string): string | null {
   const digits = input.replace(/[\s()-]/g, '')
-  const m = /^0(9\d{8})$/.exec(digits) ?? /^\+218(9\d{8})$/.exec(digits) ?? /^00218(9\d{8})$/.exec(digits) ?? /^(9\d{8})$/.exec(digits)
+  const m =
+    /^0(9\d{8})$/.exec(digits) ??
+    /^\+218(9\d{8})$/.exec(digits) ??
+    /^00218(9\d{8})$/.exec(digits) ??
+    /^(9\d{8})$/.exec(digits)
   return m ? m[1] : null
 }
 
@@ -62,7 +66,9 @@ export const cardNumber = (input: string): string | null => {
   return /^\d{8,19}$/.test(digits) ? digits : null
 }
 
-export type InitiateAnswer = { payment_id: string; requires_otp: true } | { payment_id: string; requires_otp: false; payment_page_url: string }
+export type InitiateAnswer =
+  | { payment_id: string; requires_otp: true }
+  | { payment_id: string; requires_otp: false; payment_page_url: string }
 
 export const startPayment = (input: {
   kind: InvoiceKind

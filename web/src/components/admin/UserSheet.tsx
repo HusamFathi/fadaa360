@@ -74,12 +74,12 @@ export function UserSheet({
 
             <div className="space-y-5 px-4 pb-6">
               <dl className="grid grid-cols-2 gap-3">
-                <Field
-                  label={t('admin.users.phone')}
-                  value={user.phone && <span dir="ltr">{user.phone}</span>}
-                />
+                <Field label={t('admin.users.phone')} value={user.phone && <span dir="ltr">{user.phone}</span>} />
                 <Field label={t('admin.login.email')} value={user.email && <span dir="ltr">{user.email}</span>} />
-                <Field label={t('admin.users.genderLabel')} value={user.gender && t(`admin.users.gender.${user.gender}`)} />
+                <Field
+                  label={t('admin.users.genderLabel')}
+                  value={user.gender && t(`admin.users.gender.${user.gender}`)}
+                />
                 <Field label={t('admin.users.ageGroup')} value={user.age_group} />
                 <Field label={t('admin.users.city')} value={user.city} />
                 <Field
@@ -132,7 +132,9 @@ export function UserSheet({
                               )}
                             </span>
                             <span className="flex gap-1">
-                              <Badge variant="outline">{t(`admin.users.regStatus.${r.status}`, { defaultValue: r.status })}</Badge>
+                              <Badge variant="outline">
+                                {t(`admin.users.regStatus.${r.status}`, { defaultValue: r.status })}
+                              </Badge>
                               {checkedIn(r) && <Badge variant="secondary">{t('admin.users.checkedIn')}</Badge>}
                             </span>
                           </li>
@@ -155,7 +157,9 @@ export function UserSheet({
                                 {t('admin.spaces.currencyShort')}
                               </span>
                             </span>
-                            <Badge variant="outline">{t(`admin.overview.bookingStatus.${b.status}`, { defaultValue: b.status })}</Badge>
+                            <Badge variant="outline">
+                              {t(`admin.overview.bookingStatus.${b.status}`, { defaultValue: b.status })}
+                            </Badge>
                           </li>
                         ))}
                       </ul>

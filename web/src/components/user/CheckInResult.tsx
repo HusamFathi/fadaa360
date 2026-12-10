@@ -35,8 +35,12 @@ export function CheckInResult({
       <Card>
         <CardContent className="flex flex-col items-center gap-3 py-10 text-center" role="status">
           <Loader2 className="size-8 animate-spin text-muted-foreground" aria-hidden />
-          <p className="font-medium">{t(state.step === 'location' ? 'user.checkin.locating' : 'user.checkin.checking')}</p>
-          {state.step === 'location' && <p className="text-sm text-muted-foreground">{t('user.checkin.locatingHelp')}</p>}
+          <p className="font-medium">
+            {t(state.step === 'location' ? 'user.checkin.locating' : 'user.checkin.checking')}
+          </p>
+          {state.step === 'location' && (
+            <p className="text-sm text-muted-foreground">{t('user.checkin.locatingHelp')}</p>
+          )}
         </CardContent>
       </Card>
     )
@@ -67,11 +71,13 @@ export function CheckInResult({
       if (a.reason === 'already_checked_in') tone = 'ok'
       if (a.reason === 'wrong_session' && a.correct_session) {
         const room = a.correct_session.space?.name
-        note += ' ' + t('user.checkin.wrongSessionHelp', { name: a.correct_session.title ?? '' }) + (room ? ` · ${room}` : '')
+        note +=
+          ' ' + t('user.checkin.wrongSessionHelp', { name: a.correct_session.title ?? '' }) + (room ? ` · ${room}` : '')
       }
       if (a.reason === 'session_not_open' && a.next_session) {
         note +=
-          ' ' + t('user.checkin.nextHere', { name: a.next_session.title ?? '', time: time(a.next_session.starts_at, lang) })
+          ' ' +
+          t('user.checkin.nextHere', { name: a.next_session.title ?? '', time: time(a.next_session.starts_at, lang) })
       }
     }
   } else {
@@ -84,8 +90,16 @@ export function CheckInResult({
 
   const Icon = tone === 'ok' ? CircleCheck : tone === 'warn' ? WifiOff : CircleX
   return (
-    <Card className={cn('border-2', tone === 'ok' ? 'border-success' : tone === 'warn' ? 'border-warning' : 'border-destructive')}>
-      <CardContent className="flex flex-col items-center gap-4 py-8 text-center" role={tone === 'ok' ? 'status' : 'alert'}>
+    <Card
+      className={cn(
+        'border-2',
+        tone === 'ok' ? 'border-success' : tone === 'warn' ? 'border-warning' : 'border-destructive',
+      )}
+    >
+      <CardContent
+        className="flex flex-col items-center gap-4 py-8 text-center"
+        role={tone === 'ok' ? 'status' : 'alert'}
+      >
         <span
           className={cn(
             'flex size-16 items-center justify-center rounded-full',

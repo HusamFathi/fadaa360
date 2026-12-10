@@ -43,7 +43,15 @@ export function MfaChallenge({ onDone, onCancel }: { onDone: () => void; onCance
     return (
       <div className="space-y-3">
         <FormMessage type="error">{t(error ?? 'admin.mfa.error.load')}</FormMessage>
-        <Button type="button" variant="outline" className="w-full" onClick={() => { setError(null); setAttempt((n) => n + 1) }}>
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full"
+          onClick={() => {
+            setError(null)
+            setAttempt((n) => n + 1)
+          }}
+        >
           {t('auth.state.retry')}
         </Button>
         <Button type="button" variant="link" className="w-full" onClick={onCancel}>
@@ -55,29 +63,29 @@ export function MfaChallenge({ onDone, onCancel }: { onDone: () => void; onCance
 
   return (
     <form onSubmit={onSubmit}>
-     <FormFieldset busy={busy}>
-      {error && <FormMessage type="error">{t(error)}</FormMessage>}
-      <div className="space-y-2">
-        <Label htmlFor="mfa-code">{t('admin.mfa.code')}</Label>
-        <Input
-          id="mfa-code"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          maxLength={6}
-          dir="ltr"
-          className="text-center font-mono text-lg tracking-widest"
-          value={code}
-          onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-          autoFocus
-        />
-      </div>
-      <SubmitButton loading={busy} loadingLabel={t('admin.mfa.submitting')} disabled={code.length !== 6}>
-        {t('admin.mfa.submit')}
-      </SubmitButton>
-      <Button type="button" variant="link" className="w-full" onClick={onCancel}>
-        {t('admin.signOut')}
-      </Button>
-     </FormFieldset>
+      <FormFieldset busy={busy}>
+        {error && <FormMessage type="error">{t(error)}</FormMessage>}
+        <div className="space-y-2">
+          <Label htmlFor="mfa-code">{t('admin.mfa.code')}</Label>
+          <Input
+            id="mfa-code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            dir="ltr"
+            className="text-center font-mono text-lg tracking-widest"
+            value={code}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+            autoFocus
+          />
+        </div>
+        <SubmitButton loading={busy} loadingLabel={t('admin.mfa.submitting')} disabled={code.length !== 6}>
+          {t('admin.mfa.submit')}
+        </SubmitButton>
+        <Button type="button" variant="link" className="w-full" onClick={onCancel}>
+          {t('admin.signOut')}
+        </Button>
+      </FormFieldset>
     </form>
   )
 }

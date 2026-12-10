@@ -29,33 +29,33 @@ export function NewPasswordForm({ onSubmit, submitLabel }: Props) {
 
   return (
     <form onSubmit={handleSubmit(submit)} noValidate>
-     <FormFieldset busy={isSubmitting}>
-      {formError && <FormMessage type="error">{t(formError)}</FormMessage>}
-      <div className="space-y-2">
-        <Label htmlFor="password">{t('admin.password.new')}</Label>
-        <PasswordInput
-          id="password"
-          autoComplete="new-password"
-          aria-invalid={!!errors.password}
-          {...register('password')}
-        />
-        <p className="text-xs text-muted-foreground">{t('admin.password.rule')}</p>
-        {errors.password && <p className="text-sm text-destructive">{t(errors.password.message ?? '')}</p>}
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="confirm">{t('admin.password.confirm')}</Label>
-        <PasswordInput
-          id="confirm"
-          autoComplete="new-password"
-          aria-invalid={!!errors.confirm}
-          {...register('confirm')}
-        />
-        {errors.confirm && <p className="text-sm text-destructive">{t(errors.confirm.message ?? '')}</p>}
-      </div>
-      <SubmitButton loading={isSubmitting} loadingLabel={t('auth.state.saving')}>
-        {submitLabel}
-      </SubmitButton>
-     </FormFieldset>
+      <FormFieldset busy={isSubmitting}>
+        {formError && <FormMessage type="error">{t(formError)}</FormMessage>}
+        <div className="space-y-2">
+          <Label htmlFor="password">{t('admin.password.new')}</Label>
+          <PasswordInput
+            id="password"
+            autoComplete="new-password"
+            aria-invalid={!!errors.password}
+            {...register('password')}
+          />
+          <p className="text-xs text-muted-foreground">{t('admin.password.rule')}</p>
+          {errors.password && <p className="text-sm text-destructive">{t(errors.password.message ?? '')}</p>}
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="confirm">{t('admin.password.confirm')}</Label>
+          <PasswordInput
+            id="confirm"
+            autoComplete="new-password"
+            aria-invalid={!!errors.confirm}
+            {...register('confirm')}
+          />
+          {errors.confirm && <p className="text-sm text-destructive">{t(errors.confirm.message ?? '')}</p>}
+        </div>
+        <SubmitButton loading={isSubmitting} loadingLabel={t('auth.state.saving')}>
+          {submitLabel}
+        </SubmitButton>
+      </FormFieldset>
     </form>
   )
 }

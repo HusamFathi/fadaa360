@@ -58,89 +58,96 @@ export function InvoiceDialog({
 
   return (
     <>
-    <Dialog open={!!invoice && !paying} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-md">
-        {invoice && (
-          <>
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <ReceiptText className="size-5 text-primary" aria-hidden />
-                {t('user.bookings.invoiceTitle')}
-              </DialogTitle>
-              <DialogDescription>{t('user.bookings.invoiceHelp')}</DialogDescription>
-            </DialogHeader>
+      <Dialog open={!!invoice && !paying} onOpenChange={(open) => !open && onClose()}>
+        <DialogContent className="sm:max-w-md">
+          {invoice && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2">
+                  <ReceiptText className="size-5 text-primary" aria-hidden />
+                  {t('user.bookings.invoiceTitle')}
+                </DialogTitle>
+                <DialogDescription>{t('user.bookings.invoiceHelp')}</DialogDescription>
+              </DialogHeader>
 
-            <div className="space-y-4">
-              <div className="rounded-xl border bg-accent/50 p-4 text-center">
-                <p className="text-xs text-muted-foreground">{t('user.bookings.invoiceNumber')}</p>
-                <p dir="ltr" className="font-mono text-4xl font-bold tracking-[0.2em] text-primary">
-                  {formatInvoiceNo(invoice.invoice_no)}
-                </p>
-                <Button variant="outline" size="sm" className="mt-3" onClick={() => void copy()}>
-                  {copied ? <Check /> : <Copy />}
-                  {t(copied ? 'user.bookings.copied' : 'user.bookings.copy')}
-                </Button>
-              </div>
-
-              <dl className="space-y-2 text-sm">
-                <div className="flex justify-between gap-4">
-                  <dt className="text-muted-foreground">{t('user.bookings.space')}</dt>
-                  <dd className="text-end">{spaceName}</dd>
+              <div className="space-y-4">
+                <div className="rounded-xl border bg-accent/50 p-4 text-center">
+                  <p className="text-xs text-muted-foreground">{t('user.bookings.invoiceNumber')}</p>
+                  <p dir="ltr" className="font-mono text-4xl font-bold tracking-[0.2em] text-primary">
+                    {formatInvoiceNo(invoice.invoice_no)}
+                  </p>
+                  <Button variant="outline" size="sm" className="mt-3" onClick={() => void copy()}>
+                    {copied ? <Check /> : <Copy />}
+                    {t(copied ? 'user.bookings.copied' : 'user.bookings.copy')}
+                  </Button>
                 </div>
-                {invoice.days !== undefined ? (
+
+                <dl className="space-y-2 text-sm">
                   <div className="flex justify-between gap-4">
-                    <dt className="text-muted-foreground">{t('user.rooms.daysLabel')}</dt>
-                    <dd className="text-end">{t('user.rooms.daysCount', { formatted: formatNumber(invoice.days, lang) })}</dd>
+                    <dt className="text-muted-foreground">{t('user.bookings.space')}</dt>
+                    <dd className="text-end">{spaceName}</dd>
                   </div>
-                ) : (
-                  invoice.starts_at &&
-                  invoice.ends_at && (
+                  {invoice.days !== undefined ? (
                     <div className="flex justify-between gap-4">
-                      <dt className="text-muted-foreground">{t('user.spaces.pick.when')}</dt>
+                      <dt className="text-muted-foreground">{t('user.rooms.daysLabel')}</dt>
                       <dd className="text-end">
-                        {formatDateTime(invoice.starts_at, lang)} → {formatDateTime(invoice.ends_at, lang)}
+                        {t('user.rooms.daysCount', { formatted: formatNumber(invoice.days, lang) })}
                       </dd>
                     </div>
-                  )
-                )}
-                <div className="flex justify-between gap-4 text-base font-semibold">
-                  <dt>{t('user.spaces.pick.total')}</dt>
-                  <dd className="tabular-nums">
-                    {formatMoney(invoice.total, lang)} {t('admin.spaces.currencyShort')}
-                  </dd>
-                </div>
-              </dl>
+                  ) : (
+                    invoice.starts_at &&
+                    invoice.ends_at && (
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-muted-foreground">{t('user.spaces.pick.when')}</dt>
+                        <dd className="text-end">
+                          {formatDateTime(invoice.starts_at, lang)} → {formatDateTime(invoice.ends_at, lang)}
+                        </dd>
+                      </div>
+                    )
+                  )}
+                  <div className="flex justify-between gap-4 text-base font-semibold">
+                    <dt>{t('user.spaces.pick.total')}</dt>
+                    <dd className="tabular-nums">
+                      {formatMoney(invoice.total, lang)} {t('admin.spaces.currencyShort')}
+                    </dd>
+                  </div>
+                </dl>
 
-              <p className="rounded-lg bg-muted p-3 text-sm">
-                {t('user.bookings.payBy', { time: formatDateTime(invoice.hold_expires_at, lang) })}
-              </p>
-            </div>
+                <p className="rounded-lg bg-muted p-3 text-sm">
+                  {t('user.bookings.payBy', { time: formatDateTime(invoice.hold_expires_at, lang) })}
+                </p>
+              </div>
 
-            <DialogFooter className="gap-2 sm:justify-between">
-              <Button asChild variant="outline">
-                <Link to="/app/bookings">{t('user.bookings.myBookings')}</Link>
-              </Button>
-              {/* Pay online takes the place of Done; the X in the corner still closes the dialog */}
-              {invoice.id && invoice.kind ? (
-                <Button
-                  onClick={() =>
-                    setPaying({ kind: invoice.kind!, id: invoice.id!, invoiceNo: invoice.invoice_no, amount: invoice.total })
-                  }
-                >
-                  <CreditCard />
-                  {t('user.bookings.payOnline')}
+              <DialogFooter className="gap-2 sm:justify-between">
+                <Button asChild variant="outline">
+                  <Link to="/app/bookings">{t('user.bookings.myBookings')}</Link>
                 </Button>
-              ) : (
-                <Button onClick={onClose}>{t('user.bookings.done')}</Button>
-              )}
-            </DialogFooter>
-          </>
-        )}
-      </DialogContent>
-    </Dialog>
+                {/* Pay online takes the place of Done; the X in the corner still closes the dialog */}
+                {invoice.id && invoice.kind ? (
+                  <Button
+                    onClick={() =>
+                      setPaying({
+                        kind: invoice.kind!,
+                        id: invoice.id!,
+                        invoiceNo: invoice.invoice_no,
+                        amount: invoice.total,
+                      })
+                    }
+                  >
+                    <CreditCard />
+                    {t('user.bookings.payOnline')}
+                  </Button>
+                ) : (
+                  <Button onClick={onClose}>{t('user.bookings.done')}</Button>
+                )}
+              </DialogFooter>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
 
-    {/* Paid here: the booking is confirmed, so the invoice box has nothing left to say */}
-    <PayOnlineDialog key={paying?.id ?? 'none'} target={paying} onClose={() => setPaying(null)} onPaid={onClose} />
+      {/* Paid here: the booking is confirmed, so the invoice box has nothing left to say */}
+      <PayOnlineDialog key={paying?.id ?? 'none'} target={paying} onClose={() => setPaying(null)} onPaid={onClose} />
     </>
   )
 }

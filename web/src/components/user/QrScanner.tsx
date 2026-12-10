@@ -28,7 +28,9 @@ async function loadDetector(): Promise<DetectorClass> {
   // public CDN, and when that download failed the scanner looked at the camera forever without a word.
   const ponyfill = await import('barcode-detector/ponyfill')
   await ponyfill.prepareZXingModule({
-    overrides: { locateFile: (path: string, prefix: string) => (path.endsWith('.wasm') ? zxingWasmUrl : prefix + path) },
+    overrides: {
+      locateFile: (path: string, prefix: string) => (path.endsWith('.wasm') ? zxingWasmUrl : prefix + path),
+    },
     fireImmediately: true,
   })
   return ponyfill.BarcodeDetector
@@ -97,7 +99,9 @@ export function QrScanner({ onText }: { onText: (text: string) => boolean }) {
       trackRef.current = track ?? null
       if (track) {
         const caps = (track.getCapabilities?.() ?? {}) as CameraCapabilities
-        await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] } as unknown as MediaTrackConstraints).catch(() => undefined)
+        await track
+          .applyConstraints({ advanced: [{ focusMode: 'continuous' }] } as unknown as MediaTrackConstraints)
+          .catch(() => undefined)
         if (!stopped && caps.zoom && caps.zoom.max > caps.zoom.min) {
           const current = (track.getSettings() as { zoom?: number }).zoom
           setZoomRange(caps.zoom)
@@ -188,63 +192,73 @@ export function QrScanner({ onText }: { onText: (text: string) => boolean }) {
 
   return (
     <div className="space-y-2">
-    {/* Square, and as wide as the dialog allows (never taller than the screen); the whole picture is read, not only the frame */}
-    <div className="relative mx-auto aspect-square w-full max-w-[min(100%,72svh)] overflow-hidden rounded-xl bg-black">
-      <video ref={videoRef} muted playsInline className="size-full object-cover" aria-label={t('user.scan.title')} />
-      {/* Frame that shows where to aim */}
-      <div className="pointer-events-none absolute inset-[6%] rounded-2xl border-2 border-white/80 shadow-[0_0_0_999px_rgb(0_0_0/0.3)]" />
-      {ready && (
-        <>
-          <Button
-            type="button"
-            size="icon-lg"
-            variant={torchOn ? 'default' : 'secondary'}
-            className="absolute end-3 top-3 size-11 rounded-full shadow-md [&_svg:not([class*='size-'])]:size-5"
-            aria-label={t(torchOn ? 'user.scan.flashOff' : 'user.scan.flashOn')}
-            aria-pressed={torchOn}
-            onClick={() => void toggleTorch()}
+      {/* Square, and as wide as the dialog allows (never taller than the screen); the whole picture is read, not only the frame */}
+      <div className="relative mx-auto aspect-square w-full max-w-[min(100%,72svh)] overflow-hidden rounded-xl bg-black">
+        <video ref={videoRef} muted playsInline className="size-full object-cover" aria-label={t('user.scan.title')} />
+        {/* Frame that shows where to aim */}
+        <div className="pointer-events-none absolute inset-[6%] rounded-2xl border-2 border-white/80 shadow-[0_0_0_999px_rgb(0_0_0/0.3)]" />
+        {ready && (
+          <>
+            <Button
+              type="button"
+              size="icon-lg"
+              variant={torchOn ? 'default' : 'secondary'}
+              className="absolute end-3 top-3 size-11 rounded-full shadow-md [&_svg:not([class*='size-'])]:size-5"
+              aria-label={t(torchOn ? 'user.scan.flashOff' : 'user.scan.flashOn')}
+              aria-pressed={torchOn}
+              onClick={() => void toggleTorch()}
+            >
+              {torchOn ? <Flashlight aria-hidden /> : <FlashlightOff aria-hidden />}
+            </Button>
+            {flashFailed && (
+              <p
+                className="absolute start-3 top-3 max-w-[60%] rounded-lg bg-black/70 px-3 py-2 text-xs text-white"
+                role="status"
+              >
+                {t('user.scan.flashUnavailable')}
+              </p>
+            )}
+          </>
+        )}
+        {ready && zoomRange && (
+          <div
+            dir="ltr"
+            className="absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-full bg-black/55 px-4 py-2 text-white"
           >
-            {torchOn ? <Flashlight aria-hidden /> : <FlashlightOff aria-hidden />}
-          </Button>
-          {flashFailed && (
-            <p className="absolute start-3 top-3 max-w-[60%] rounded-lg bg-black/70 px-3 py-2 text-xs text-white" role="status">
-              {t('user.scan.flashUnavailable')}
-            </p>
-          )}
-        </>
-      )}
-      {ready && zoomRange && (
-        <div
-          dir="ltr"
-          className="absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-full bg-black/55 px-4 py-2 text-white"
-        >
-          <ZoomOut className="size-5 shrink-0" aria-hidden />
-          <Slider
-            className="py-2"
-            aria-label={t('user.scan.zoom')}
-            min={zoomRange.min}
-            max={zoomRange.max}
-            step={zoomRange.step || 0.1}
-            value={[zoom]}
-            onValueChange={([value]) => changeZoom(value)}
-          />
-          <ZoomIn className="size-5 shrink-0" aria-hidden />
-        </div>
-      )}
-      {!ready && (
-        <div className="absolute inset-0 flex items-center justify-center gap-2 bg-black/60 text-sm text-white" role="status">
-          <Loader2 className="size-4 animate-spin" aria-hidden />
-          {t(loadingEngine ? 'user.scan.loadingEngine' : 'user.scan.starting')}
-        </div>
-      )}
-    </div>
-    {/* What the scanner is doing, always in words */}
-    <p
-      className={needsHelp ? 'text-center text-sm font-medium text-foreground' : 'text-center text-sm text-muted-foreground'}
-      role="status"
-    >
-      {ready ? t(needsHelp ? 'user.scan.tryCloser' : 'user.scan.looking') : t(loadingEngine ? 'user.scan.loadingEngine' : 'user.scan.starting')}
-    </p>
+            <ZoomOut className="size-5 shrink-0" aria-hidden />
+            <Slider
+              className="py-2"
+              aria-label={t('user.scan.zoom')}
+              min={zoomRange.min}
+              max={zoomRange.max}
+              step={zoomRange.step || 0.1}
+              value={[zoom]}
+              onValueChange={([value]) => changeZoom(value)}
+            />
+            <ZoomIn className="size-5 shrink-0" aria-hidden />
+          </div>
+        )}
+        {!ready && (
+          <div
+            className="absolute inset-0 flex items-center justify-center gap-2 bg-black/60 text-sm text-white"
+            role="status"
+          >
+            <Loader2 className="size-4 animate-spin" aria-hidden />
+            {t(loadingEngine ? 'user.scan.loadingEngine' : 'user.scan.starting')}
+          </div>
+        )}
+      </div>
+      {/* What the scanner is doing, always in words */}
+      <p
+        className={
+          needsHelp ? 'text-center text-sm font-medium text-foreground' : 'text-center text-sm text-muted-foreground'
+        }
+        role="status"
+      >
+        {ready
+          ? t(needsHelp ? 'user.scan.tryCloser' : 'user.scan.looking')
+          : t(loadingEngine ? 'user.scan.loadingEngine' : 'user.scan.starting')}
+      </p>
     </div>
   )
 }

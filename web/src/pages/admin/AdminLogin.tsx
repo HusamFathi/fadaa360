@@ -52,42 +52,45 @@ export default function AdminLogin() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} noValidate>
-           <FormFieldset busy={isSubmitting}>
-            {notice === 'passwordReset' && !formError && (
-              <FormMessage type="success">{t('admin.login.passwordResetDone')}</FormMessage>
-            )}
-            {formError && <FormMessage type="error">{t(formError)}</FormMessage>}
-            <div className="space-y-2">
-              <Label htmlFor="email">{t('admin.login.email')}</Label>
-              <Input
-                id="email"
-                type="email"
-                autoComplete="username"
-                dir="ltr"
-                aria-invalid={!!errors.email}
-                {...register('email')}
-              />
-              {errors.email && <p className="text-sm text-destructive">{t(errors.email.message ?? '')}</p>}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">{t('admin.login.password')}</Label>
-              <PasswordInput
-                id="password"
-                autoComplete="current-password"
-                aria-invalid={!!errors.password}
-                {...register('password')}
-              />
-              {errors.password && <p className="text-sm text-destructive">{t(errors.password.message ?? '')}</p>}
-            </div>
-            <SubmitButton loading={isSubmitting} loadingLabel={t('admin.login.submitting')}>
-              {t('admin.login.submit')}
-            </SubmitButton>
-            <div className="text-center">
-              <Link to="/admin/forgot-password" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
-                {t('admin.login.forgot')}
-              </Link>
-            </div>
-           </FormFieldset>
+            <FormFieldset busy={isSubmitting}>
+              {notice === 'passwordReset' && !formError && (
+                <FormMessage type="success">{t('admin.login.passwordResetDone')}</FormMessage>
+              )}
+              {formError && <FormMessage type="error">{t(formError)}</FormMessage>}
+              <div className="space-y-2">
+                <Label htmlFor="email">{t('admin.login.email')}</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  autoComplete="username"
+                  dir="ltr"
+                  aria-invalid={!!errors.email}
+                  {...register('email')}
+                />
+                {errors.email && <p className="text-sm text-destructive">{t(errors.email.message ?? '')}</p>}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="password">{t('admin.login.password')}</Label>
+                <PasswordInput
+                  id="password"
+                  autoComplete="current-password"
+                  aria-invalid={!!errors.password}
+                  {...register('password')}
+                />
+                {errors.password && <p className="text-sm text-destructive">{t(errors.password.message ?? '')}</p>}
+              </div>
+              <SubmitButton loading={isSubmitting} loadingLabel={t('admin.login.submitting')}>
+                {t('admin.login.submit')}
+              </SubmitButton>
+              <div className="text-center">
+                <Link
+                  to="/admin/forgot-password"
+                  className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+                >
+                  {t('admin.login.forgot')}
+                </Link>
+              </div>
+            </FormFieldset>
           </form>
         </CardContent>
       </Card>

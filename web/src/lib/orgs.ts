@@ -191,7 +191,9 @@ export async function createOrg(
     progress.paths[slot] = path
   }
 
-  const columns = Object.fromEntries(Object.entries(progress.paths).map(([slot, path]) => [DOC_COLUMN[slot as DocSlot], path]))
+  const columns = Object.fromEntries(
+    Object.entries(progress.paths).map(([slot, path]) => [DOC_COLUMN[slot as DocSlot], path]),
+  )
   if (Object.keys(columns).length > 0) {
     const { error } = await supabase.from('organizations').update(columns).eq('id', orgId)
     if (error) return 'upload'

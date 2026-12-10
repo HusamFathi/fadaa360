@@ -80,11 +80,7 @@ export async function countAdminOrgs(): Promise<OrgCounts> {
 export type ReviewError = 'forbidden' | 'not_found' | 'not_pending' | 'reason_required' | 'unknown'
 
 // Accept or reject. A rejection needs a reason, which the organization's owner will see.
-export async function reviewOrg(
-  orgId: string,
-  approve: boolean,
-  reason?: string,
-): Promise<{ error?: ReviewError }> {
+export async function reviewOrg(orgId: string, approve: boolean, reason?: string): Promise<{ error?: ReviewError }> {
   const { error } = await supabase.rpc('review_organization', {
     p_org: orgId,
     p_approve: approve,

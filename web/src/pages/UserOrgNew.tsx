@@ -54,9 +54,14 @@ const schema = z
     org_type: z.string().refine((v) => (ORG_TYPES as readonly string[]).includes(v), 'user.org.errors.type'),
     industry: z.string().min(1, 'user.org.errors.industry'),
     // The address is the area inside Benghazi (optional)
-    address: z.string().refine((v) => v === '' || (BENGHAZI_AREAS as readonly string[]).includes(v), 'user.org.errors.address'),
+    address: z
+      .string()
+      .refine((v) => v === '' || (BENGHAZI_AREAS as readonly string[]).includes(v), 'user.org.errors.address'),
     contact_phone: z.string().refine((v) => normalizePhone(v) !== null, 'auth.errors.phone'),
-    contact_email: z.string().trim().refine((v) => v === '' || EMAIL.test(v), 'admin.errors.email'),
+    contact_email: z
+      .string()
+      .trim()
+      .refine((v) => v === '' || EMAIL.test(v), 'admin.errors.email'),
     website: z.string().refine((v) => cleanWebsite(v) !== null, 'user.org.errors.website'),
     license: file,
     commercial_license: file,
@@ -67,7 +72,8 @@ const schema = z
     for (const slot of DOC_SLOTS) {
       const f = v[slot]
       if (!f) {
-        if (required.includes(slot)) ctx.addIssue({ code: 'custom', path: [slot], message: 'user.org.errors.docRequired' })
+        if (required.includes(slot))
+          ctx.addIssue({ code: 'custom', path: [slot], message: 'user.org.errors.docRequired' })
       } else if (!DOC_TYPES.includes(f.type)) {
         ctx.addIssue({ code: 'custom', path: [slot], message: 'user.org.errors.docType' })
       } else if (f.size > MAX_DOC_BYTES) {
@@ -237,7 +243,8 @@ export default function UserOrgNew() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="org_address">
-                {t('user.org.area')} <span className="font-normal text-muted-foreground">({t('user.profile.optional')})</span>
+                {t('user.org.area')}{' '}
+                <span className="font-normal text-muted-foreground">({t('user.profile.optional')})</span>
               </Label>
               <Controller
                 control={control}
@@ -283,16 +290,30 @@ export default function UserOrgNew() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="org_email">
-                {t('admin.login.email')} <span className="font-normal text-muted-foreground">({t('user.profile.optional')})</span>
+                {t('admin.login.email')}{' '}
+                <span className="font-normal text-muted-foreground">({t('user.profile.optional')})</span>
               </Label>
-              <Input id="org_email" type="email" dir="ltr" aria-invalid={!!errors.contact_email} {...register('contact_email')} />
+              <Input
+                id="org_email"
+                type="email"
+                dir="ltr"
+                aria-invalid={!!errors.contact_email}
+                {...register('contact_email')}
+              />
               {err('contact_email')}
             </div>
             <div className="space-y-2 sm:col-span-2">
               <Label htmlFor="org_website">
-                {t('user.org.website')} <span className="font-normal text-muted-foreground">({t('user.profile.optional')})</span>
+                {t('user.org.website')}{' '}
+                <span className="font-normal text-muted-foreground">({t('user.profile.optional')})</span>
               </Label>
-              <Input id="org_website" dir="ltr" placeholder="example.ly" aria-invalid={!!errors.website} {...register('website')} />
+              <Input
+                id="org_website"
+                dir="ltr"
+                placeholder="example.ly"
+                aria-invalid={!!errors.website}
+                {...register('website')}
+              />
               {err('website')}
             </div>
           </CardContent>

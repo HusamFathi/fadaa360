@@ -85,9 +85,7 @@ export default function AdminMfa() {
       <Card>
         <CardHeader>
           <CardTitle>{t(mode === 'enroll' ? 'admin.mfa.setupTitle' : 'admin.mfa.verifyTitle')}</CardTitle>
-          <CardDescription>
-            {t(mode === 'enroll' ? 'admin.mfa.setupHelp' : 'admin.mfa.verifyHelp')}
-          </CardDescription>
+          <CardDescription>{t(mode === 'enroll' ? 'admin.mfa.setupHelp' : 'admin.mfa.verifyHelp')}</CardDescription>
         </CardHeader>
         <CardContent>
           {mode === 'loading' && <FormLoading label={t('admin.mfa.loading')} />}
@@ -101,35 +99,35 @@ export default function AdminMfa() {
           )}
           {(mode === 'enroll' || mode === 'verify') && (
             <form onSubmit={onSubmit}>
-             <FormFieldset busy={busy}>
-              {mode === 'enroll' && (
-                <div className="space-y-3">
-                  <img src={qr} alt="" className="mx-auto size-44 rounded-md border bg-white p-2" />
-                  <p className="text-center text-xs text-muted-foreground">{t('admin.mfa.secretHelp')}</p>
-                  <p dir="ltr" className="break-all rounded-md bg-muted p-2 text-center font-mono text-xs">
-                    {secret}
-                  </p>
+              <FormFieldset busy={busy}>
+                {mode === 'enroll' && (
+                  <div className="space-y-3">
+                    <img src={qr} alt="" className="mx-auto size-44 rounded-md border bg-white p-2" />
+                    <p className="text-center text-xs text-muted-foreground">{t('admin.mfa.secretHelp')}</p>
+                    <p dir="ltr" className="break-all rounded-md bg-muted p-2 text-center font-mono text-xs">
+                      {secret}
+                    </p>
+                  </div>
+                )}
+                {error && <FormMessage type="error">{t(error)}</FormMessage>}
+                <div className="space-y-2">
+                  <Label htmlFor="code">{t('admin.mfa.code')}</Label>
+                  <Input
+                    id="code"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={6}
+                    dir="ltr"
+                    className="text-center font-mono text-lg tracking-widest"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+                    autoFocus
+                  />
                 </div>
-              )}
-              {error && <FormMessage type="error">{t(error)}</FormMessage>}
-              <div className="space-y-2">
-                <Label htmlFor="code">{t('admin.mfa.code')}</Label>
-                <Input
-                  id="code"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  maxLength={6}
-                  dir="ltr"
-                  className="text-center font-mono text-lg tracking-widest"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-                  autoFocus
-                />
-              </div>
-              <SubmitButton loading={busy} loadingLabel={t('admin.mfa.submitting')} disabled={code.length !== 6}>
-                {t('admin.mfa.submit')}
-              </SubmitButton>
-             </FormFieldset>
+                <SubmitButton loading={busy} loadingLabel={t('admin.mfa.submitting')} disabled={code.length !== 6}>
+                  {t('admin.mfa.submit')}
+                </SubmitButton>
+              </FormFieldset>
             </form>
           )}
           <Button variant="link" className="mt-2 w-full" onClick={() => void signOut()}>

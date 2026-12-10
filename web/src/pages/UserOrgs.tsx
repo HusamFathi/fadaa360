@@ -65,7 +65,10 @@ export default function UserOrgs() {
           <CardContent className="space-y-6">
             <Empty>
               <EmptyHeader>
-                <EmptyMedia variant="icon" className="size-14 rounded-2xl bg-primary text-primary-foreground [&_svg:not([class*='size-'])]:size-7">
+                <EmptyMedia
+                  variant="icon"
+                  className="size-14 rounded-2xl bg-primary text-primary-foreground [&_svg:not([class*='size-'])]:size-7"
+                >
                   <Building2 />
                 </EmptyMedia>
                 <EmptyTitle className="text-xl">{t('user.org.emptyTitle')}</EmptyTitle>
@@ -103,7 +106,11 @@ export default function UserOrgs() {
               <ItemContent>
                 <ItemTitle>{o.name}</ItemTitle>
                 <ItemDescription>
-                  {[o.org_type && t(`user.org.types.${o.org_type}`), o.industry && t(`user.org.industries.${o.industry}`, { defaultValue: o.industry }), o.city && t(`user.cities.${o.city}`, { defaultValue: o.city })]
+                  {[
+                    o.org_type && t(`user.org.types.${o.org_type}`),
+                    o.industry && t(`user.org.industries.${o.industry}`, { defaultValue: o.industry }),
+                    o.city && t(`user.cities.${o.city}`, { defaultValue: o.city }),
+                  ]
                     .filter(Boolean)
                     .join(' · ')}
                 </ItemDescription>
@@ -112,7 +119,11 @@ export default function UserOrgs() {
                 </ItemDescription>
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   {DOC_SLOTS.map((slot) => (
-                    <Badge key={slot} variant={o.docs[slot] ? 'secondary' : 'outline'} className={o.docs[slot] ? '' : 'text-muted-foreground'}>
+                    <Badge
+                      key={slot}
+                      variant={o.docs[slot] ? 'secondary' : 'outline'}
+                      className={o.docs[slot] ? '' : 'text-muted-foreground'}
+                    >
                       {o.docs[slot] && <Check />}
                       {t(`user.org.docs.${slot}`)}
                     </Badge>

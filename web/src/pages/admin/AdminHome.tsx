@@ -1,14 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import {
-  Banknote,
-  Building2,
-  CalendarCheck,
-  CircleCheck,
-  DoorOpen,
-  TriangleAlert,
-  UserCog,
-  Users,
-} from 'lucide-react'
+import { Banknote, Building2, CalendarCheck, CircleCheck, DoorOpen, TriangleAlert, UserCog, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
@@ -134,14 +125,19 @@ function Overview({ name }: { name: string }) {
           icon={DoorOpen}
           label={t('admin.overview.seats')}
           value={o && num(o.spaces.room_seats + o.spaces.shared_seats)}
-          hint={o && t('admin.overview.seatsHint', { rooms: num(o.spaces.room_seats), shared: num(o.spaces.shared_seats) })}
+          hint={
+            o && t('admin.overview.seatsHint', { rooms: num(o.spaces.room_seats), shared: num(o.spaces.shared_seats) })
+          }
         />
         <KpiCard
           loading={!o}
           icon={CalendarCheck}
           label={t('admin.overview.bookings')}
           value={o && num(o.bookings.total)}
-          hint={o && t('admin.overview.bookingsHint', { count: num(o.bookings.pending_approval + o.bookings.pending_payment) })}
+          hint={
+            o &&
+            t('admin.overview.bookingsHint', { count: num(o.bookings.pending_approval + o.bookings.pending_payment) })
+          }
         />
         <KpiCard
           loading={!o}
@@ -195,9 +191,7 @@ function Overview({ name }: { name: string }) {
                     }
                   />
                   <YAxis allowDecimals={false} width={28} tickLine={false} axisLine={false} />
-                  <ChartTooltip
-                    content={<ChartTooltipContent labelFormatter={(v) => formatDate(String(v), lang)} />}
-                  />
+                  <ChartTooltip content={<ChartTooltipContent labelFormatter={(v) => formatDate(String(v), lang)} />} />
                   <Bar dataKey="n" fill="var(--color-n)" radius={4} />
                 </BarChart>
               </ChartContainer>
@@ -321,10 +315,12 @@ function attentionItems(o: Overview) {
   const items: { key: string; count: number; to?: string }[] = []
   if (o.orgs.pending > 0) items.push({ key: 'orgs', count: o.orgs.pending, to: '/admin/organizations?tab=pending' })
   if (o.bookings.pending_approval > 0) items.push({ key: 'bookings', count: o.bookings.pending_approval })
-  if (o.programs.pending_registrations > 0) items.push({ key: 'registrations', count: o.programs.pending_registrations })
+  if (o.programs.pending_registrations > 0)
+    items.push({ key: 'registrations', count: o.programs.pending_registrations })
   if (o.attention.spaces_off_with_bookings > 0) {
     items.push({ key: 'spaces', count: o.attention.spaces_off_with_bookings, to: '/admin/spaces' })
   }
-  if (o.users.suspended > 0) items.push({ key: 'suspended', count: o.users.suspended, to: '/admin/users?tab=suspended' })
+  if (o.users.suspended > 0)
+    items.push({ key: 'suspended', count: o.users.suspended, to: '/admin/users?tab=suspended' })
   return items
 }

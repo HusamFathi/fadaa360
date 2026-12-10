@@ -33,7 +33,6 @@ export const quote = (space: SharedSpace, period: Period, quantity: number): num
 
 export const hourOf = (time: string) => Number(time.slice(0, 2))
 
-
 // Can this space be booked?
 //   bookable    people can book it now
 //   soon        the 360 team has not switched booking on for it yet

@@ -185,13 +185,7 @@ export default function AdminStaff() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="staff-email">{t('admin.login.email')}</Label>
-              <Input
-                id="staff-email"
-                type="email"
-                dir="ltr"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
+              <Input id="staff-email" type="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
             <div className="space-y-2">
               <Label>{t('admin.staff.role')}</Label>
@@ -222,9 +216,7 @@ export default function AdminStaff() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t('admin.staff.reset')}</DialogTitle>
-            <DialogDescription>
-              {t('admin.staff.resetConfirm', { name: resetTarget?.full_name })}
-            </DialogDescription>
+            <DialogDescription>{t('admin.staff.resetConfirm', { name: resetTarget?.full_name })}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setResetTarget(null)}>

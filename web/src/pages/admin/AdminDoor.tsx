@@ -75,7 +75,10 @@ export default function AdminDoor() {
               <Card>
                 <CardContent className="divide-y">
                   {data.data.unassigned.map((s) => (
-                    <div key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                    <div
+                      key={s.id}
+                      className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                    >
                       <SessionInfo session={s} language={i18n.language} />
                       <Select
                         disabled={place.isPending && place.variables?.id === s.id}
@@ -177,11 +180,7 @@ function RoomCard({
                     <SessionInfo session={s} language={language} />
                     <label className="flex shrink-0 items-center gap-2 text-sm">
                       {t(self ? 'admin.door.selfOn' : 'admin.door.selfOff')}
-                      <Switch
-                        checked={self}
-                        disabled={busyId === s.id}
-                        onCheckedChange={(on) => onToggle(s.id, on)}
-                      />
+                      <Switch checked={self} disabled={busyId === s.id} onCheckedChange={(on) => onToggle(s.id, on)} />
                     </label>
                   </div>
                 </div>

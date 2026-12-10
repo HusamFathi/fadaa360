@@ -52,24 +52,24 @@ export default function ForgotPassword({ area = 'admin' }: { area?: 'admin' | 'u
             <FormMessage type="success">{t(isUser ? 'auth.forgot.sent' : 'admin.forgot.sent')}</FormMessage>
           ) : (
             <form onSubmit={handleSubmit(onSubmit)} noValidate>
-             <FormFieldset busy={isSubmitting}>
-              {formError && <FormMessage type="error">{t(formError)}</FormMessage>}
-              <div className="space-y-2">
-                <Label htmlFor="email">{t('admin.login.email')}</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  autoComplete="username"
-                  dir="ltr"
-                  aria-invalid={!!errors.email}
-                  {...register('email')}
-                />
-                {errors.email && <p className="text-sm text-destructive">{t(errors.email.message ?? '')}</p>}
-              </div>
-              <SubmitButton loading={isSubmitting} loadingLabel={t('admin.forgot.submitting')}>
-                {t('admin.forgot.submit')}
-              </SubmitButton>
-             </FormFieldset>
+              <FormFieldset busy={isSubmitting}>
+                {formError && <FormMessage type="error">{t(formError)}</FormMessage>}
+                <div className="space-y-2">
+                  <Label htmlFor="email">{t('admin.login.email')}</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    autoComplete="username"
+                    dir="ltr"
+                    aria-invalid={!!errors.email}
+                    {...register('email')}
+                  />
+                  {errors.email && <p className="text-sm text-destructive">{t(errors.email.message ?? '')}</p>}
+                </div>
+                <SubmitButton loading={isSubmitting} loadingLabel={t('admin.forgot.submitting')}>
+                  {t('admin.forgot.submit')}
+                </SubmitButton>
+              </FormFieldset>
             </form>
           )}
           {!isUser && <p className="text-center text-sm text-muted-foreground">{t('admin.forgot.askAdmin')}</p>}

@@ -62,9 +62,10 @@ function checkIns(select: string, f: AttendanceFilters, options?: { count: 'exac
   if (term) {
     // Mostly digits: a phone number. Anything else: a name.
     const digits = term.replace(/\D/g, '')
-    q = /^[+\d\s-]+$/.test(term) && digits.length >= 3
-      ? q.ilike('registrations.profiles.phone', `%${digits}%`)
-      : q.ilike('registrations.profiles.full_name', `%${term}%`)
+    q =
+      /^[+\d\s-]+$/.test(term) && digits.length >= 3
+        ? q.ilike('registrations.profiles.phone', `%${digits}%`)
+        : q.ilike('registrations.profiles.full_name', `%${term}%`)
   }
   return q
 }
@@ -85,10 +86,12 @@ export async function listAttendance(
 export type SpaceCount = { spaceId: string | null; name: string | null; count: number }
 
 export async function countBySpace(period: AttendancePeriod): Promise<SpaceCount[]> {
-  const { data, error } = await checkIns(
-    'id, registrations!inner(sessions!inner(space_id, spaces(name)))',
-    { search: '', spaceId: '', sessionId: '', period },
-  ).limit(5000)
+  const { data, error } = await checkIns('id, registrations!inner(sessions!inner(space_id, spaces(name)))', {
+    search: '',
+    spaceId: '',
+    sessionId: '',
+    period,
+  }).limit(5000)
   if (error) throw error
   type Item = { registrations: { sessions: { space_id: string | null; spaces: { name: string } | null } } }
   const counts = new Map<string | null, SpaceCount>()
@@ -105,7 +108,11 @@ export type SessionOption = { id: string; title: string | null; starts_at: strin
 
 // Sessions for the session filter, newest first (limited to the chosen space)
 export async function listSessionOptions(spaceId: string): Promise<SessionOption[]> {
-  let q = supabase.from('sessions').select('id, title, starts_at, programs(name)').order('starts_at', { ascending: false }).limit(100)
+  let q = supabase
+    .from('sessions')
+    .select('id, title, starts_at, programs(name)')
+    .order('starts_at', { ascending: false })
+    .limit(100)
   if (spaceId) q = q.eq('space_id', spaceId)
   const { data, error } = await q
   if (error) throw error
@@ -117,7 +124,19 @@ export async function listSessionOptions(spaceId: string): Promise<SessionOption
 const csvCell = (v: string | number | null) => `"${String(v ?? '').replace(/"/g, '""')}"`
 
 export async function exportAttendanceCsv(f: AttendanceFilters): Promise<Blob> {
-  const header = ['name', 'phone', 'email', 'space', 'floor', 'session', 'program', 'session_start', 'session_end', 'checked_in_at', 'method']
+  const header = [
+    'name',
+    'phone',
+    'email',
+    'space',
+    'floor',
+    'session',
+    'program',
+    'session_start',
+    'session_end',
+    'checked_in_at',
+    'method',
+  ]
   const lines = [header.join(',')]
   for (let from = 0; ; from += 1000) {
     const { data, error } = await checkIns(COLUMNS, f)

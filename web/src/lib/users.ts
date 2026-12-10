@@ -65,7 +65,11 @@ export async function listUsers(f: UserFilters, page: number): Promise<{ rows: U
 
 // The cities people entered, for the city filter
 export async function listUserCities(): Promise<string[]> {
-  const { data, error } = await supabase.from('profiles').select('city').eq('is_team_member', false).not('city', 'is', null)
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('city')
+    .eq('is_team_member', false)
+    .not('city', 'is', null)
   if (error) throw error
   return [...new Set((data ?? []).map((r) => r.city as string))].sort((a, b) => a.localeCompare(b))
 }

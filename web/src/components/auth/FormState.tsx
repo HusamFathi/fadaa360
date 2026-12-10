@@ -17,7 +17,14 @@ type SubmitButtonProps = Omit<ComponentProps<typeof Button>, 'children'> & {
   children: ReactNode
 }
 
-export function SubmitButton({ loading = false, loadingLabel, children, disabled, className, ...props }: SubmitButtonProps) {
+export function SubmitButton({
+  loading = false,
+  loadingLabel,
+  children,
+  disabled,
+  className,
+  ...props
+}: SubmitButtonProps) {
   return (
     <Button
       type="submit"
@@ -39,7 +46,15 @@ export function SubmitButton({ loading = false, loadingLabel, children, disabled
 }
 
 // A result message under or above the form. `error` is announced at once, `success` politely.
-export function FormMessage({ type, children, className }: { type: 'error' | 'success'; children: ReactNode; className?: string }) {
+export function FormMessage({
+  type,
+  children,
+  className,
+}: {
+  type: 'error' | 'success'
+  children: ReactNode
+  className?: string
+}) {
   const Icon = type === 'error' ? CircleAlert : CircleCheck
   return (
     <Alert
@@ -64,7 +79,15 @@ export function FormLoading({ label }: { label: string }) {
 }
 
 // Locks every field and button inside while the form is busy, without changing the layout
-export function FormFieldset({ busy, className, children }: { busy: boolean; className?: string; children: ReactNode }) {
+export function FormFieldset({
+  busy,
+  className,
+  children,
+}: {
+  busy: boolean
+  className?: string
+  children: ReactNode
+}) {
   return (
     <fieldset disabled={busy} aria-busy={busy} className={cn('m-0 min-w-0 space-y-4 border-0 p-0', className)}>
       {children}

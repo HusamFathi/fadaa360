@@ -101,7 +101,10 @@ function InvoiceFooter({
       {look === 'expired' && <p className="text-sm text-muted-foreground">{t('user.bookings.expiredHelp')}</p>}
       {look === 'paid' && paidAt && method && (
         <p className="text-sm text-muted-foreground">
-          {t('user.bookings.paidOn', { date: formatDateTime(paidAt, lang), method: t(`user.bookings.method.${method}`) })}
+          {t('user.bookings.paidOn', {
+            date: formatDateTime(paidAt, lang),
+            method: t(`user.bookings.method.${method}`),
+          })}
         </p>
       )}
     </>
@@ -109,7 +112,13 @@ function InvoiceFooter({
 }
 
 const roomLook = (i: MyRoomInvoice): Look =>
-  i.status === 'approved' ? 'paid' : i.status === 'cancelled' ? 'cancelled' : isRoomInvoiceExpired(i) ? 'expired' : 'waiting'
+  i.status === 'approved'
+    ? 'paid'
+    : i.status === 'cancelled'
+      ? 'cancelled'
+      : isRoomInvoiceExpired(i)
+        ? 'expired'
+        : 'waiting'
 
 // "My bookings": room bookings of the organizations and seat bookings, each with its invoice number
 export default function UserBookings() {
@@ -233,7 +242,12 @@ export default function UserBookings() {
                             paidAt={inv.paid_at}
                             method={inv.payment_method}
                             onPay={() =>
-                              setPaying({ kind: 'room', id: inv.id, invoiceNo: inv.invoice_no, amount: Number(inv.total_amount) })
+                              setPaying({
+                                kind: 'room',
+                                id: inv.id,
+                                invoiceNo: inv.invoice_no,
+                                amount: Number(inv.total_amount),
+                              })
                             }
                             onCancel={() => setCancelling({ kind: 'room', id: inv.id })}
                           />
@@ -272,7 +286,12 @@ export default function UserBookings() {
                             paidAt={b.paid_at}
                             method={b.payment_method}
                             onPay={() =>
-                              setPaying({ kind: 'seat', id: b.id, invoiceNo: b.invoice_no, amount: Number(b.total_amount) })
+                              setPaying({
+                                kind: 'seat',
+                                id: b.id,
+                                invoiceNo: b.invoice_no,
+                                amount: Number(b.total_amount),
+                              })
                             }
                             onCancel={() => setCancelling({ kind: 'seat', id: b.id })}
                           />

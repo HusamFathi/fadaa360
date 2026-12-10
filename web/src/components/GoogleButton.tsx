@@ -15,10 +15,7 @@ function GoogleMark() {
         fill="#4285F4"
         d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.5-4.1 7-10.2 7-17.6z"
       />
-      <path
-        fill="#FBBC05"
-        d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"
-      />
+      <path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z" />
       <path
         fill="#34A853"
         d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"
@@ -45,7 +42,14 @@ export function GoogleButton({ onError }: { onError: (messageKey: string) => voi
   }
 
   return (
-    <Button type="button" variant="outline" className="h-10 w-full" disabled={busy} aria-busy={busy} onClick={() => void start()}>
+    <Button
+      type="button"
+      variant="outline"
+      className="h-10 w-full"
+      disabled={busy}
+      aria-busy={busy}
+      onClick={() => void start()}
+    >
       {busy ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden /> : <GoogleMark />}
       {busy ? t('auth.state.google') : t('auth.google.button')}
     </Button>

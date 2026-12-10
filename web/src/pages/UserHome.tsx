@@ -80,87 +80,87 @@ export default function UserHome() {
       )}
 
       <div className="grid gap-6 lg:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <CalendarDays className="size-4 text-primary" aria-hidden />
-                {t('user.home.upcoming')}
-              </CardTitle>
-              <CardDescription>{t('user.home.upcomingHelp')}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {upcoming.isPending ? (
-                <div className="space-y-3">
-                  <Skeleton className="h-12 w-full" />
-                  <Skeleton className="h-12 w-full" />
-                </div>
-              ) : upcoming.isError ? (
-                <p className="text-sm text-destructive">{t('user.home.loadError')}</p>
-              ) : upcoming.data.length === 0 ? (
-                <Empty className="border border-dashed">
-                  <EmptyHeader>
-                    <EmptyMedia variant="icon">
-                      <CalendarX2 />
-                    </EmptyMedia>
-                    <EmptyTitle>{t('user.home.noSessions')}</EmptyTitle>
-                    <EmptyDescription>{t('user.home.noSessionsHelp')}</EmptyDescription>
-                  </EmptyHeader>
-                </Empty>
-              ) : (
-                <ul className="divide-y">
-                  {upcoming.data.map((s) => (
-                    <li key={s.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
-                      <div className="min-w-0">
-                        <p className="truncate font-medium">{s.title || s.programs?.name || t('user.home.session')}</p>
-                        {s.title && s.programs?.name && (
-                          <p className="truncate text-sm text-muted-foreground">{s.programs.name}</p>
-                        )}
-                        <p className="text-sm text-muted-foreground">{formatDateTime(s.starts_at, i18n.language)}</p>
-                      </div>
-                      {s.approval_required && <Badge variant="outline">{t('user.home.needsApproval')}</Badge>}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Ticket className="size-4 text-primary" aria-hidden />
-                {t('user.home.mine')}
-              </CardTitle>
-              <CardDescription>{t('user.home.mineHelp')}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {mine.isPending ? (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <CalendarDays className="size-4 text-primary" aria-hidden />
+              {t('user.home.upcoming')}
+            </CardTitle>
+            <CardDescription>{t('user.home.upcomingHelp')}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {upcoming.isPending ? (
+              <div className="space-y-3">
                 <Skeleton className="h-12 w-full" />
-              ) : mine.isError ? (
-                <p className="text-sm text-destructive">{t('user.home.loadError')}</p>
-              ) : mine.data.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{t('user.home.noRegistrations')}</p>
-              ) : (
-                <ul className="divide-y">
-                  {mine.data.map((r) => (
-                    <li key={r.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
-                      <div className="min-w-0">
-                        <p className="truncate font-medium">
-                          {r.sessions?.title || r.sessions?.programs?.name || t('user.home.session')}
+                <Skeleton className="h-12 w-full" />
+              </div>
+            ) : upcoming.isError ? (
+              <p className="text-sm text-destructive">{t('user.home.loadError')}</p>
+            ) : upcoming.data.length === 0 ? (
+              <Empty className="border border-dashed">
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <CalendarX2 />
+                  </EmptyMedia>
+                  <EmptyTitle>{t('user.home.noSessions')}</EmptyTitle>
+                  <EmptyDescription>{t('user.home.noSessionsHelp')}</EmptyDescription>
+                </EmptyHeader>
+              </Empty>
+            ) : (
+              <ul className="divide-y">
+                {upcoming.data.map((s) => (
+                  <li key={s.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium">{s.title || s.programs?.name || t('user.home.session')}</p>
+                      {s.title && s.programs?.name && (
+                        <p className="truncate text-sm text-muted-foreground">{s.programs.name}</p>
+                      )}
+                      <p className="text-sm text-muted-foreground">{formatDateTime(s.starts_at, i18n.language)}</p>
+                    </div>
+                    {s.approval_required && <Badge variant="outline">{t('user.home.needsApproval')}</Badge>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Ticket className="size-4 text-primary" aria-hidden />
+              {t('user.home.mine')}
+            </CardTitle>
+            <CardDescription>{t('user.home.mineHelp')}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {mine.isPending ? (
+              <Skeleton className="h-12 w-full" />
+            ) : mine.isError ? (
+              <p className="text-sm text-destructive">{t('user.home.loadError')}</p>
+            ) : mine.data.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{t('user.home.noRegistrations')}</p>
+            ) : (
+              <ul className="divide-y">
+                {mine.data.map((r) => (
+                  <li key={r.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium">
+                        {r.sessions?.title || r.sessions?.programs?.name || t('user.home.session')}
+                      </p>
+                      {r.sessions && (
+                        <p className="text-sm text-muted-foreground">
+                          {formatDateTime(r.sessions.starts_at, i18n.language)}
                         </p>
-                        {r.sessions && (
-                          <p className="text-sm text-muted-foreground">
-                            {formatDateTime(r.sessions.starts_at, i18n.language)}
-                          </p>
-                        )}
-                      </div>
-                      <Badge variant={STATUS_VARIANT[r.status]}>{t(`user.home.status.${r.status}`)}</Badge>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
+                      )}
+                    </div>
+                    <Badge variant={STATUS_VARIANT[r.status]}>{t(`user.home.status.${r.status}`)}</Badge>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
       </div>
     </div>
   )

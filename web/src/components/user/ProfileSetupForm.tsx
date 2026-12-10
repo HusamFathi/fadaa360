@@ -103,141 +103,144 @@ export function ProfileSetupForm({
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
-     <FormFieldset busy={isSubmitting}>
-      {formError && <FormMessage type="error">{t(formError)}</FormMessage>}
+      <FormFieldset busy={isSubmitting}>
+        {formError && <FormMessage type="error">{t(formError)}</FormMessage>}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="full_name">{t('auth.profile.name')}</Label>
-          <Input id="full_name" autoComplete="name" aria-invalid={!!errors.full_name} {...register('full_name')} />
-          {errors.full_name && <p className="text-sm text-destructive">{t(errors.full_name.message ?? '')}</p>}
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="phone">{t('auth.profile.phone')}</Label>
-          <Input
-            id="phone"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            dir="ltr"
-            placeholder="09XXXXXXXX"
-            aria-invalid={!!errors.phone}
-            {...register('phone')}
-          />
-          {errors.phone && <p className="text-sm text-destructive">{t(errors.phone.message ?? '')}</p>}
-        </div>
-      </div>
-      <p className="-mt-2 text-xs text-muted-foreground">{t('auth.profile.phoneHelp')}</p>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label>
-            {t('user.profile.gender')} <span className="font-normal text-muted-foreground">({t('user.profile.optional')})</span>
-          </Label>
-          <Controller
-            control={control}
-            name="gender"
-            render={({ field }) => (
-              <RadioGroup value={field.value} onValueChange={field.onChange} className="flex gap-5 pt-1.5">
-                {GENDERS.map((g) => (
-                  <div key={g} className="flex items-center gap-2">
-                    <RadioGroupItem id={`gender-${g}`} value={g} />
-                    <Label htmlFor={`gender-${g}`} className="font-normal">
-                      {t(`user.profile.genders.${g}`)}
-                    </Label>
-                  </div>
-                ))}
-              </RadioGroup>
-            )}
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="age_group">
-            {t('user.profile.ageGroup')} <span className="font-normal text-muted-foreground">({t('user.profile.optional')})</span>
-          </Label>
-          <Controller
-            control={control}
-            name="age_group"
-            render={({ field }) => (
-              <Select value={field.value || undefined} onValueChange={field.onChange}>
-                <SelectTrigger id="age_group" className="w-full">
-                  <SelectValue placeholder={t('user.profile.choose')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {AGE_GROUPS.map((a) => (
-                    <SelectItem key={a} value={a}>
-                      <span dir="ltr">{a}</span>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          />
-        </div>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="city_choice">
-            {t('user.profile.city')} <span className="font-normal text-muted-foreground">({t('user.profile.optional')})</span>
-          </Label>
-          <Controller
-            control={control}
-            name="city_choice"
-            render={({ field }) => (
-              <Select value={field.value || undefined} onValueChange={field.onChange}>
-                <SelectTrigger id="city_choice" className="w-full">
-                  <SelectValue placeholder={t('user.profile.choose')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {CITIES.map((c) => (
-                    <SelectItem key={c} value={c}>
-                      {t(`user.cities.${c}`)}
-                    </SelectItem>
-                  ))}
-                  <SelectItem value={OTHER}>{t('user.profile.otherCity')}</SelectItem>
-                </SelectContent>
-              </Select>
-            )}
-          />
-        </div>
-        {cityChoice === OTHER && (
+        <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="city_other">{t('user.profile.cityName')}</Label>
-            <Input id="city_other" aria-invalid={!!errors.city_other} {...register('city_other')} />
-            {errors.city_other && <p className="text-sm text-destructive">{t(errors.city_other.message ?? '')}</p>}
+            <Label htmlFor="full_name">{t('auth.profile.name')}</Label>
+            <Input id="full_name" autoComplete="name" aria-invalid={!!errors.full_name} {...register('full_name')} />
+            {errors.full_name && <p className="text-sm text-destructive">{t(errors.full_name.message ?? '')}</p>}
           </div>
-        )}
-      </div>
+          <div className="space-y-2">
+            <Label htmlFor="phone">{t('auth.profile.phone')}</Label>
+            <Input
+              id="phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              dir="ltr"
+              placeholder="09XXXXXXXX"
+              aria-invalid={!!errors.phone}
+              {...register('phone')}
+            />
+            {errors.phone && <p className="text-sm text-destructive">{t(errors.phone.message ?? '')}</p>}
+          </div>
+        </div>
+        <p className="-mt-2 text-xs text-muted-foreground">{t('auth.profile.phoneHelp')}</p>
 
-      {needsConsent && (
-        <div className="space-y-2">
-          <div className="flex items-start gap-3">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label>
+              {t('user.profile.gender')}{' '}
+              <span className="font-normal text-muted-foreground">({t('user.profile.optional')})</span>
+            </Label>
             <Controller
               control={control}
-              name="consent"
+              name="gender"
               render={({ field }) => (
-                <Checkbox
-                  id="consent"
-                  className="mt-1"
-                  checked={field.value}
-                  onCheckedChange={(v) => field.onChange(v === true)}
-                  aria-invalid={!!errors.consent}
-                />
+                <RadioGroup value={field.value} onValueChange={field.onChange} className="flex gap-5 pt-1.5">
+                  {GENDERS.map((g) => (
+                    <div key={g} className="flex items-center gap-2">
+                      <RadioGroupItem id={`gender-${g}`} value={g} />
+                      <Label htmlFor={`gender-${g}`} className="font-normal">
+                        {t(`user.profile.genders.${g}`)}
+                      </Label>
+                    </div>
+                  ))}
+                </RadioGroup>
               )}
             />
-            <Label htmlFor="consent" className="text-sm leading-relaxed font-normal">
-              {t('auth.profile.consent')}
-            </Label>
           </div>
-          {errors.consent && <p className="text-sm text-destructive">{t(errors.consent.message ?? '')}</p>}
+          <div className="space-y-2">
+            <Label htmlFor="age_group">
+              {t('user.profile.ageGroup')}{' '}
+              <span className="font-normal text-muted-foreground">({t('user.profile.optional')})</span>
+            </Label>
+            <Controller
+              control={control}
+              name="age_group"
+              render={({ field }) => (
+                <Select value={field.value || undefined} onValueChange={field.onChange}>
+                  <SelectTrigger id="age_group" className="w-full">
+                    <SelectValue placeholder={t('user.profile.choose')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {AGE_GROUPS.map((a) => (
+                      <SelectItem key={a} value={a}>
+                        <span dir="ltr">{a}</span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
+          </div>
         </div>
-      )}
 
-      <SubmitButton loading={isSubmitting} loadingLabel={t('auth.profile.saving')}>
-        {submitLabel}
-      </SubmitButton>
-     </FormFieldset>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="city_choice">
+              {t('user.profile.city')}{' '}
+              <span className="font-normal text-muted-foreground">({t('user.profile.optional')})</span>
+            </Label>
+            <Controller
+              control={control}
+              name="city_choice"
+              render={({ field }) => (
+                <Select value={field.value || undefined} onValueChange={field.onChange}>
+                  <SelectTrigger id="city_choice" className="w-full">
+                    <SelectValue placeholder={t('user.profile.choose')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CITIES.map((c) => (
+                      <SelectItem key={c} value={c}>
+                        {t(`user.cities.${c}`)}
+                      </SelectItem>
+                    ))}
+                    <SelectItem value={OTHER}>{t('user.profile.otherCity')}</SelectItem>
+                  </SelectContent>
+                </Select>
+              )}
+            />
+          </div>
+          {cityChoice === OTHER && (
+            <div className="space-y-2">
+              <Label htmlFor="city_other">{t('user.profile.cityName')}</Label>
+              <Input id="city_other" aria-invalid={!!errors.city_other} {...register('city_other')} />
+              {errors.city_other && <p className="text-sm text-destructive">{t(errors.city_other.message ?? '')}</p>}
+            </div>
+          )}
+        </div>
+
+        {needsConsent && (
+          <div className="space-y-2">
+            <div className="flex items-start gap-3">
+              <Controller
+                control={control}
+                name="consent"
+                render={({ field }) => (
+                  <Checkbox
+                    id="consent"
+                    className="mt-1"
+                    checked={field.value}
+                    onCheckedChange={(v) => field.onChange(v === true)}
+                    aria-invalid={!!errors.consent}
+                  />
+                )}
+              />
+              <Label htmlFor="consent" className="text-sm leading-relaxed font-normal">
+                {t('auth.profile.consent')}
+              </Label>
+            </div>
+            {errors.consent && <p className="text-sm text-destructive">{t(errors.consent.message ?? '')}</p>}
+          </div>
+        )}
+
+        <SubmitButton loading={isSubmitting} loadingLabel={t('auth.profile.saving')}>
+          {submitLabel}
+        </SubmitButton>
+      </FormFieldset>
     </form>
   )
 }

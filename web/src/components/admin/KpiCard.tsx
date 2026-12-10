@@ -22,11 +22,7 @@ export function KpiCard({ label, value, hint, icon: Icon, to, loading }: Props) 
           <span>{label}</span>
           <Icon className="size-4" aria-hidden />
         </div>
-        {loading ? (
-          <Skeleton className="h-8 w-20" />
-        ) : (
-          <p className="text-2xl font-bold tabular-nums">{value}</p>
-        )}
+        {loading ? <Skeleton className="h-8 w-20" /> : <p className="text-2xl font-bold tabular-nums">{value}</p>}
         {loading ? <Skeleton className="h-4 w-28" /> : <p className="text-sm text-muted-foreground">{hint ?? ' '}</p>}
       </CardContent>
     </Card>

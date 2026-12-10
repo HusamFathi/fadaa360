@@ -115,7 +115,9 @@ export default function AdminUsers() {
           return res.error !== undefined ? { error: res.error } : { toast: 'admin.users.done.anonymize' }
         }
         case 'staff':
-          return (await makeStaff(user.id, staffRole)) ? { toast: 'admin.users.done.staff' } : { error: 'update_failed' }
+          return (await makeStaff(user.id, staffRole))
+            ? { toast: 'admin.users.done.staff' }
+            : { error: 'update_failed' }
       }
     },
     onSuccess: (res, vars) => {

@@ -124,7 +124,10 @@ export default function DoorScreen() {
                 <p className="text-lg font-medium lg:text-2xl">{t('door.noSession')}</p>
                 {info.next && (
                   <p className="text-muted-foreground lg:text-lg">
-                    {t('door.next', { name: info.next.title || t('admin.door.session'), time: formatDateTime(info.next.starts_at, i18n.language) })}
+                    {t('door.next', {
+                      name: info.next.title || t('admin.door.session'),
+                      time: formatDateTime(info.next.starts_at, i18n.language),
+                    })}
                   </p>
                 )}
               </div>
@@ -134,7 +137,10 @@ export default function DoorScreen() {
       </div>
 
       {fatal ? (
-        <Alert variant="destructive" className="max-w-md lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:justify-self-center">
+        <Alert
+          variant="destructive"
+          className="max-w-md lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:justify-self-center"
+        >
           <AlertDescription>{t(FATAL_KEY[fatal] ?? 'door.loadError')}</AlertDescription>
         </Alert>
       ) : (

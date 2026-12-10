@@ -35,7 +35,10 @@ export default function Login() {
         }
       />
       <p className="mt-4 text-center text-sm">
-        <Link to="/admin/login" className="font-medium text-white underline-offset-4 [text-shadow:0_1px_8px_rgb(0_0_0/0.9)] hover:underline">
+        <Link
+          to="/admin/login"
+          className="font-medium text-white underline-offset-4 [text-shadow:0_1px_8px_rgb(0_0_0/0.9)] hover:underline"
+        >
           {t('auth.login.staff')}
         </Link>
       </p>

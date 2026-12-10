@@ -109,7 +109,9 @@ export async function listRecentInvoices(status: 'pending_payment' | 'approved')
       .limit(15),
     supabase
       .from('room_invoices')
-      .select('id, invoice_no, status, total_amount, created_at, organizations(name), bookings(starts_at, spaces(name))')
+      .select(
+        'id, invoice_no, status, total_amount, created_at, organizations(name), bookings(starts_at, spaces(name))',
+      )
       .eq('status', status)
       .order('created_at', { ascending: false })
       .limit(15),

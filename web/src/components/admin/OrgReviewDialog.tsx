@@ -37,7 +37,15 @@ const ORG_STATUS_VARIANT: Record<OrgStatus, 'secondary' | 'default' | 'destructi
 }
 
 // A titled block of the review, so the admin can scan it top to bottom
-function Section({ icon: Icon, title, children }: { icon: typeof Building2; title: string; children: React.ReactNode }) {
+function Section({
+  icon: Icon,
+  title,
+  children,
+}: {
+  icon: typeof Building2
+  title: string
+  children: React.ReactNode
+}) {
   return (
     <section className="space-y-3">
       <h3 className="flex items-center gap-2 text-sm font-semibold">
@@ -244,11 +252,16 @@ export function OrgReviewDialog({ org, onClose }: { org: AdminOrg | null; onClos
                     ) : (
                       <ul className="divide-y rounded-lg border">
                         {org.org_members.map((m) => (
-                          <li key={m.profile_id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
+                          <li
+                            key={m.profile_id}
+                            className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm"
+                          >
                             <span className="font-medium">{m.profiles?.full_name ?? '—'}</span>
                             <span className="flex gap-1">
                               <Badge variant="secondary">{t(`user.org.role.${m.role}`)}</Badge>
-                              {m.status === 'invited' && <Badge variant="outline">{t('admin.orgs.sheet.invited')}</Badge>}
+                              {m.status === 'invited' && (
+                                <Badge variant="outline">{t('admin.orgs.sheet.invited')}</Badge>
+                              )}
                             </span>
                           </li>
                         ))}

@@ -55,7 +55,12 @@ export function NavRail({
 }) {
   const { t } = useTranslation()
   return (
-    <aside className={cn('sticky top-0 hidden h-svh w-22 shrink-0 flex-col items-center gap-6 border-e bg-background py-5 md:flex', className)}>
+    <aside
+      className={cn(
+        'sticky top-0 hidden h-svh w-22 shrink-0 flex-col items-center gap-6 border-e bg-background py-5 md:flex',
+        className,
+      )}
+    >
       {top}
       {action}
       <nav aria-label={t('user.nav.label')} className="flex-1">

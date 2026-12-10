@@ -21,23 +21,39 @@ const redirectTo = () => `${window.location.origin}/app`
 
 function emailPasswordSchema(mode: AuthMode) {
   const base = {
-    password: z.string().min(mode === 'signup' ? MIN_LENGTH : 1, mode === 'signup' ? 'auth.errors.passwordShort' : 'admin.errors.required'),
+    password: z
+      .string()
+      .min(
+        mode === 'signup' ? MIN_LENGTH : 1,
+        mode === 'signup' ? 'auth.errors.passwordShort' : 'admin.errors.required',
+      ),
     // Only the sign-up form has this field. On sign-in it must not be required, or the form
     // fails on a field nobody can see and the button seems to do nothing.
     confirm: mode === 'signup' ? z.string() : z.string().optional(),
   }
   return z
     .object({ email: z.email('admin.errors.email'), ...base })
-    .refine((v) => mode === 'login' || v.password === v.confirm, { path: ['confirm'], message: 'admin.errors.passwordMismatch' })
+    .refine((v) => mode === 'login' || v.password === v.confirm, {
+      path: ['confirm'],
+      message: 'admin.errors.passwordMismatch',
+    })
 }
 function phonePasswordSchema(mode: AuthMode) {
   return z
     .object({
       phone: z.string().refine((v) => normalizePhone(v) !== null, 'auth.errors.phone'),
-      password: z.string().min(mode === 'signup' ? MIN_LENGTH : 1, mode === 'signup' ? 'auth.errors.passwordShort' : 'admin.errors.required'),
+      password: z
+        .string()
+        .min(
+          mode === 'signup' ? MIN_LENGTH : 1,
+          mode === 'signup' ? 'auth.errors.passwordShort' : 'admin.errors.required',
+        ),
       confirm: mode === 'signup' ? z.string() : z.string().optional(),
     })
-    .refine((v) => mode === 'login' || v.password === v.confirm, { path: ['confirm'], message: 'admin.errors.passwordMismatch' })
+    .refine((v) => mode === 'login' || v.password === v.confirm, {
+      path: ['confirm'],
+      message: 'admin.errors.passwordMismatch',
+    })
 }
 const magicSchema = z.object({ email: z.email('admin.errors.email') })
 
@@ -52,7 +68,19 @@ type EmailValues = { email: string; password: string; confirm: string }
 type PhoneValues = { phone: string; password: string; confirm: string }
 type MagicValues = z.infer<typeof magicSchema>
 
-function Field({ id, label, help, error, children }: { id: string; label: string; help?: string; error?: string; children: ReactNode }) {
+function Field({
+  id,
+  label,
+  help,
+  error,
+  children,
+}: {
+  id: string
+  label: string
+  help?: string
+  error?: string
+  children: ReactNode
+}) {
   const { t } = useTranslation()
   return (
     <div className="space-y-2">
@@ -111,33 +139,62 @@ function EmailPasswordForm({ mode, onError, onSent }: FormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit, onInvalidFactory(['email', 'password', ...(mode === 'signup' ? ['confirm'] : [])], onError))} noValidate>
-     <FormFieldset busy={isSubmitting}>
-      <Field id="email" label={t('admin.login.email')} error={errors.email?.message}>
-        <Input id="email" type="email" autoComplete={mode === 'login' ? 'username' : 'email'} dir="ltr" aria-invalid={!!errors.email} {...register('email')} />
-      </Field>
-      <Field
-        id="password"
-        label={t('admin.login.password')}
-        help={mode === 'signup' ? t('auth.signup.passwordRule') : undefined}
-        error={errors.password?.message}
-      >
-        <PasswordInput id="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} aria-invalid={!!errors.password} {...register('password')} />
-        {mode === 'login' && (
-          <Link to="/forgot-password" className="inline-block text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-            {t('auth.login.forgot')}
-          </Link>
-        )}
-      </Field>
-      {mode === 'signup' && (
-        <Field id="confirm" label={t('admin.password.confirm')} error={errors.confirm?.message}>
-          <PasswordInput id="confirm" autoComplete="new-password" aria-invalid={!!errors.confirm} {...register('confirm')} />
-        </Field>
+    <form
+      onSubmit={handleSubmit(
+        onSubmit,
+        onInvalidFactory(['email', 'password', ...(mode === 'signup' ? ['confirm'] : [])], onError),
       )}
-      <SubmitButton loading={isSubmitting} loadingLabel={t(mode === 'login' ? 'auth.state.signingIn' : 'auth.state.creating')}>
-        {t(mode === 'login' ? 'admin.login.submit' : 'auth.signup.submit')}
-      </SubmitButton>
-     </FormFieldset>
+      noValidate
+    >
+      <FormFieldset busy={isSubmitting}>
+        <Field id="email" label={t('admin.login.email')} error={errors.email?.message}>
+          <Input
+            id="email"
+            type="email"
+            autoComplete={mode === 'login' ? 'username' : 'email'}
+            dir="ltr"
+            aria-invalid={!!errors.email}
+            {...register('email')}
+          />
+        </Field>
+        <Field
+          id="password"
+          label={t('admin.login.password')}
+          help={mode === 'signup' ? t('auth.signup.passwordRule') : undefined}
+          error={errors.password?.message}
+        >
+          <PasswordInput
+            id="password"
+            autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+            aria-invalid={!!errors.password}
+            {...register('password')}
+          />
+          {mode === 'login' && (
+            <Link
+              to="/forgot-password"
+              className="inline-block text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            >
+              {t('auth.login.forgot')}
+            </Link>
+          )}
+        </Field>
+        {mode === 'signup' && (
+          <Field id="confirm" label={t('admin.password.confirm')} error={errors.confirm?.message}>
+            <PasswordInput
+              id="confirm"
+              autoComplete="new-password"
+              aria-invalid={!!errors.confirm}
+              {...register('confirm')}
+            />
+          </Field>
+        )}
+        <SubmitButton
+          loading={isSubmitting}
+          loadingLabel={t(mode === 'login' ? 'auth.state.signingIn' : 'auth.state.creating')}
+        >
+          {t(mode === 'login' ? 'admin.login.submit' : 'auth.signup.submit')}
+        </SubmitButton>
+      </FormFieldset>
     </form>
   )
 }
@@ -167,15 +224,22 @@ function MagicLinkForm({ mode, onError, onSent }: FormProps) {
 
   return (
     <form onSubmit={handleSubmit(onSubmit, onInvalidFactory(['email'], onError))} noValidate>
-     <FormFieldset busy={isSubmitting}>
-      <p className="text-sm text-muted-foreground">{t('auth.magic.help')}</p>
-      <Field id="magic-email" label={t('admin.login.email')} error={errors.email?.message}>
-        <Input id="magic-email" type="email" autoComplete="email" dir="ltr" aria-invalid={!!errors.email} {...register('email')} />
-      </Field>
-      <SubmitButton loading={isSubmitting} loadingLabel={t('auth.magic.sending')}>
-        {t('auth.magic.submit')}
-      </SubmitButton>
-     </FormFieldset>
+      <FormFieldset busy={isSubmitting}>
+        <p className="text-sm text-muted-foreground">{t('auth.magic.help')}</p>
+        <Field id="magic-email" label={t('admin.login.email')} error={errors.email?.message}>
+          <Input
+            id="magic-email"
+            type="email"
+            autoComplete="email"
+            dir="ltr"
+            aria-invalid={!!errors.email}
+            {...register('email')}
+          />
+        </Field>
+        <SubmitButton loading={isSubmitting} loadingLabel={t('auth.magic.sending')}>
+          {t('auth.magic.submit')}
+        </SubmitButton>
+      </FormFieldset>
     </form>
   )
 }
@@ -220,28 +284,61 @@ function PhoneForm({ mode, onError }: FormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit, onInvalidFactory(['phone', 'password', ...(mode === 'signup' ? ['confirm'] : [])], onError))} noValidate>
-     <FormFieldset busy={isSubmitting}>
-      <Field id="auth-phone" label={t('auth.profile.phone')} help={t('auth.phone.help')} error={errors.phone?.message}>
-        <Input id="auth-phone" type="tel" inputMode="tel" autoComplete="tel" dir="ltr" placeholder="09XXXXXXXX" aria-invalid={!!errors.phone} {...register('phone')} />
-      </Field>
-      <Field
-        id="phone-password"
-        label={t('admin.login.password')}
-        help={mode === 'signup' ? t('auth.signup.passwordRule') : undefined}
-        error={errors.password?.message}
-      >
-        <PasswordInput id="phone-password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} aria-invalid={!!errors.password} {...register('password')} />
-      </Field>
-      {mode === 'signup' && (
-        <Field id="phone-confirm" label={t('admin.password.confirm')} error={errors.confirm?.message}>
-          <PasswordInput id="phone-confirm" autoComplete="new-password" aria-invalid={!!errors.confirm} {...register('confirm')} />
-        </Field>
+    <form
+      onSubmit={handleSubmit(
+        onSubmit,
+        onInvalidFactory(['phone', 'password', ...(mode === 'signup' ? ['confirm'] : [])], onError),
       )}
-      <SubmitButton loading={isSubmitting} loadingLabel={t(mode === 'login' ? 'auth.state.signingIn' : 'auth.state.creating')}>
-        {t(mode === 'login' ? 'admin.login.submit' : 'auth.signup.submit')}
-      </SubmitButton>
-     </FormFieldset>
+      noValidate
+    >
+      <FormFieldset busy={isSubmitting}>
+        <Field
+          id="auth-phone"
+          label={t('auth.profile.phone')}
+          help={t('auth.phone.help')}
+          error={errors.phone?.message}
+        >
+          <Input
+            id="auth-phone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            dir="ltr"
+            placeholder="09XXXXXXXX"
+            aria-invalid={!!errors.phone}
+            {...register('phone')}
+          />
+        </Field>
+        <Field
+          id="phone-password"
+          label={t('admin.login.password')}
+          help={mode === 'signup' ? t('auth.signup.passwordRule') : undefined}
+          error={errors.password?.message}
+        >
+          <PasswordInput
+            id="phone-password"
+            autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+            aria-invalid={!!errors.password}
+            {...register('password')}
+          />
+        </Field>
+        {mode === 'signup' && (
+          <Field id="phone-confirm" label={t('admin.password.confirm')} error={errors.confirm?.message}>
+            <PasswordInput
+              id="phone-confirm"
+              autoComplete="new-password"
+              aria-invalid={!!errors.confirm}
+              {...register('confirm')}
+            />
+          </Field>
+        )}
+        <SubmitButton
+          loading={isSubmitting}
+          loadingLabel={t(mode === 'login' ? 'auth.state.signingIn' : 'auth.state.creating')}
+        >
+          {t(mode === 'login' ? 'admin.login.submit' : 'auth.signup.submit')}
+        </SubmitButton>
+      </FormFieldset>
     </form>
   )
 }

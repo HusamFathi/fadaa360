@@ -17,7 +17,12 @@ export function SpaceCover({ space, className }: { space: { images: string[] }; 
   return cover ? (
     <img src={imageUrl(cover)} alt="" loading="lazy" className={cn('size-full object-cover', className)} />
   ) : (
-    <div className={cn('flex size-full items-center justify-center bg-gradient-to-br from-accent to-muted text-accent-foreground', className)}>
+    <div
+      className={cn(
+        'flex size-full items-center justify-center bg-gradient-to-br from-accent to-muted text-accent-foreground',
+        className,
+      )}
+    >
       <Armchair className="size-10 opacity-60" aria-hidden />
     </div>
   )
@@ -48,7 +53,9 @@ export function SpaceCard({ space, className }: { space: SharedSpace; className?
               <Layers className="size-3.5 shrink-0" aria-hidden />
               {t(floor.key, { n: floor.n })}
             </p>
-            <p className={cn('flex items-center gap-1.5 text-sm', hours.open ? 'text-success' : 'text-muted-foreground')}>
+            <p
+              className={cn('flex items-center gap-1.5 text-sm', hours.open ? 'text-success' : 'text-muted-foreground')}
+            >
               <Clock className="size-3.5 shrink-0" aria-hidden />
               {t(hours.open ? 'user.spaces.openNow' : 'user.spaces.closedNow', { time: hours.time })}
             </p>
@@ -58,7 +65,9 @@ export function SpaceCard({ space, className }: { space: SharedSpace; className?
               <Sofa />
               {t(`admin.spaces.seatTypes.${space.seat_type}`)}
             </Badge>
-            <Badge variant="outline">{t('user.spaces.seats', { formatted: formatNumber(seatsLeft(space), lang) })}</Badge>
+            <Badge variant="outline">
+              {t('user.spaces.seats', { formatted: formatNumber(seatsLeft(space), lang) })}
+            </Badge>
           </div>
           <p className="text-sm">
             {price ? (

@@ -112,10 +112,7 @@ function RoomBooking({ room }: { room: Space }) {
   const verified = (orgs.data ?? []).filter((o) => o.status === 'verified')
   const orgId = orgChoice || verified[0]?.id || ''
 
-  const days = useMemo(
-    () => [...picked].sort((a, b) => a.getTime() - b.getTime()).map((d) => dateKey(d)),
-    [picked],
-  )
+  const days = useMemo(() => [...picked].sort((a, b) => a.getTime() - b.getTime()).map((d) => dateKey(d)), [picked])
   const request: RoomDay[] = days.map((date) => ({ date, ...(hours[date] ?? defaultHours()) }))
 
   function onPick(next: Date[] | undefined) {
@@ -184,9 +181,7 @@ function RoomBooking({ room }: { room: Space }) {
       void queryClient.invalidateQueries({ queryKey: ['my-room-invoices'] })
     },
     onError: (e) => {
-      setFailure(
-        e instanceof RoomBookingError ? { code: e.code, day: e.day } : { code: 'unknown', day: null },
-      )
+      setFailure(e instanceof RoomBookingError ? { code: e.code, day: e.day } : { code: 'unknown', day: null })
       void queryClient.invalidateQueries({ queryKey: ['room-quote'] })
     },
   })
@@ -197,7 +192,8 @@ function RoomBooking({ room }: { room: Space }) {
   const dateLabel = (date: string) =>
     new Date(`${date}T00:00:00`).toLocaleDateString(locale(lang), { weekday: 'short', day: 'numeric', month: 'short' })
 
-  const hourOptions = (from: number, to: number) => Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i)
+  const hourOptions = (from: number, to: number) =>
+    Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i)
 
   return (
     <div className="grid gap-6 lg:grid-cols-[2fr_3fr]">
@@ -305,7 +301,9 @@ function RoomBooking({ room }: { room: Space }) {
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-medium">{dateLabel(d.date)}</span>
                             <span className="tabular-nums text-sm">
-                              {amount !== null ? `${formatMoney(amount, lang)} ${t('admin.spaces.currencyShort')}` : '—'}
+                              {amount !== null
+                                ? `${formatMoney(amount, lang)} ${t('admin.spaces.currencyShort')}`
+                                : '—'}
                             </span>
                           </div>
                           <div className="grid grid-cols-2 gap-2">

@@ -113,7 +113,9 @@ export default function AdminAttendance() {
 
       {(list.isError || exportFailed) && (
         <Alert variant="destructive">
-          <AlertDescription>{t(exportFailed ? 'admin.attendance.exportError' : 'admin.attendance.loadError')}</AlertDescription>
+          <AlertDescription>
+            {t(exportFailed ? 'admin.attendance.exportError' : 'admin.attendance.loadError')}
+          </AlertDescription>
         </Alert>
       )}
 
@@ -245,7 +247,9 @@ export default function AdminAttendance() {
         <Empty className="border border-dashed">
           <EmptyHeader>
             <EmptyTitle>{t(hasFilter ? 'admin.attendance.noMatch' : 'admin.attendance.emptyTitle')}</EmptyTitle>
-            <EmptyDescription>{t(hasFilter ? 'admin.attendance.noMatchHelp' : 'admin.attendance.emptyHelp')}</EmptyDescription>
+            <EmptyDescription>
+              {t(hasFilter ? 'admin.attendance.noMatchHelp' : 'admin.attendance.emptyHelp')}
+            </EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : (
