@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarCheck, ReceiptText } from 'lucide-react'
-import { useState } from 'react'
+import { CalendarCheck, CreditCard, ReceiptText } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import {
   AlertDialog,
@@ -19,7 +19,9 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
+import { PayOnlineDialog, type PayTarget } from '@/components/user/PayOnlineDialog'
 import { useUser } from '@/components/user/RequireUser'
+import { type InvoiceKind, paymentStatus } from '@/lib/dafaPay'
 import { formatDate, formatDateTime, formatMoney, locale } from '@/lib/format'
 import { cancelRoomInvoice, isRoomInvoiceExpired, listMyRoomInvoices, type MyRoomInvoice } from '@/lib/roomBookings'
 import { cancelSeat, formatInvoiceNo, isExpired, listMySeatBookings, type MySeatBooking } from '@/lib/seatBookings'
@@ -66,12 +68,14 @@ function InvoiceFooter({
   holdExpiresAt,
   paidAt,
   method,
+  onPay,
   onCancel,
 }: {
   look: Look
   holdExpiresAt: string
   paidAt: string | null
-  method: 'cash' | 'transfer' | null
+  method: 'cash' | 'transfer' | 'online' | null
+  onPay: () => void
   onCancel: () => void
 }) {
   const { t, i18n } = useTranslation()
@@ -83,9 +87,15 @@ function InvoiceFooter({
           <p className="text-sm text-muted-foreground">
             {t('user.bookings.payBy', { time: formatDateTime(holdExpiresAt, lang) })}
           </p>
-          <Button variant="outline" size="sm" onClick={onCancel}>
-            {t('user.bookings.cancel')}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" onClick={onPay}>
+              <CreditCard />
+              {t('user.bookings.payOnline')}
+            </Button>
+            <Button variant="outline" size="sm" onClick={onCancel}>
+              {t('user.bookings.cancel')}
+            </Button>
+          </div>
         </>
       )}
       {look === 'expired' && <p className="text-sm text-muted-foreground">{t('user.bookings.expiredHelp')}</p>}
@@ -109,6 +119,23 @@ export default function UserBookings() {
   const me = profile!
   const queryClient = useQueryClient()
   const [cancelling, setCancelling] = useState<Target | null>(null)
+  const [paying, setPaying] = useState<PayTarget | null>(null)
+  const [params, setParams] = useSearchParams()
+
+  // Back from Dafa's bank-card page (?paid=seat:<id>): the page proves nothing, so ask for the real status
+  const returned = params.get('paid')
+  useEffect(() => {
+    if (!returned) return
+    const [kind, id] = returned.split(':')
+    setParams({}, { replace: true })
+    if ((kind !== 'seat' && kind !== 'room') || !id) return
+    void paymentStatus(kind as InvoiceKind, id).then((res) => {
+      if (res.data?.paid) toast.success(t('user.pay.returned.paid'))
+      else toast.info(t('user.pay.returned.notYet'))
+      void queryClient.invalidateQueries({ queryKey: ['my-seat-bookings'] })
+      void queryClient.invalidateQueries({ queryKey: ['my-room-invoices'] })
+    })
+  }, [returned, setParams, queryClient, t])
 
   const seats = useQuery({ queryKey: ['my-seat-bookings', me.id], queryFn: () => listMySeatBookings(me.id) })
   const rooms = useQuery({ queryKey: ['my-room-invoices', me.id], queryFn: listMyRoomInvoices })
@@ -205,6 +232,9 @@ export default function UserBookings() {
                             holdExpiresAt={inv.hold_expires_at}
                             paidAt={inv.paid_at}
                             method={inv.payment_method}
+                            onPay={() =>
+                              setPaying({ kind: 'room', id: inv.id, invoiceNo: inv.invoice_no, amount: Number(inv.total_amount) })
+                            }
                             onCancel={() => setCancelling({ kind: 'room', id: inv.id })}
                           />
                         </CardContent>
@@ -241,6 +271,9 @@ export default function UserBookings() {
                             holdExpiresAt={b.hold_expires_at}
                             paidAt={b.paid_at}
                             method={b.payment_method}
+                            onPay={() =>
+                              setPaying({ kind: 'seat', id: b.id, invoiceNo: b.invoice_no, amount: Number(b.total_amount) })
+                            }
                             onCancel={() => setCancelling({ kind: 'seat', id: b.id })}
                           />
                         </CardContent>
@@ -253,6 +286,8 @@ export default function UserBookings() {
           )}
         </>
       )}
+
+      <PayOnlineDialog key={paying?.id ?? 'none'} target={paying} onClose={() => setPaying(null)} />
 
       <AlertDialog open={!!cancelling} onOpenChange={(open) => !open && setCancelling(null)}>
         <AlertDialogContent>

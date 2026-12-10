@@ -91,7 +91,7 @@ export type MySeatBooking = {
   ends_at: string
   total_amount: number
   hold_expires_at: string
-  payment_method: 'cash' | 'transfer' | null
+  payment_method: 'cash' | 'transfer' | 'online' | null
   paid_at: string | null
   created_at: string
   shared_spaces: { name: string } | null

@@ -449,6 +449,14 @@
     }
   },
 
+  // The Dafa payment gateway calls this one itself and cannot send a Supabase JWT. It trusts nothing in the call:
+  // it asks Dafa for the transaction's status before settling anything (see functions/dafa-webhook/index.ts).
+  "functions": {
+    "dafa-webhook": {
+      "verify_jwt": false
+    }
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.

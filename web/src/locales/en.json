@@ -7,6 +7,55 @@
     "tanmia": "Light theme",
     "switchTo": "Switch to {{name}}"
   },
+  "pay": {
+    "title": "Pay online",
+    "invoice": "Invoice {{no}}",
+    "chooseMethod": "How do you want to pay?",
+    "providers": {
+      "sadad": "Sadad",
+      "edfali": "Edfali",
+      "mobicash": "MobiCash",
+      "yussor-pay": "Yussor Pay",
+      "masrafi-pay": "Masrafi Pay",
+      "sahara-pay": "Sahara Pay",
+      "moamalat": "Bank cards"
+    },
+    "phoneLabel": "Mobile number of the account",
+    "cardLabel": "Card number",
+    "birthyearLabel": "Birth year",
+    "cardRedirect": "You will go to a secure page to enter your card, then come back here.",
+    "pay": "Pay {{amount}}",
+    "starting": "Starting…",
+    "otpLabel": "Confirmation code",
+    "otpHelp": "Enter the code you received by SMS.",
+    "confirm": "Confirm and pay {{amount}}",
+    "confirming": "Confirming…",
+    "success": "Payment received",
+    "outcome": {
+      "approved": "Your booking is confirmed.",
+      "already_done": "Your booking is confirmed.",
+      "already_paid": "This invoice was already paid at the desk, so you paid twice. Ask the desk for a refund.",
+      "cancelled": "The invoice was cancelled before the payment arrived. Ask the desk for a refund, or book again.",
+      "no_seats": "The time to pay ran out and the seat was taken. Ask the desk for a refund."
+    },
+    "returned": {
+      "paid": "Payment received. Your booking is confirmed.",
+      "notYet": "We have not received the payment yet. If you paid, it will show here in a moment."
+    },
+    "errors": {
+      "not_configured": "Online payment is not available yet.",
+      "payment_rejected": "The payment was not accepted. Check the code and try again.",
+      "invoice_expired": "The time to pay this invoice has run out.",
+      "not_pending": "This invoice is no longer waiting for payment.",
+      "not_found": "This invoice could not be found.",
+      "unreachable": "The payment service could not be reached. Try again in a moment.",
+      "invalid_input": "Check the details and try again.",
+      "unknown": "Something went wrong. Try again."
+    },
+    "dafaCodes": {
+      "PAYER_INSUFFICIENT_FUNDS": "There is not enough balance in the account."
+    }
+  },
   "landing": {
     "badge": "Benghazi, Libya · Since 2018",
     "title": "A space where Libya’s youth learn, build and grow",
@@ -1041,8 +1090,10 @@
       "paidOn": "Paid {{method}} on {{date}}.",
       "method": {
         "cash": "in cash",
-        "transfer": "by bank transfer"
+        "transfer": "by bank transfer",
+        "online": "online"
       },
+      "payOnline": "Pay online",
       "roomsTitle": "Room bookings",
       "seatsTitle": "Seat bookings"
     },
