@@ -89,13 +89,13 @@
       "rights": "© {{year}} Tanmia 360. All rights reserved."
     },
     "impact": {
-      "title": "Our impact since 2018",
-      "subtitle": "What Tanmia 360 has delivered with young people and communities in Benghazi.",
-      "trainingHours": "Training hours",
-      "projects": "Projects and programs",
-      "direct": "Direct beneficiaries",
-      "indirect": "Indirect beneficiaries",
-      "registered": "Registered in our programs"
+      "title": "360 Space in numbers",
+      "subtitle": "Live figures from our community, counted from our own records.",
+      "members": "Members",
+      "organizations": "Verified organizations",
+      "sessions": "Sessions held",
+      "checkIns": "Check-ins",
+      "bookings": "Confirmed bookings"
     },
     "pricing": {
       "title": "Spaces and prices",
@@ -148,21 +148,7 @@
       "door": "Door QR",
       "attendance": "Attendance",
       "organizations": "Organizations",
-      "desk": "Desk payments",
-      "stats": "Statistics"
-    },
-    "stats": {
-      "title": "Statistics",
-      "cardTitle": "Impact figures on the landing page",
-      "help": "These are Tanmia 360's own figures since 2018. Visitors see each one on the landing page as \"number+\". A figure set to 0 is hidden.",
-      "preview": "Shown as {{value}}+",
-      "invalid": "Enter a whole number, 0 or more",
-      "save": "Save",
-      "saved": "Statistics saved",
-      "error": {
-        "load": "Could not load the statistics",
-        "save": "Could not save the statistics. Try again."
-      }
+      "desk": "Desk payments"
     },
     "menu": {
       "changePassword": "Change password"

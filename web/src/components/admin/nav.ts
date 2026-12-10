@@ -1,5 +1,4 @@
 import {
-  BarChart3,
   Building2,
   ClipboardCheck,
   DoorOpen,
@@ -31,6 +30,5 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/admin/door', labelKey: 'admin.nav.door', icon: QrCode, roles: ['admin'] },
   { to: '/admin/attendance', labelKey: 'admin.nav.attendance', icon: ClipboardCheck, roles: ['admin'] },
   { to: '/admin/users', labelKey: 'admin.nav.users', icon: Users, roles: ['admin'] },
-  { to: '/admin/stats', labelKey: 'admin.nav.stats', icon: BarChart3, roles: ['admin'] },
   { to: '/admin/staff', labelKey: 'admin.nav.staff', icon: UserCog, roles: ['admin'] },
 ]
