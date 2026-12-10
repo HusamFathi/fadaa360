@@ -17,6 +17,7 @@
   "theme": {
     "caramel": "Warm theme",
     "tanmia": "Light theme",
+    "dark": "Dark theme",
     "switchTo": "Switch to {{name}}"
   },
   "pay": {

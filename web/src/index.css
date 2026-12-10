@@ -3,7 +3,7 @@
 @import 'shadcn/tailwind.css';
 @import '@fontsource-variable/geist';
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is([data-theme='dark'], [data-theme='dark'] *));
 
 @theme inline {
   --font-heading: var(--font-sans);
@@ -147,38 +147,54 @@
   --error-foreground: oklch(100% 0 0);
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+/* "dark" theme (from the project's DaisyUI dark block), mapped onto the shadcn variables. Chosen with the theme toggle.
+   base-100 = page, base-200 = cards/popovers/sidebar, base-300 = muted and hover surfaces.
+   Not in the DaisyUI block, so derived: muted-foreground (base-content softened), border/input (a step lighter than
+   base-300 so edges stay visible on cards). DaisyUI "accent" (salmon) is used for a chart color, not for hover
+   surfaces, which would be too loud in a dark UI. */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --background: #1a1012; /* base-100 */
+  --foreground: #fbf3f4; /* base-content */
+  --card: #241619; /* base-200 */
+  --card-foreground: #fbf3f4;
+  --popover: #241619;
+  --popover-foreground: #fbf3f4;
+  --primary: #ee2130;
+  --primary-foreground: #ffffff;
+  --secondary: #a8132b;
+  --secondary-foreground: #ffffff;
+  --muted: #2f1d21; /* base-300 */
+  --muted-foreground: #b9a4a8;
+  --accent: #2f1d21; /* base-300: soft hover surface */
+  --accent-foreground: #fbf3f4;
+  --destructive: #ff5c70; /* theme "error": readable on dark */
+  --border: #3d2a2e;
+  --input: #3d2a2e;
+  --ring: #ee2130;
+  --chart-1: #ee2130;
+  --chart-2: #ffa38f;
+  --chart-3: #2f8cff;
+  --chart-4: #1fb66b;
+  --chart-5: #ffb020;
+  --radius: 0.5rem;
+  --sidebar: #241619;
+  --sidebar-foreground: #fbf3f4;
+  --sidebar-primary: #ee2130;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #2f1d21;
+  --sidebar-accent-foreground: #fbf3f4;
+  --sidebar-border: #3d2a2e;
+  --sidebar-ring: #ee2130;
+
+  --success: #1fb66b;
+  --success-foreground: #00331a;
+  --warning: #ffb020;
+  --warning-foreground: #4a2d00;
+  --info: #2f8cff;
+  --info-foreground: #00204d;
+  --error: #ff5c70;
+  --error-foreground: #4a0010;
 }
 
 @layer base {

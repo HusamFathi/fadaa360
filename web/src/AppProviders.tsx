@@ -13,7 +13,12 @@ const queryClient = new QueryClient()
 export function AppProviders({ children }: { children: ReactNode }) {
   const { i18n } = useTranslation()
   return (
-    <ThemeProvider attribute="data-theme" themes={['caramel', 'tanmia']} defaultTheme="caramel" enableSystem={false}>
+    <ThemeProvider
+      attribute="data-theme"
+      themes={['caramel', 'tanmia', 'dark']}
+      defaultTheme="caramel"
+      enableSystem={false}
+    >
       <QueryClientProvider client={queryClient}>
         <DirectionProvider dir={i18n.language === 'ar' ? 'rtl' : 'ltr'}>
           <TooltipProvider>
