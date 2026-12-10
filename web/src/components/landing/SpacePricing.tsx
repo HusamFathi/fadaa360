@@ -263,7 +263,7 @@ export function SpacePricing() {
   if (!loading && roomItems.length === 0 && seatItems.length === 0) return null
 
   return (
-    <section className="mt-16 space-y-12 md:mt-24" aria-labelledby="pricing-title">
+    <section id="pricing" className="mt-16 scroll-mt-6 space-y-12 md:mt-24" aria-labelledby="pricing-title">
       <div className="text-center">
         <h2 id="pricing-title" className="text-3xl font-bold tracking-tight md:text-4xl">
           {t('landing.pricing.title')}

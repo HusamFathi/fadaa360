@@ -6,14 +6,14 @@ import community from '@/assets/landing/community.jpg'
 import discussion from '@/assets/landing/discussion.jpg'
 import skills from '@/assets/landing/skills.jpg'
 import workshop from '@/assets/landing/workshop.jpg'
+import { ImpactStats } from '@/components/landing/ImpactStats'
+import { LandingFooter } from '@/components/landing/LandingFooter'
 import { SpacePricing } from '@/components/landing/SpacePricing'
 import { LangToggle } from '@/components/LangToggle'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { InteractiveImageAccordion } from '@/components/ui/interactive-image-accordion'
-
-const YEAR = new Date().getFullYear()
 
 // The root page of the site: introduces the organization to visitors
 export default function Landing() {
@@ -72,12 +72,12 @@ export default function Landing() {
           </div>
         </section>
 
+        <ImpactStats />
+
         <SpacePricing />
       </main>
 
-      <footer className="container mx-auto px-4 py-6 text-center text-sm text-muted-foreground">
-        {t('landing.footer', { year: YEAR })}
-      </footer>
+      <LandingFooter />
     </div>
   )
 }

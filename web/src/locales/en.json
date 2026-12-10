@@ -79,7 +79,24 @@
       "skills": "Digital skills",
       "discussion": "Open discussion"
     },
-    "footer": "© {{year}} Tanmia 360. 360 Space, Al-Rahba, Benghazi.",
+    "footer": {
+      "tagline": "A Libyan non-profit growing skills and community in Benghazi since 2018.",
+      "explore": "Explore",
+      "spaces": "Spaces and prices",
+      "contact": "Contact us",
+      "address": "360 Space, Al-Rahba (Bin Ali Land), adjacent to the 3rd Ring Road, next to Berenice University, Benghazi, Libya",
+      "follow": "Follow us",
+      "rights": "© {{year}} Tanmia 360. All rights reserved."
+    },
+    "impact": {
+      "title": "Our impact since 2018",
+      "subtitle": "What Tanmia 360 has delivered with young people and communities in Benghazi.",
+      "trainingHours": "Training hours",
+      "projects": "Projects and programs",
+      "direct": "Direct beneficiaries",
+      "indirect": "Indirect beneficiaries",
+      "registered": "Registered in our programs"
+    },
     "pricing": {
       "title": "Spaces and prices",
       "subtitle": "Pick the space that fits the way you work. All prices are in Libyan dinars.",
