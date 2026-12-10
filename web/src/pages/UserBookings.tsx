@@ -130,8 +130,8 @@ export default function UserBookings() {
     setParams({}, { replace: true })
     if ((kind !== 'seat' && kind !== 'room') || !id) return
     void paymentStatus(kind as InvoiceKind, id).then((res) => {
-      if (res.data?.paid) toast.success(t('user.pay.returned.paid'))
-      else toast.info(t('user.pay.returned.notYet'))
+      if (res.data?.paid) toast.success(t('pay.returned.paid'))
+      else toast.info(t('pay.returned.notYet'))
       void queryClient.invalidateQueries({ queryKey: ['my-seat-bookings'] })
       void queryClient.invalidateQueries({ queryKey: ['my-room-invoices'] })
     })

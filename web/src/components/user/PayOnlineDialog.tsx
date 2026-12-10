@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { CircleCheck, CreditCard } from 'lucide-react'
+import { ChevronRight, CircleCheck, CreditCard } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import {
   cardNumber,
   confirmPayment,
@@ -27,12 +26,13 @@ export type PayTarget = { kind: InvoiceKind; id: string; invoiceNo: string; amou
 // The messages we have a sentence for; anything else gets the general one
 const KNOWN_ERRORS = ['not_configured', 'payment_rejected', 'invoice_expired', 'not_pending', 'unreachable', 'invalid_input', 'not_found']
 
-// The logos are saved in public/payment-logos (one SVG per method); the name is always shown next to it
+// The logos are saved in public/payment-logos (one SVG per method); the name is always shown with it
 function ProviderLogo({ id, className }: { id: ProviderId; className?: string }) {
   return <img src={`/payment-logos/${id}.svg`} alt="" loading="lazy" className={`object-contain ${className ?? ''}`} />
 }
 
-// Pay one invoice online: pick a method, give the number, then the code the person receives by SMS.
+// Pay one invoice online. The first dialog is the list of methods (logo above the name); pressing one opens a
+// second dialog for that method: its number, then the code the person receives by SMS.
 // Bank cards go to Dafa's secure page instead and come back to "My bookings".
 export function PayOnlineDialog({
   target,
@@ -46,7 +46,8 @@ export function PayOnlineDialog({
   const { t, i18n } = useTranslation()
   const queryClient = useQueryClient()
 
-  const [provider, setProvider] = useState<ProviderId>('sadad')
+  // The method the person pressed; null while they are still looking at the list
+  const [provider, setProvider] = useState<ProviderId | null>(null)
   const [identifier, setIdentifier] = useState('')
   const [birthyear, setBirthyear] = useState('')
   const [otp, setOtp] = useState('')
@@ -55,15 +56,31 @@ export function PayOnlineDialog({
   const [error, setError] = useState<PayError | null>(null)
   const [done, setDone] = useState<PayStatus | null>(null)
 
-  const rules = PROVIDERS.find((p) => p.id === provider)!
+  const rules = provider ? PROVIDERS.find((p) => p.id === provider)! : null
 
   function refresh() {
     void queryClient.invalidateQueries({ queryKey: ['my-seat-bookings'] })
     void queryClient.invalidateQueries({ queryKey: ['my-room-invoices'] })
   }
 
-  function close() {
-    // After a payment the lists must show it, whichever way the dialog is closed
+  // Back to the list of methods, with nothing left over from the last try
+  function backToList() {
+    setProvider(null)
+    setIdentifier('')
+    setBirthyear('')
+    setOtp('')
+    setPaymentId(null)
+    setError(null)
+    setBusy(false)
+  }
+
+  function pick(id: ProviderId) {
+    backToList()
+    setProvider(id)
+  }
+
+  // Close both dialogs. After a payment the lists must show it, whichever way it is closed.
+  function closeAll() {
     if (done?.paid) {
       refresh()
       onPaid?.()
@@ -77,7 +94,7 @@ export function PayOnlineDialog({
   }
 
   async function start() {
-    if (!target) return
+    if (!target || !provider || !rules) return
     setError(null)
 
     let userIdentifier: string | undefined
@@ -127,139 +144,157 @@ export function PayOnlineDialog({
 
   const errorText = (e: PayError) =>
     e.code === 'payment_rejected' && e.dafaCode
-      ? t(`user.pay.dafaCodes.${e.dafaCode}`, { defaultValue: t('user.pay.errors.payment_rejected') })
-      : t(`user.pay.errors.${KNOWN_ERRORS.includes(e.code) ? e.code : 'unknown'}`)
+      ? t(`pay.dafaCodes.${e.dafaCode}`, { defaultValue: t('pay.errors.payment_rejected') })
+      : t(`pay.errors.${KNOWN_ERRORS.includes(e.code) ? e.code : 'unknown'}`)
 
   const outcome = done?.paid ? done.result : null
   const money = target ? `${formatMoney(target.amount, i18n.language)} ${t('admin.spaces.currencyShort')}` : ''
+  const summary = target ? `${t('pay.invoice', { no: formatInvoiceNo(target.invoiceNo) })} · ${money}` : ''
 
   return (
-    <Dialog open={!!target} onOpenChange={(open) => !open && !busy && close()}>
-      <DialogContent className="sm:max-w-md">
-        {target && (
-          <>
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <CreditCard className="size-5 text-primary" aria-hidden />
-                {t('user.pay.title')}
-              </DialogTitle>
-              <DialogDescription>
-                {t('user.pay.invoice', { no: formatInvoiceNo(target.invoiceNo) })} · {money}
-              </DialogDescription>
-            </DialogHeader>
+    <>
+      {/* 1. The list of methods */}
+      <Dialog open={!!target} onOpenChange={(open) => !open && !busy && closeAll()}>
+        <DialogContent className="flex max-h-[90svh] flex-col sm:max-w-md">
+          {target && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2">
+                  <CreditCard className="size-5 text-primary" aria-hidden />
+                  {t('pay.title')}
+                </DialogTitle>
+                <DialogDescription>{summary}</DialogDescription>
+              </DialogHeader>
 
-            {error && (
-              <Alert variant="destructive">
-                <AlertDescription>{errorText(error)}</AlertDescription>
-              </Alert>
-            )}
+              <p className="text-sm font-medium">{t('pay.chooseMethod')}</p>
+              <ul className="-mx-1 space-y-2 overflow-y-auto px-1 pb-1">
+                {PROVIDERS.map((p) => (
+                  <li key={p.id}>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="relative h-auto w-full flex-col gap-2 py-3"
+                      onClick={() => pick(p.id)}
+                    >
+                      <ProviderLogo id={p.id} className="h-10 w-28" />
+                      <span className="text-sm font-medium">{t(`pay.providers.${p.id}`)}</span>
+                      <ChevronRight className="absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground rtl:rotate-180" />
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
 
-            {done ? (
-              <>
-                <div className="flex flex-col items-center gap-2 py-4 text-center">
-                  <CircleCheck className="size-12 text-success" aria-hidden />
-                  <p className="text-lg font-semibold">{t('user.pay.success')}</p>
-                  <p className="text-sm text-muted-foreground">{t(`user.pay.outcome.${outcome}`)}</p>
-                </div>
-                <DialogFooter>
-                  <Button onClick={close}>{t('user.bookings.done')}</Button>
-                </DialogFooter>
-              </>
-            ) : paymentId ? (
-              <>
-                <div className="space-y-2">
-                  <ProviderLogo id={provider} className="mx-auto mb-2 h-10 w-28" />
-                  <Label htmlFor="pay-otp">{t('user.pay.otpLabel')}</Label>
-                  <Input
-                    id="pay-otp"
-                    dir="ltr"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    maxLength={10}
-                    autoFocus
-                    value={otp}
-                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
-                  />
-                  <p className="text-sm text-muted-foreground">{t('user.pay.otpHelp')}</p>
-                </div>
-                <DialogFooter>
-                  <Button disabled={busy || otp.length < 3} onClick={() => void confirm()}>
-                    {busy ? t('user.pay.confirming') : t('user.pay.confirm', { amount: money })}
-                  </Button>
-                </DialogFooter>
-              </>
-            ) : (
-              <>
-                <div className="space-y-2">
-                  <Label>{t('user.pay.chooseMethod')}</Label>
-                  <RadioGroup
-                    value={provider}
-                    onValueChange={(v) => {
-                      setProvider(v as ProviderId)
-                      setIdentifier('')
-                      setError(null)
-                    }}
-                    className="grid-cols-2"
-                  >
-                    {PROVIDERS.map((p) => (
-                      <Label
-                        key={p.id}
-                        htmlFor={`pay-${p.id}`}
-                        className="relative flex cursor-pointer flex-col items-center gap-2 rounded-lg border p-3 pt-5 has-data-checked:border-primary has-data-checked:bg-accent/50"
-                      >
-                        <RadioGroupItem id={`pay-${p.id}`} value={p.id} className="absolute top-2 start-2" />
-                        <ProviderLogo id={p.id} className="h-9 w-24" />
-                        <span className="text-xs font-medium">{t(`user.pay.providers.${p.id}`)}</span>
-                      </Label>
-                    ))}
-                  </RadioGroup>
-                </div>
+      {/* 2. The method that was pressed: its details, the code, and the result */}
+      <Dialog
+        open={!!target && !!provider}
+        onOpenChange={(open) => {
+          if (open || busy) return
+          // Paid: nothing left to do here. Not paid: back to the list to pick another method.
+          if (done?.paid) closeAll()
+          else backToList()
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          {target && provider && rules && (
+            <>
+              <DialogHeader className="items-center text-center">
+                <ProviderLogo id={provider} className="h-12 w-32" />
+                <DialogTitle>{t(`pay.providers.${provider}`)}</DialogTitle>
+                <DialogDescription>{summary}</DialogDescription>
+              </DialogHeader>
 
-                {rules.identifier === 'none' ? (
-                  <p className="rounded-lg bg-muted p-3 text-sm">{t('user.pay.cardRedirect')}</p>
-                ) : (
-                  <div className="space-y-3">
-                    <div className="space-y-2">
-                      <Label htmlFor="pay-id">
-                        {t(rules.identifier === 'phone' ? 'user.pay.phoneLabel' : 'user.pay.cardLabel')}
-                      </Label>
-                      <Input
-                        id="pay-id"
-                        dir="ltr"
-                        inputMode="numeric"
-                        autoComplete="off"
-                        placeholder={rules.identifier === 'phone' ? '09XXXXXXXX' : ''}
-                        value={identifier}
-                        onChange={(e) => setIdentifier(e.target.value)}
-                      />
-                    </div>
-                    {rules.birthyear && (
+              {error && (
+                <Alert variant="destructive">
+                  <AlertDescription>{errorText(error)}</AlertDescription>
+                </Alert>
+              )}
+
+              {done ? (
+                <>
+                  <div className="flex flex-col items-center gap-2 py-4 text-center">
+                    <CircleCheck className="size-12 text-success" aria-hidden />
+                    <p className="text-lg font-semibold">{t('pay.success')}</p>
+                    <p className="text-sm text-muted-foreground">{t(`pay.outcome.${outcome}`)}</p>
+                  </div>
+                  <DialogFooter>
+                    <Button onClick={closeAll}>{t('user.bookings.done')}</Button>
+                  </DialogFooter>
+                </>
+              ) : paymentId ? (
+                <>
+                  <div className="space-y-2">
+                    <Label htmlFor="pay-otp">{t('pay.otpLabel')}</Label>
+                    <Input
+                      id="pay-otp"
+                      dir="ltr"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={10}
+                      autoFocus
+                      value={otp}
+                      onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+                    />
+                    <p className="text-sm text-muted-foreground">{t('pay.otpHelp')}</p>
+                  </div>
+                  <DialogFooter>
+                    <Button disabled={busy || otp.length < 3} onClick={() => void confirm()}>
+                      {busy ? t('pay.confirming') : t('pay.confirm', { amount: money })}
+                    </Button>
+                  </DialogFooter>
+                </>
+              ) : (
+                <>
+                  {rules.identifier === 'none' ? (
+                    <p className="rounded-lg bg-muted p-3 text-sm">{t('pay.cardRedirect')}</p>
+                  ) : (
+                    <div className="space-y-3">
                       <div className="space-y-2">
-                        <Label htmlFor="pay-birthyear">{t('user.pay.birthyearLabel')}</Label>
+                        <Label htmlFor="pay-id">
+                          {t(rules.identifier === 'phone' ? 'pay.phoneLabel' : 'pay.cardLabel')}
+                        </Label>
                         <Input
-                          id="pay-birthyear"
+                          id="pay-id"
                           dir="ltr"
                           inputMode="numeric"
-                          maxLength={4}
-                          placeholder="1995"
-                          value={birthyear}
-                          onChange={(e) => setBirthyear(e.target.value.replace(/\D/g, ''))}
+                          autoComplete="off"
+                          autoFocus
+                          placeholder={rules.identifier === 'phone' ? '09XXXXXXXX' : ''}
+                          value={identifier}
+                          onChange={(e) => setIdentifier(e.target.value)}
                         />
                       </div>
-                    )}
-                  </div>
-                )}
+                      {rules.birthyear && (
+                        <div className="space-y-2">
+                          <Label htmlFor="pay-birthyear">{t('pay.birthyearLabel')}</Label>
+                          <Input
+                            id="pay-birthyear"
+                            dir="ltr"
+                            inputMode="numeric"
+                            maxLength={4}
+                            placeholder="1995"
+                            value={birthyear}
+                            onChange={(e) => setBirthyear(e.target.value.replace(/\D/g, ''))}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  )}
 
-                <DialogFooter>
-                  <Button disabled={busy} onClick={() => void start()}>
-                    {busy ? t('user.pay.starting') : t('user.pay.pay', { amount: money })}
-                  </Button>
-                </DialogFooter>
-              </>
-            )}
-          </>
-        )}
-      </DialogContent>
-    </Dialog>
+                  <DialogFooter>
+                    <Button disabled={busy} onClick={() => void start()}>
+                      {busy ? t('pay.starting') : t('pay.pay', { amount: money })}
+                    </Button>
+                  </DialogFooter>
+                </>
+              )}
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
   )
 }

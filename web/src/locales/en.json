@@ -2,6 +2,18 @@
   "app": {
     "name": "360 Space"
   },
+  "ui": {
+    "close": "Close",
+    "more": "More",
+    "morePages": "More pages",
+    "previousPage": "Go to the previous page",
+    "nextPage": "Go to the next page",
+    "previousSlide": "Previous slide",
+    "nextSlide": "Next slide",
+    "toggleSidebar": "Show or hide the menu",
+    "sidebar": "Menu",
+    "sidebarHelp": "The navigation menu."
+  },
   "theme": {
     "caramel": "Warm theme",
     "tanmia": "Light theme",
