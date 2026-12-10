@@ -81,7 +81,7 @@ jobs:
         with:
           fetch-depth: 0 # gitleaks scans history, not just the last commit
       - name: Scan for committed secrets
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/setup-node@v4
