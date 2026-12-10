@@ -15,9 +15,11 @@ export function AppProviders({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider
       attribute="data-theme"
-      themes={['caramel', 'tanmia', 'dark']}
-      defaultTheme="caramel"
-      enableSystem={false}
+      themes={['light', 'dark']}
+      value={{ light: 'tanmia-light', dark: 'tanmia-dark' }}
+      defaultTheme="system"
+      storageKey="tanmia-theme"
+      enableSystem
     >
       <QueryClientProvider client={queryClient}>
         <DirectionProvider dir={i18n.language === 'ar' ? 'rtl' : 'ltr'}>

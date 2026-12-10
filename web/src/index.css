@@ -3,7 +3,7 @@
 @import 'shadcn/tailwind.css';
 @import '@fontsource-variable/geist';
 
-@custom-variant dark (&:is([data-theme='dark'], [data-theme='dark'] *));
+@custom-variant dark (&:is([data-theme='tanmia-dark'], [data-theme='tanmia-dark'] *));
 
 @theme inline {
   --font-heading: var(--font-sans);
@@ -56,103 +56,62 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
-  /* "caramellatte" theme (from daisyUI), mapped onto the shadcn variables */
-  --background: oklch(98% 0.016 73.684); /* base-100 */
-  --foreground: oklch(40% 0.123 38.172); /* base-content */
-  --card: oklch(98% 0.016 73.684);
-  --card-foreground: oklch(40% 0.123 38.172);
-  --popover: oklch(98% 0.016 73.684);
-  --popover-foreground: oklch(40% 0.123 38.172);
-  --primary: oklch(60.8% 0.232 25.2); /* Tanmia 360 logo red (#EE2130) */
-  --primary-foreground: oklch(100% 0 0);
-  --secondary: oklch(22.45% 0.075 37.85);
-  --secondary-foreground: oklch(90% 0.076 70.697);
-  --muted: oklch(95% 0.038 75.164); /* base-200 */
-  --muted-foreground: oklch(52% 0.09 38.172);
-  --accent: oklch(90% 0.076 70.697); /* base-300: soft hover surface */
-  --accent-foreground: oklch(40% 0.123 38.172);
-  --destructive: oklch(48% 0.19 25.723); /* darker than theme "error" so red text stays readable */
-  --border: oklch(90% 0.076 70.697);
-  --input: oklch(90% 0.076 70.697);
-  --ring: oklch(60.8% 0.232 25.2);
-  --chart-1: oklch(60.8% 0.232 25.2);
-  --chart-2: oklch(46.44% 0.111 37.85);
-  --chart-3: oklch(22.45% 0.075 37.85);
-  --chart-4: oklch(43% 0.095 166.913);
-  --chart-5: oklch(82% 0.189 84.429);
-  --radius: 0.75rem;
-  --sidebar: oklch(95% 0.038 75.164);
-  --sidebar-foreground: oklch(40% 0.123 38.172);
-  --sidebar-primary: oklch(60.8% 0.232 25.2);
-  --sidebar-primary-foreground: oklch(100% 0 0);
-  --sidebar-accent: oklch(90% 0.076 70.697);
-  --sidebar-accent-foreground: oklch(40% 0.123 38.172);
-  --sidebar-border: oklch(90% 0.076 70.697);
-  --sidebar-ring: oklch(60.8% 0.232 25.2);
-
-  /* Status colors from the theme, for check-in results (green / amber / red) and info */
-  --success: oklch(43% 0.095 166.913);
-  --success-foreground: oklch(90% 0.076 70.697);
-  --warning: oklch(82% 0.189 84.429);
-  --warning-foreground: oklch(41% 0.112 45.904);
-  --info: oklch(42% 0.199 265.638);
-  --info-foreground: oklch(90% 0.076 70.697);
-  --error: oklch(70% 0.191 22.216);
-  --error-foreground: oklch(39% 0.141 25.723);
-}
-
-/* "tanmia" theme (from the project's DaisyUI theme block), mapped onto the shadcn variables. Chosen with the theme toggle. */
-[data-theme='tanmia'] {
-  --background: oklch(100% 0 0); /* base-100 */
-  --foreground: oklch(23.88% 0.005 355.18); /* base-content */
-  --card: oklch(100% 0 0);
-  --card-foreground: oklch(23.88% 0.005 355.18);
-  --popover: oklch(100% 0 0);
-  --popover-foreground: oklch(23.88% 0.005 355.18);
-  --primary: oklch(56.14% 0.228 25.31);
-  --primary-foreground: oklch(100% 0 0);
-  --secondary: oklch(23.88% 0.005 355.18);
-  --secondary-foreground: oklch(100% 0 0);
-  --muted: oklch(97.17% 0.002 17.2); /* base-200 */
-  --muted-foreground: oklch(48% 0.005 355);
-  --accent: oklch(94.97% 0.022 21.01);
-  --accent-foreground: oklch(43.91% 0.18 29.23);
-  --destructive: oklch(43.91% 0.18 29.23);
-  --border: oklch(92.53% 0.005 0); /* base-300 */
-  --input: oklch(92.53% 0.005 0);
-  --ring: oklch(56.14% 0.228 25.31);
-  --chart-1: oklch(56.14% 0.228 25.31);
-  --chart-2: oklch(32.06% 0.005 355);
-  --chart-3: oklch(23.88% 0.005 355.18);
-  --chart-4: oklch(48.89% 0.153 145.24);
-  --chart-5: oklch(76.86% 0.165 70.08);
+/*
+  The two themes, "tanmia-light" (default) and "tanmia-dark" (used when the visitor's system is dark, or when chosen
+  with the theme toggle). The values come from the project's DaisyUI theme blocks (see CLAUDE.md) and are mapped onto
+  the shadcn variables: base-100 = page, base-200 = muted surfaces (cards and popovers in dark), base-300 = hover
+  surfaces and light borders, base-content = text. The DaisyUI "accent" (salmon) is a chart color, not a hover
+  surface (too loud). Derived, not in the DaisyUI blocks: muted-foreground, and the dark border/input (a step
+  lighter than base-300 so edges stay visible on cards). These are the only themes.
+*/
+:root,
+[data-theme='tanmia-light'] {
+  color-scheme: light;
+  --background: #ffffff; /* base-100 */
+  --foreground: #231f20; /* base-content */
+  --card: #ffffff;
+  --card-foreground: #231f20;
+  --popover: #ffffff;
+  --popover-foreground: #231f20;
+  --primary: #ee2130;
+  --primary-foreground: #ffffff;
+  --secondary: #a8132b;
+  --secondary-foreground: #ffffff;
+  --muted: #fbf3f4; /* base-200 */
+  --muted-foreground: #6b5f61;
+  --accent: #f1e2e4; /* base-300: soft hover surface */
+  --accent-foreground: #231f20;
+  --destructive: #e0264f; /* theme "error" */
+  --border: #f1e2e4; /* base-300 */
+  --input: #f1e2e4;
+  --ring: #ee2130;
+  --chart-1: #ee2130;
+  --chart-2: #ffa38f;
+  --chart-3: #0069d1;
+  --chart-4: #0f7a45;
+  --chart-5: #ffb020;
   --radius: 0.5rem;
-  --sidebar: oklch(97.17% 0.002 17.2);
-  --sidebar-foreground: oklch(23.88% 0.005 355.18);
-  --sidebar-primary: oklch(56.14% 0.228 25.31);
-  --sidebar-primary-foreground: oklch(100% 0 0);
-  --sidebar-accent: oklch(94.97% 0.022 21.01);
-  --sidebar-accent-foreground: oklch(43.91% 0.18 29.23);
-  --sidebar-border: oklch(92.53% 0.005 0);
-  --sidebar-ring: oklch(56.14% 0.228 25.31);
+  --sidebar: #fbf3f4;
+  --sidebar-foreground: #231f20;
+  --sidebar-primary: #ee2130;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f1e2e4;
+  --sidebar-accent-foreground: #231f20;
+  --sidebar-border: #f1e2e4;
+  --sidebar-ring: #ee2130;
 
-  --success: oklch(48.89% 0.153 145.24);
-  --success-foreground: oklch(100% 0 0);
-  --warning: oklch(76.86% 0.165 70.08);
-  --warning-foreground: oklch(24.39% 0.095 30.87);
-  --info: oklch(47.95% 0.21 262.89);
-  --info-foreground: oklch(100% 0 0);
-  --error: oklch(43.91% 0.18 29.23);
-  --error-foreground: oklch(100% 0 0);
+  /* Status colors, for check-in results (green / amber / red) and info */
+  --success: #0f7a45;
+  --success-foreground: #ffffff;
+  --warning: #ffb020;
+  --warning-foreground: #4a2d00;
+  --info: #0069d1;
+  --info-foreground: #ffffff;
+  --error: #e0264f;
+  --error-foreground: #ffffff;
 }
 
-/* "dark" theme (from the project's DaisyUI dark block), mapped onto the shadcn variables. Chosen with the theme toggle.
-   base-100 = page, base-200 = cards/popovers/sidebar, base-300 = muted and hover surfaces.
-   Not in the DaisyUI block, so derived: muted-foreground (base-content softened), border/input (a step lighter than
-   base-300 so edges stay visible on cards). DaisyUI "accent" (salmon) is used for a chart color, not for hover
-   surfaces, which would be too loud in a dark UI. */
-[data-theme='dark'] {
+[data-theme='tanmia-dark'] {
   color-scheme: dark;
   --background: #1a1012; /* base-100 */
   --foreground: #fbf3f4; /* base-content */
@@ -177,7 +136,6 @@
   --chart-3: #2f8cff;
   --chart-4: #1fb66b;
   --chart-5: #ffb020;
-  --radius: 0.5rem;
   --sidebar: #241619;
   --sidebar-foreground: #fbf3f4;
   --sidebar-primary: #ee2130;

@@ -15,8 +15,7 @@
     "sidebarHelp": "The navigation menu."
   },
   "theme": {
-    "caramel": "Warm theme",
-    "tanmia": "Light theme",
+    "light": "Light theme",
     "dark": "Dark theme",
     "switchTo": "Switch to {{name}}"
   },
