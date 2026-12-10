@@ -20,8 +20,8 @@ import { formatInvoiceNo } from '@/lib/seatBookings'
 // What the dialog needs from either kind of invoice. A seat has a time range; a room request has a number of days.
 export type InvoiceInfo = {
   // Which invoice this is, so it can be paid online
-  id?: string
-  kind?: InvoiceKind
+  id: string
+  kind: InvoiceKind
   invoice_no: string
   total: number
   hold_expires_at: string
@@ -30,7 +30,8 @@ export type InvoiceInfo = {
   days?: number
 }
 
-// Shown right after booking: the invoice number the person takes to the desk
+// Shown right after booking. The amount and paying online come first; the invoice number is only a small
+// reference for the person who would rather pay at the desk.
 export function InvoiceDialog({
   invoice,
   spaceName,
@@ -72,14 +73,14 @@ export function InvoiceDialog({
 
               <div className="space-y-4">
                 <div className="rounded-xl border bg-accent/50 p-4 text-center">
-                  <p className="text-xs text-muted-foreground">{t('user.bookings.invoiceNumber')}</p>
-                  <p dir="ltr" className="font-mono text-4xl font-bold tracking-[0.2em] text-primary">
-                    {formatInvoiceNo(invoice.invoice_no)}
+                  <p className="text-xs text-muted-foreground">{t('user.bookings.totalToPay')}</p>
+                  <p className="text-4xl font-bold tabular-nums text-primary">
+                    {formatMoney(invoice.total, lang)}{' '}
+                    <span className="text-lg font-semibold">{t('admin.spaces.currencyShort')}</span>
                   </p>
-                  <Button variant="outline" size="sm" className="mt-3" onClick={() => void copy()}>
-                    {copied ? <Check /> : <Copy />}
-                    {t(copied ? 'user.bookings.copied' : 'user.bookings.copy')}
-                  </Button>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    {t('user.bookings.payBy', { time: formatDateTime(invoice.hold_expires_at, lang) })}
+                  </p>
                 </div>
 
                 <dl className="space-y-2 text-sm">
@@ -105,41 +106,48 @@ export function InvoiceDialog({
                       </div>
                     )
                   )}
-                  <div className="flex justify-between gap-4 text-base font-semibold">
-                    <dt>{t('user.spaces.pick.total')}</dt>
-                    <dd className="tabular-nums">
-                      {formatMoney(invoice.total, lang)} {t('admin.spaces.currencyShort')}
-                    </dd>
-                  </div>
                 </dl>
 
-                <p className="rounded-lg bg-muted p-3 text-sm">
-                  {t('user.bookings.payBy', { time: formatDateTime(invoice.hold_expires_at, lang) })}
-                </p>
+                <Button
+                  size="lg"
+                  className="h-11 w-full text-base"
+                  onClick={() =>
+                    setPaying({
+                      kind: invoice.kind,
+                      id: invoice.id,
+                      invoiceNo: invoice.invoice_no,
+                      amount: invoice.total,
+                    })
+                  }
+                >
+                  <CreditCard />
+                  {t('user.bookings.payOnline')}
+                </Button>
+
+                {/* The way without paying online: small on purpose */}
+                <div className="space-y-1 rounded-lg bg-muted/50 p-3 text-xs text-muted-foreground">
+                  <p>{t('user.bookings.payAtDesk')}</p>
+                  <div className="flex items-center gap-1">
+                    <span>{t('user.bookings.invoiceNumber')}:</span>
+                    <span dir="ltr" className="font-mono text-sm font-semibold text-foreground">
+                      {formatInvoiceNo(invoice.invoice_no)}
+                    </span>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={t('user.bookings.copy')}
+                      onClick={() => void copy()}
+                    >
+                      {copied ? <Check /> : <Copy />}
+                    </Button>
+                  </div>
+                </div>
               </div>
 
-              <DialogFooter className="gap-2 sm:justify-between">
+              <DialogFooter>
                 <Button asChild variant="outline">
                   <Link to="/app/bookings">{t('user.bookings.myBookings')}</Link>
                 </Button>
-                {/* Pay online takes the place of Done; the X in the corner still closes the dialog */}
-                {invoice.id && invoice.kind ? (
-                  <Button
-                    onClick={() =>
-                      setPaying({
-                        kind: invoice.kind!,
-                        id: invoice.id!,
-                        invoiceNo: invoice.invoice_no,
-                        amount: invoice.total,
-                      })
-                    }
-                  >
-                    <CreditCard />
-                    {t('user.bookings.payOnline')}
-                  </Button>
-                ) : (
-                  <Button onClick={onClose}>{t('user.bookings.done')}</Button>
-                )}
               </DialogFooter>
             </>
           )}

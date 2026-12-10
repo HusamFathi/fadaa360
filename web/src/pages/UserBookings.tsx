@@ -41,22 +41,22 @@ const LOOK_VARIANT: Record<Look, 'default' | 'secondary' | 'outline' | 'destruct
 // What to cancel: a seat booking or a room invoice
 type Target = { kind: 'seat' | 'room'; id: string }
 
-// The invoice number and the amount, the part the person shows at the desk
+// The amount comes first. The invoice number is a small reference, for paying at the desk.
 function InvoiceBox({ invoiceNo, amount }: { invoiceNo: string; amount: number }) {
   const { t, i18n } = useTranslation()
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted/50 p-3">
+    <div className="flex flex-wrap items-end justify-between gap-3 rounded-lg bg-muted/50 p-3">
       <div>
-        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <ReceiptText className="size-3.5" aria-hidden />
-          {t('user.bookings.invoiceNumber')}
-        </p>
-        <p dir="ltr" className="font-mono text-xl font-bold tracking-[0.15em] text-start">
-          {formatInvoiceNo(invoiceNo)}
+        <p className="text-xs text-muted-foreground">{t('user.spaces.pick.total')}</p>
+        <p className="text-2xl font-bold tabular-nums">
+          {formatMoney(amount, i18n.language)} {t('admin.spaces.currencyShort')}
         </p>
       </div>
-      <p className="text-lg font-semibold tabular-nums">
-        {formatMoney(amount, i18n.language)} {t('admin.spaces.currencyShort')}
+      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        <ReceiptText className="size-3.5" aria-hidden />
+        <span dir="ltr" className="font-mono">
+          {formatInvoiceNo(invoiceNo)}
+        </span>
       </p>
     </div>
   )
@@ -88,11 +88,11 @@ function InvoiceFooter({
             {t('user.bookings.payBy', { time: formatDateTime(holdExpiresAt, lang) })}
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" onClick={onPay}>
+            <Button size="lg" className="h-10 flex-1 text-sm sm:flex-none sm:px-6" onClick={onPay}>
               <CreditCard />
               {t('user.bookings.payOnline')}
             </Button>
-            <Button variant="outline" size="sm" onClick={onCancel}>
+            <Button variant="ghost" size="sm" className="self-center" onClick={onCancel}>
               {t('user.bookings.cancel')}
             </Button>
           </div>

@@ -164,7 +164,7 @@ export function PayOnlineDialog({
 
   const outcome = done?.paid ? done.result : null
   const money = target ? `${formatMoney(target.amount, i18n.language)} ${t('admin.spaces.currencyShort')}` : ''
-  const summary = target ? `${t('pay.invoice', { no: formatInvoiceNo(target.invoiceNo) })} · ${money}` : ''
+  const summary = target ? `${money} · ${t('pay.invoice', { no: formatInvoiceNo(target.invoiceNo) })}` : ''
 
   return (
     <>
