@@ -1,6 +1,6 @@
 # Git hooks (lefthook). Installed automatically by `npm install` in web/ (lefthook's postinstall).
 # Skip once with:  LEFTHOOK=0 git commit / git push     Run by hand:  npx lefthook run pre-push   (from web/)
-# The same checks run in CI (.github/workflows/ci.yml), so a push that passes here passes there.
+# `npm run deploy` (web/scripts/deploy.mjs) runs the same checks again before releasing.
 
 pre-commit:
   jobs:

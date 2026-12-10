@@ -15,7 +15,7 @@ This file is for talking things through. Section 0 says what we have **done so f
 - **Backend:** Supabase (project `guyzttmwjxqbqnjtnfhs`), Postgres with row-level security on every table.
 - **Web app (`web/`):** React 19, Vite, TypeScript, Tailwind v4, shadcn/ui. Arabic (right to left) is the default, English is the other language. Forms use plain state, text comes from `src/locales/ar.json` and `en.json`, data from TanStack Query.
 - **Repo:** private GitHub `HusamFathi/fadaa360`, branch `main`. Latest commit: run `git log -1` (this file is not updated on every commit).
-- **Live site:** https://space360-8d911.web.app (Firebase Hosting, project `space360-8d911`). Deploy with `cd web && npm run build`, then `firebase deploy --only hosting` from the repo root.
+- **Live site:** https://space360-8d911.web.app (Firebase Hosting, project `space360-8d911`). Release with `cd web && npm run deploy` (checks, push dev, fast-forward main, build, Firebase deploy; add `-- --dry-run` to only check and build). There is no GitHub Actions workflow any more.
 - **Rule:** nothing is deployed or pushed until you ask for it (written in `CLAUDE.md`). This covers `git push`, the Firebase deploy, Supabase edge functions and migrations on the live project.
 
 ### 0.2 Step 1: the admin frame (built)

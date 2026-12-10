@@ -13,6 +13,7 @@
     "check:i18n": "node scripts/check-i18n.mjs",
     "check:env": "node scripts/check-env.mjs",
     "check:env:values": "node scripts/check-env.mjs --values",
+    "deploy": "node scripts/deploy.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

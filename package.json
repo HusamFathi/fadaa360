@@ -1,0 +1,7 @@
+{
+  "name": "fadaa360",
+  "private": true,
+  "scripts": {
+    "deploy": "npm --prefix web run deploy --"
+  }
+}
