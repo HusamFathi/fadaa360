@@ -3,7 +3,7 @@ import { Building2, Search } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
-import { OrgReviewSheet } from '@/components/admin/OrgReviewSheet'
+import { OrgReviewDialog } from '@/components/admin/OrgReviewDialog'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
@@ -233,7 +233,7 @@ export default function AdminOrganizations() {
         </div>
       )}
 
-      <OrgReviewSheet org={selected} onClose={() => setSelectedId(null)} />
+      <OrgReviewDialog org={selected} onClose={() => setSelectedId(null)} />
     </div>
   )
 }

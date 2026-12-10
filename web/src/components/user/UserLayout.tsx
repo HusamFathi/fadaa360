@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { Link, Outlet, useNavigate } from 'react-router'
 import logo from '@/assets/tanmia360-logo.jpg'
 import { LangToggle } from '@/components/LangToggle'
+import { ThemeToggle } from '@/components/ThemeToggle'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -91,6 +92,7 @@ export function UserLayout() {
         action={<ScanFab variant="rail" />}
         bottom={
           <>
+            <ThemeToggle />
             <LangToggle />
             <AccountMenu side="top" />
           </>
@@ -114,6 +116,7 @@ export function UserLayout() {
               <span className="font-bold tracking-tight">{t('app.name')}</span>
             </Link>
             <div className="flex items-center gap-1">
+              <ThemeToggle />
               <LangToggle />
               <AccountMenu side="bottom" />
             </div>

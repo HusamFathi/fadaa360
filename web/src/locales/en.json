@@ -2,6 +2,11 @@
   "app": {
     "name": "360 Space"
   },
+  "theme": {
+    "caramel": "Warm theme",
+    "tanmia": "Light theme",
+    "switchTo": "Switch to {{name}}"
+  },
   "landing": {
     "badge": "Benghazi, Libya · Since 2018",
     "title": "A space where Libya’s youth learn, build and grow",
@@ -76,7 +81,13 @@
         "website": "Website",
         "phone": "Contact mobile",
         "email": "Contact email",
+        "details": "Organization details",
         "documents": "Documents",
+        "required": "Required",
+        "attached": "Attached",
+        "notAttached": "Not attached",
+        "view": "View",
+        "allDocs": "All required documents are attached.",
         "noDocuments": "No document was attached.",
         "missing": "Missing: {{docs}}",
         "noMembers": "No members.",

@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { ThemeProvider } from 'next-themes'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DirectionProvider } from '@/components/ui/direction'
@@ -12,13 +13,15 @@ const queryClient = new QueryClient()
 export function AppProviders({ children }: { children: ReactNode }) {
   const { i18n } = useTranslation()
   return (
-    <QueryClientProvider client={queryClient}>
-      <DirectionProvider dir={i18n.language === 'ar' ? 'rtl' : 'ltr'}>
-        <TooltipProvider>
-          <AuthProvider>{children}</AuthProvider>
-          <Toaster position="top-center" dir={i18n.language === 'ar' ? 'rtl' : 'ltr'} />
-        </TooltipProvider>
-      </DirectionProvider>
-    </QueryClientProvider>
+    <ThemeProvider attribute="data-theme" themes={['caramel', 'tanmia']} defaultTheme="caramel" enableSystem={false}>
+      <QueryClientProvider client={queryClient}>
+        <DirectionProvider dir={i18n.language === 'ar' ? 'rtl' : 'ltr'}>
+          <TooltipProvider>
+            <AuthProvider>{children}</AuthProvider>
+            <Toaster position="top-center" dir={i18n.language === 'ar' ? 'rtl' : 'ltr'} />
+          </TooltipProvider>
+        </DirectionProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
   )
 }

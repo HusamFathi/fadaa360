@@ -5,6 +5,7 @@ import { AppSidebar } from '@/components/admin/AppSidebar'
 import { UserMenu } from '@/components/admin/UserMenu'
 import { ViewAsAttendeeButton } from '@/components/admin/ViewAsAttendeeButton'
 import { LangToggle } from '@/components/LangToggle'
+import { ThemeToggle } from '@/components/ThemeToggle'
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -62,6 +63,7 @@ export function AdminLayout() {
             </BreadcrumbList>
           </Breadcrumb>
           <ViewAsAttendeeButton />
+          <ThemeToggle />
           <LangToggle />
           <UserMenu />
         </header>

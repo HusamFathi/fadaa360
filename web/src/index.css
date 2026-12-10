@@ -102,6 +102,51 @@
     --error-foreground: oklch(39% 0.141 25.723);
 }
 
+/* "tanmia" theme (from the project's DaisyUI theme block), mapped onto the shadcn variables. Chosen with the theme toggle. */
+[data-theme='tanmia'] {
+    --background: oklch(100% 0 0);                  /* base-100 */
+    --foreground: oklch(23.88% 0.005 355.18);       /* base-content */
+    --card: oklch(100% 0 0);
+    --card-foreground: oklch(23.88% 0.005 355.18);
+    --popover: oklch(100% 0 0);
+    --popover-foreground: oklch(23.88% 0.005 355.18);
+    --primary: oklch(56.14% 0.228 25.31);
+    --primary-foreground: oklch(100% 0 0);
+    --secondary: oklch(23.88% 0.005 355.18);
+    --secondary-foreground: oklch(100% 0 0);
+    --muted: oklch(97.17% 0.002 17.2);              /* base-200 */
+    --muted-foreground: oklch(48% 0.005 355);
+    --accent: oklch(94.97% 0.022 21.01);
+    --accent-foreground: oklch(43.91% 0.18 29.23);
+    --destructive: oklch(43.91% 0.18 29.23);
+    --border: oklch(92.53% 0.005 0);                /* base-300 */
+    --input: oklch(92.53% 0.005 0);
+    --ring: oklch(56.14% 0.228 25.31);
+    --chart-1: oklch(56.14% 0.228 25.31);
+    --chart-2: oklch(32.06% 0.005 355);
+    --chart-3: oklch(23.88% 0.005 355.18);
+    --chart-4: oklch(48.89% 0.153 145.24);
+    --chart-5: oklch(76.86% 0.165 70.08);
+    --radius: 0.5rem;
+    --sidebar: oklch(97.17% 0.002 17.2);
+    --sidebar-foreground: oklch(23.88% 0.005 355.18);
+    --sidebar-primary: oklch(56.14% 0.228 25.31);
+    --sidebar-primary-foreground: oklch(100% 0 0);
+    --sidebar-accent: oklch(94.97% 0.022 21.01);
+    --sidebar-accent-foreground: oklch(43.91% 0.18 29.23);
+    --sidebar-border: oklch(92.53% 0.005 0);
+    --sidebar-ring: oklch(56.14% 0.228 25.31);
+
+    --success: oklch(48.89% 0.153 145.24);
+    --success-foreground: oklch(100% 0 0);
+    --warning: oklch(76.86% 0.165 70.08);
+    --warning-foreground: oklch(24.39% 0.095 30.87);
+    --info: oklch(47.95% 0.21 262.89);
+    --info-foreground: oklch(100% 0 0);
+    --error: oklch(43.91% 0.18 29.23);
+    --error-foreground: oklch(100% 0 0);
+}
+
 .dark {
     --background: oklch(0.145 0 0);
     --foreground: oklch(0.985 0 0);

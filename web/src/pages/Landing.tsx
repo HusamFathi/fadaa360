@@ -7,6 +7,7 @@ import discussion from '@/assets/landing/discussion.jpg'
 import skills from '@/assets/landing/skills.jpg'
 import workshop from '@/assets/landing/workshop.jpg'
 import { LangToggle } from '@/components/LangToggle'
+import { ThemeToggle } from '@/components/ThemeToggle'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { InteractiveImageAccordion } from '@/components/ui/interactive-image-accordion'
@@ -32,6 +33,7 @@ export default function Landing() {
           <span className="text-lg font-bold tracking-tight">{t('app.name')}</span>
         </Link>
         <div className="flex items-center gap-1">
+          <ThemeToggle />
           <LangToggle />
           <Button variant="ghost" size="lg" asChild>
             <Link to="/login">{t('landing.signIn')}</Link>
