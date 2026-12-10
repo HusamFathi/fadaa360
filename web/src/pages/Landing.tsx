@@ -6,6 +6,7 @@ import community from '@/assets/landing/community.jpg'
 import discussion from '@/assets/landing/discussion.jpg'
 import skills from '@/assets/landing/skills.jpg'
 import workshop from '@/assets/landing/workshop.jpg'
+import { SpacePricing } from '@/components/landing/SpacePricing'
 import { LangToggle } from '@/components/LangToggle'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { Badge } from '@/components/ui/badge'
@@ -70,6 +71,8 @@ export default function Landing() {
             <InteractiveImageAccordion items={photos} defaultIndex={0} />
           </div>
         </section>
+
+        <SpacePricing />
       </main>
 
       <footer className="container mx-auto px-4 py-6 text-center text-sm text-muted-foreground">

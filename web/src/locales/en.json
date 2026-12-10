@@ -80,6 +80,42 @@
       "discussion": "Open discussion"
     },
     "footer": "© {{year}} Tanmia 360. 360 Space, Al-Rahba, Benghazi.",
+    "pricing": {
+      "title": "Spaces and prices",
+      "subtitle": "Pick the space that fits the way you work. All prices are in Libyan dinars.",
+      "rooms": {
+        "title": "Rooms for organizations",
+        "help": "Training rooms, workshop halls and meeting rooms for verified organizations. You pay for the hours you book, never more than the price of the full day."
+      },
+      "seats": {
+        "title": "Seats for individuals",
+        "help": "Book one seat in a shared space by the hour, the day or the month. Pay online or at the desk."
+      },
+      "fit": {
+        "label": "Best for",
+        "room": {
+          "meeting": "Team meetings, interviews and calls with clients",
+          "training": "Workshops, trainings and classes",
+          "large": "Large events, conferences and group trainings"
+        },
+        "seat": {
+          "desk": "Freelancers, students and remote workers who want a focused desk and their own laptop",
+          "desktop": "Anyone who needs a computer: online courses, design, typing and printing",
+          "cozy": "Reading, thinking and relaxed solo work",
+          "outdoor": "Calls in the fresh air, light work and a change of scenery"
+        }
+      },
+      "per": {
+        "hour": "Per hour",
+        "day": "Per day",
+        "month": "Per month"
+      },
+      "hours": "Open {{from}} – {{to}}",
+      "people": "Up to {{formatted}} people",
+      "minHours": "Minimum booking: {{formatted}} hours per day",
+      "bookRoom": "Book this room",
+      "bookSeat": "Book a seat"
+    },
     "bookNow": "Book a space now",
     "signIn": "Sign in"
   },
